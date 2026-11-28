@@ -2,6 +2,10 @@ package com.yallapps.yalltv.feature.live
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import com.yallapps.yalltv.domain.model.Catchup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,11 +66,15 @@ import java.util.Locale
 @Serializable
 data object GuideRoute
 
+/** Replay request from the guide: the channel, the programme and a "channel · time" subtitle. */
+typealias GuideReplay = (channelId: Long, programme: Programme, subtitle: String) -> Unit
+
 fun NavGraphBuilder.guideScreen(
     formFactor: FormFactor,
     onPlay: (channelId: Long, filter: ChannelFilter) -> Unit,
     onAddSource: () -> Unit,
     onManageGuides: () -> Unit,
+    onReplay: GuideReplay = { _, _, _ -> },
 ) {
     composable<GuideRoute> {
         val viewModel: GuideViewModel = hiltViewModel()
@@ -83,6 +91,7 @@ fun NavGraphBuilder.guideScreen(
             onPlay = { onPlay(it, state.filter) },
             onAddSource = onAddSource,
             onManageGuides = onManageGuides,
+            onReplay = onReplay,
             mapping = mapping,
             mappingActions = GuideMappingActions(viewModel::openMapping, viewModel::closeMapping, viewModel::onMappingQuery, viewModel::chooseMapping),
             grid = GuideGridActions(viewModel::gridRow, viewModel::moveWindow, viewModel::windowToNow),
@@ -108,6 +117,7 @@ internal fun GuideScreen(
     onPlay: (Long) -> Unit,
     onAddSource: () -> Unit,
     onManageGuides: () -> Unit,
+    onReplay: GuideReplay = { _, _, _ -> },
     mapping: GuideMappingUiState? = null,
     mappingActions: GuideMappingActions? = null,
     grid: GuideGridActions? = null,
@@ -124,7 +134,7 @@ internal fun GuideScreen(
     }
     Column(Modifier.fillMaxSize().then(padding)) {
         if (isTv && grid != null && !state.loading && state.hasSources) {
-            GuideTvGrid(state, channels, grid, onSelectFilter, onSelectChannel, onPlay, onManageGuides, mappingActions?.open, Modifier.fillMaxSize())
+            GuideTvGrid(state, channels, grid, onSelectFilter, onSelectChannel, onPlay, onReplay, onManageGuides, mappingActions?.open, Modifier.fillMaxSize())
             return@Column
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -153,7 +163,7 @@ internal fun GuideScreen(
                 Spacer(Modifier.height(YallSpacing.xs))
                 ChannelStrip(state, channels, onSelectChannel)
                 Spacer(Modifier.height(YallSpacing.sm))
-                SchedulePane(state, isTv = false, onSelectDay, onPlay, Modifier.weight(1f), mappingActions?.open)
+                SchedulePane(state, isTv = false, onSelectDay, onPlay, onReplay, Modifier.weight(1f), mappingActions?.open)
             }
         }
     }
@@ -165,9 +175,15 @@ internal fun FilterRow(state: GuideUiState, isTv: Boolean, onSelect: (ChannelFil
     Pills(entries.map { it.label }, entries.indexOfFirst { it.filter == state.filter }, isTv) { onSelect(entries[it].filter) }
 }
 
+/** Day offset (0 = today, negative = past) of the local day containing [time]. */
+internal fun dayIndexOf(now: Long, time: Long): Int =
+    (GuideViewModel.MIN_DAY_OFFSET..GuideViewModel.MAX_DAY_OFFSET).firstOrNull { localDayStart(now, it + 1) > time } ?: GuideViewModel.MAX_DAY_OFFSET
+
 @Composable
-private fun Pills(labels: List<String>, selected: Int, isTv: Boolean, onSelect: (Int) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(YallSpacing.xs), contentPadding = PaddingValues(vertical = YallSpacing.xxs)) {
+private fun Pills(labels: List<String>, selected: Int, isTv: Boolean, initialIndex: Int = 0, onSelect: (Int) -> Unit) {
+    // Past days come first: open the strip on today rather than on the oldest day.
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (initialIndex - 1).coerceAtLeast(0))
+    LazyRow(state = listState, horizontalArrangement = Arrangement.spacedBy(YallSpacing.xs), contentPadding = PaddingValues(vertical = YallSpacing.xxs)) {
         items(labels.size) { index ->
             if (isTv) {
                 TvFocusCard(onClick = { onSelect(index) }, shape = YallShapes.pill) {
@@ -230,10 +246,14 @@ private fun SchedulePane(
     isTv: Boolean,
     onSelectDay: (Int) -> Unit,
     onPlay: (Long) -> Unit,
+    onReplay: GuideReplay,
     modifier: Modifier,
     onChooseGuideChannel: (() -> Unit)?,
 ) {
     val channel = state.channel
+    // Past days are only offered for channels with replay, as far back as the provider keeps it.
+    val firstDay = -minOf(channel?.catchupDays ?: 0, -GuideViewModel.MIN_DAY_OFFSET)
+    LaunchedEffect(channel?.id, firstDay) { if (state.dayOffset < firstDay) onSelectDay(0) }
     Column(modifier) {
         if (channel != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -251,7 +271,8 @@ private fun SchedulePane(
             }
             Spacer(Modifier.height(YallSpacing.xs))
         }
-        Pills((0..GuideViewModel.MAX_DAY_OFFSET).map { dayLabel(state.now, it) }, state.dayOffset, isTv, onSelectDay)
+        val days = (firstDay..GuideViewModel.MAX_DAY_OFFSET).toList()
+        Pills(days.map { dayLabel(state.now, it) }, days.indexOf(state.dayOffset), isTv, initialIndex = days.indexOf(0)) { onSelectDay(days[it]) }
         Spacer(Modifier.height(YallSpacing.sm))
         when {
             channel == null -> Unit
@@ -267,7 +288,11 @@ private fun SchedulePane(
                 val onAirIndex = state.schedule.indexOfFirst { it.isOnAirAt(state.now) }
                 LaunchedEffect(channel.id, state.dayOffset, onAirIndex >= 0) { if (onAirIndex > 0) listState.scrollToItem(onAirIndex) }
                 LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(YallSpacing.xxs), modifier = Modifier.testTag("guide_schedule")) {
-                    items(state.schedule, key = { it.id }) { programme -> ProgrammeRow(programme, state.now) }
+                    items(state.schedule, key = { it.id }) { programme ->
+                        val replayable = Catchup.isAvailable(programme, channel.catchupDays, state.now)
+                        val subtitle = "${channel.name} · ${dayLabel(state.now, dayIndexOf(state.now, programme.startMillis))} ${formatTimeRange(programme)}"
+                        ProgrammeRow(programme, state.now, onReplay = if (replayable) ({ onReplay(channel.id, programme, subtitle) }) else null)
+                    }
                 }
             }
         }
@@ -275,15 +300,18 @@ private fun SchedulePane(
 }
 
 @Composable
-private fun ProgrammeRow(programme: Programme, now: Long) {
+private fun ProgrammeRow(programme: Programme, now: Long, onReplay: (() -> Unit)?) {
     val onAir = programme.isOnAirAt(now)
     val past = programme.stopMillis <= now
+    val replayLabel = stringResource(R.string.feature_guide_replay)
     Column(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .background(if (onAir) YallTheme.colors.accentMuted else YallTheme.colors.surfaceElevated, YallShapes.small)
-            .padding(horizontal = YallSpacing.md, vertical = YallSpacing.xs),
+            .then(if (onReplay != null) Modifier.clickable(onClickLabel = replayLabel, onClick = onReplay) else Modifier)
+            .padding(horizontal = YallSpacing.md, vertical = YallSpacing.xs)
+            .testTag("guide_programme_${programme.id}"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -304,6 +332,10 @@ private fun ProgrammeRow(programme: Programme, now: Long) {
                     Text(programme.description!!, style = YallTheme.typography.caption, color = YallTheme.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
+            if (onReplay != null) {
+                Spacer(Modifier.width(YallSpacing.xs))
+                Icon(painterResource(YallIcons.History), contentDescription = replayLabel, tint = YallTheme.colors.accent, modifier = Modifier.size(20.dp))
+            }
         }
         if (onAir) {
             Spacer(Modifier.height(YallSpacing.xxs))
@@ -314,6 +346,7 @@ private fun ProgrammeRow(programme: Programme, now: Long) {
 
 @Composable
 internal fun dayLabel(now: Long, offset: Int): String = when (offset) {
+    -1 -> stringResource(R.string.feature_guide_yesterday)
     0 -> stringResource(R.string.feature_guide_today)
     1 -> stringResource(R.string.feature_guide_tomorrow)
     else -> {

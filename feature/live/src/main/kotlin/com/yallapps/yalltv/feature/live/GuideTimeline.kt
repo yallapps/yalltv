@@ -20,9 +20,9 @@ internal object GuideTimeline {
         return dayStart + (time - dayStart) / SLOT_MILLIS * SLOT_MILLIS
     }
 
-    /** Earliest and latest window starts: from the start of today to the end of the stored guide. */
+    /** Earliest and latest window starts: the past days kept for replay to the end of the stored guide. */
     fun bounds(now: Long): LongRange =
-        localDayStart(now, 0)..(localDayStart(now, GuideViewModel.MAX_DAY_OFFSET + 1) - WINDOW_MILLIS)
+        localDayStart(now, GuideViewModel.MIN_DAY_OFFSET)..(localDayStart(now, GuideViewModel.MAX_DAY_OFFSET + 1) - WINDOW_MILLIS)
 
     /** How much of a programme must be on screen for it to count as revealed. */
     private fun visiblePart(programme: Programme): Long =

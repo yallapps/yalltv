@@ -76,10 +76,10 @@ class GuideTimelineTest {
     }
 
     @Test
-    fun `the window never leaves today and the stored guide`() {
+    fun `the window stays within the replay days and the stored guide`() {
         val now = midnight + 15 * 60 * minute
         val bounds = GuideTimeline.bounds(now)
-        assertEquals(midnight, bounds.first)
+        assertEquals(localDayStart(now, -7), bounds.first)
         assertEquals(localDayStart(now, GuideViewModel.MAX_DAY_OFFSET + 1) - WINDOW_MILLIS, bounds.last)
     }
 }

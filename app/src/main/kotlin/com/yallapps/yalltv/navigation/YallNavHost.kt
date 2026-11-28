@@ -121,7 +121,15 @@ fun YallNavHost(
             onResume = { item -> playVod(item.type, item.contentId, false) },
         )
         liveScreen(formFactor, onPlay = play, onAddSource = openSources, onOpenGuide = { navController.navigateToTopLevel(TopLevelDestination.GUIDE) })
-        guideScreen(formFactor, onPlay = play, onAddSource = openSources, onManageGuides = openSources)
+        guideScreen(
+            formFactor,
+            onPlay = play,
+            onAddSource = openSources,
+            onManageGuides = openSources,
+            onReplay = { channelId, programme, subtitle ->
+                navController.navigate(VodPlayerRoute.replay(channelId, programme.startMillis, programme.stopMillis, programme.title, subtitle)) { launchSingleTop = true }
+            },
+        )
         moviesScreens(
             formFactor = formFactor,
             onOpenMovie = openMovie,

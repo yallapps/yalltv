@@ -5,6 +5,7 @@ import com.yallapps.yalltv.core.database.dao.SourceDao
 import com.yallapps.yalltv.core.database.dao.VodDao
 import com.yallapps.yalltv.data.xtream.XtreamClient
 import com.yallapps.yalltv.data.xtream.XtreamCredentials
+import com.yallapps.yalltv.domain.model.CatchupType
 import com.yallapps.yalltv.domain.model.PlaybackResolutionError
 import com.yallapps.yalltv.domain.model.PlaybackResolutionException
 import com.yallapps.yalltv.domain.model.PlaybackSource
@@ -41,6 +42,42 @@ class DefaultPlaybackResolver @Inject constructor(
             )
         }
         val url = channel.streamUrl ?: throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+        return PlaybackSource(url = url, format = formatOf(url), userAgent = channel.userAgent, referrer = channel.referrer)
+    }
+
+    override suspend fun resolveCatchup(channelId: Long, startMillis: Long, stopMillis: Long): PlaybackSource {
+        val channel = liveDao.channelEntity(channelId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+        requireParentalAccess(channel.categoryId)
+        val type = channel.catchupType?.let { name -> CatchupType.entries.firstOrNull { it.name == name } }
+        if (type == null || channel.catchupDays <= 0 || stopMillis <= startMillis) {
+            throw PlaybackResolutionException(PlaybackResolutionError.CATCHUP_UNAVAILABLE)
+        }
+        val now = System.currentTimeMillis()
+        val streamId = channel.xtreamStreamId
+        if (type == CatchupType.XTREAM && streamId != null) {
+            val source = sourceDao.get(channel.sourceId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+            val secret = source.credentialRef?.let { credentialRepository.get(it) }
+                ?: throw PlaybackResolutionException(PlaybackResolutionError.MISSING_CREDENTIALS)
+            val credentials = XtreamCredentials(source.location, secret.username, secret.password)
+            // The panel reads the start time in its own zone; without an answer the device zone is the best guess.
+            val zone = try {
+                xtreamClient.authenticate(credentials).serverTimeZone
+            } catch (_: com.yallapps.yalltv.data.xtream.XtreamException) {
+                null
+            }
+            // An on-air programme is replayed up to now; the panel cannot serve the future.
+            val end = minOf(stopMillis, now)
+            val minutes = ((end - startMillis + 59_999) / 60_000).toInt().coerceAtLeast(1)
+            return PlaybackSource(
+                url = xtreamClient.timeshiftUrl(credentials, streamId, startMillis, minutes, zone),
+                format = StreamFormat.OTHER,
+                userAgent = null,
+                referrer = null,
+            )
+        }
+        val live = channel.streamUrl ?: throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+        val url = CatchupUrls.m3u(type, live, channel.catchupSource, startMillis, stopMillis, now)
+            ?: throw PlaybackResolutionException(PlaybackResolutionError.CATCHUP_UNAVAILABLE)
         return PlaybackSource(url = url, format = formatOf(url), userAgent = channel.userAgent, referrer = channel.referrer)
     }
 

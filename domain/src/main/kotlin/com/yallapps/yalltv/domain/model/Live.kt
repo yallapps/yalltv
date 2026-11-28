@@ -18,7 +18,59 @@ data class LiveChannel(
     val number: Int?,
     val tvgId: String?,
     val isFavorite: Boolean,
+    /** Days of replay (catch-up) the provider keeps for this channel; 0 = no replay. */
+    val catchupDays: Int = 0,
 )
+
+/**
+ * How a channel's past programmes are requested. Xtream panels use their `timeshift` endpoint; M3U
+ * playlists announce it with `catchup` / `catchup-source` (Kodi IPTV Simple conventions).
+ */
+enum class CatchupType {
+    /** Xtream panel timeshift endpoint, credentials rebuilt at play time. */
+    XTREAM,
+
+    /** `catchup-source` is a complete URL template. */
+    DEFAULT,
+
+    /** `catchup-source` is appended to the live URL. */
+    APPEND,
+
+    /** `utc` / `lutc` query parameters added to the live URL. */
+    SHIFT,
+
+    /** Flussonic archive paths (`index-<start>-<duration>.m3u8`, `timeshift_abs-<start>.ts`). */
+    FLUSSONIC,
+
+    /** Xtream-style live URL in an M3U playlist, rewritten to its `timeshift` path. */
+    XC,
+    ;
+
+    companion object {
+        /** Reads an M3U `catchup` / `catchup-type` value; null when unknown or absent. */
+        fun fromM3u(value: String?): CatchupType? = when (value?.trim()?.lowercase()) {
+            "default" -> DEFAULT
+            "append" -> APPEND
+            "shift", "timeshift" -> SHIFT
+            "flussonic", "flussonic-hls", "flussonic-ts", "fs" -> FLUSSONIC
+            "xc" -> XC
+            else -> null
+        }
+    }
+}
+
+object Catchup {
+    /** Longest replay honoured, matching the past days the guide keeps. */
+    const val MAX_DAYS = 7
+    private const val DAY_MILLIS = 24L * 60 * 60 * 1000
+
+    /** A programme can be replayed once started, while still inside the channel's replay window. */
+    fun isAvailable(programme: Programme, catchupDays: Int, now: Long): Boolean =
+        catchupDays > 0 &&
+            programme.stopMillis > programme.startMillis &&
+            programme.startMillis < now &&
+            programme.startMillis >= now - catchupDays.coerceAtMost(MAX_DAYS) * DAY_MILLIS
+}
 
 /** Which list of channels the user is browsing (also defines zapping order in the player). */
 sealed interface ChannelFilter {
@@ -51,7 +103,7 @@ class PlaybackSource(
     override fun toString() = "PlaybackSource(format=$format, url=<redacted>)"
 }
 
-enum class PlaybackResolutionError { CHANNEL_NOT_FOUND, CONTENT_NOT_FOUND, MISSING_CREDENTIALS, PARENTAL_PIN_REQUIRED, PARENTAL_BLOCKED }
+enum class PlaybackResolutionError { CHANNEL_NOT_FOUND, CONTENT_NOT_FOUND, MISSING_CREDENTIALS, PARENTAL_PIN_REQUIRED, PARENTAL_BLOCKED, CATCHUP_UNAVAILABLE }
 
 class PlaybackResolutionException(val error: PlaybackResolutionError) : Exception(error.name)
 

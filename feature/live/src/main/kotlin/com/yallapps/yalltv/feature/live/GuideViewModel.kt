@@ -165,8 +165,9 @@ class GuideViewModel @Inject constructor(
         if (savedStateHandle.get<Long?>(KEY_CHANNEL) != channelId) savedStateHandle[KEY_CHANNEL] = channelId
     }
 
+    /** [offset] 0 = today; negative = past days, offered for channels with replay. */
     fun selectDay(offset: Int) {
-        savedStateHandle[KEY_DAY] = offset.coerceIn(0, MAX_DAY_OFFSET)
+        savedStateHandle[KEY_DAY] = offset.coerceIn(MIN_DAY_OFFSET, MAX_DAY_OFFSET)
     }
 
     /** TV grid: shows the window starting at [start] (on a half hour, clamped to the stored guide). */
@@ -183,6 +184,9 @@ class GuideViewModel @Inject constructor(
     companion object {
         /** Today plus the next 7 days (the stored guide window). */
         const val MAX_DAY_OFFSET = 7
+
+        /** Past days kept in the guide for replay (catch-up). */
+        const val MIN_DAY_OFFSET = -com.yallapps.yalltv.domain.model.Catchup.MAX_DAYS
         private const val MAPPING_LIMIT = 50
         private const val KEY_FILTER = "filter"
         private const val KEY_CHANNEL = "channel"

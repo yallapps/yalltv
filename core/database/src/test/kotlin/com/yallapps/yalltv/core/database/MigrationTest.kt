@@ -138,6 +138,30 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate7To8AddsReplayColumnsWithoutReplay() {
+        helper.createDatabase(DB, 7).use { db ->
+            db.execSQL(
+                "INSERT INTO sources (id, name, type, location, credential_ref, created_at, active_generation) " +
+                    "VALUES (3, 'Synthetic', 'M3U_URL', 'https://example.invalid/a.m3u', NULL, 1000, 1)",
+            )
+            db.execSQL(
+                "INSERT INTO channels (id, source_id, generation, category_id, stable_key, kind, name, normalized_name, logo_url, tvg_id, tvg_name, " +
+                    "number, stream_url, xtream_stream_id, container_ext, user_agent, referrer, position) " +
+                    "VALUES (1, 3, 1, NULL, 'k', 'LIVE', 'Ch', 'ch', NULL, NULL, NULL, NULL, 'https://example.invalid/1', NULL, NULL, NULL, NULL, 0)",
+            )
+        }
+        helper.runMigrationsAndValidate(DB, 8, true).use { db ->
+            db.query("SELECT name, catchup_type, catchup_days, catchup_source FROM channels WHERE id = 1").use {
+                it.moveToFirst()
+                assertEquals("Ch", it.getString(0))
+                assertEquals(true, it.isNull(1))
+                assertEquals(0, it.getInt(2))
+                assertEquals(true, it.isNull(3))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

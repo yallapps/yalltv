@@ -194,7 +194,8 @@ class DefaultEpgSyncManager @Inject constructor(
 
     companion object {
         const val STALE_AFTER_MILLIS = 12L * 60 * 60 * 1000
-        const val KEEP_PAST_MILLIS = 6L * 60 * 60 * 1000
+        /** A week back, so past programmes stay listed for replay (catch-up). */
+        const val KEEP_PAST_MILLIS = com.yallapps.yalltv.domain.model.Catchup.MAX_DAYS * 24L * 60 * 60 * 1000
         const val KEEP_FUTURE_MILLIS = 8L * 24 * 60 * 60 * 1000
         private const val BATCH_SIZE = 1000
 

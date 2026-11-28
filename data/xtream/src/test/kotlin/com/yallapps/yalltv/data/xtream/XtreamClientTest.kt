@@ -169,6 +169,45 @@ class XtreamClientTest {
     }
 
     @Test
+    fun `reads the server time zone`() = runTest {
+        enqueue("""{"user_info":{"auth":1,"status":"Active"},"server_info":{"timezone":"Europe/Paris"}}""")
+        assertEquals("Europe/Paris", client(testScheduler).authenticate(credentials).serverTimeZone)
+        enqueue("""{"user_info":{"auth":1,"status":"Active"}}""")
+        assertNull(client(testScheduler).authenticate(credentials).serverTimeZone)
+    }
+
+    @Test
+    fun `reads the replay archive of live streams`() = runTest {
+        enqueue(
+            """[
+              {"name":"Archived","stream_id":1,"tv_archive":1,"tv_archive_duration":"5"},
+              {"name":"Flag only","stream_id":2,"tv_archive":"1"},
+              {"name":"No archive","stream_id":3,"tv_archive":0,"tv_archive_duration":7},
+              {"name":"Huge","stream_id":4,"tv_archive":1,"tv_archive_duration":999}
+            ]""",
+        )
+        val streams = mutableListOf<XtreamLiveStream>()
+        client(testScheduler).forEachLiveStream(credentials) { streams += it }
+        assertEquals(listOf(5, 1, 0, XtreamClient.MAX_ARCHIVE_DAYS), streams.map { it.archiveDays })
+    }
+
+    @Test
+    fun `builds timeshift urls in the server time zone`() {
+        val client = XtreamClient(http)
+        val creds = XtreamCredentials("http://example.invalid:8080", "user name", "p/ss")
+        // 2026-11-28 20:30 UTC = 21:30 in Paris (winter time).
+        val start = 1_795_897_800_000L
+        assertEquals(
+            "http://example.invalid:8080/timeshift/user%20name/p%2Fss/90/2026-11-28:21-30/42.ts",
+            client.timeshiftUrl(creds, 42, start, 90, "Europe/Paris"),
+        )
+        assertEquals(
+            "http://example.invalid:8080/timeshift/user%20name/p%2Fss/1/2026-11-28:20-30/42.ts",
+            client.timeshiftUrl(creds, 42, start, 0, "UTC"),
+        )
+    }
+
+    @Test
     fun `normalizes what users type as server url`() {
         assertEquals("http://example.invalid:8080", XtreamClient.normalizeServerUrl("example.invalid:8080"))
         assertEquals("https://example.invalid", XtreamClient.normalizeServerUrl(" https://example.invalid/ "))

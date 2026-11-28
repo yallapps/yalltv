@@ -89,6 +89,12 @@ interface PlaybackResolver {
 
     /** @throws com.yallapps.yalltv.domain.model.PlaybackResolutionException */
     suspend fun resolveEpisode(episodeId: Long): PlaybackSource
+
+    /**
+     * Replay of [channelId] from [startMillis] to [stopMillis] (a past or on-air programme).
+     * @throws com.yallapps.yalltv.domain.model.PlaybackResolutionException
+     */
+    suspend fun resolveCatchup(channelId: Long, startMillis: Long, stopMillis: Long): PlaybackSource
 }
 
 interface UserPreferencesRepository {

@@ -12,6 +12,8 @@ data class XtreamAccount(
     val activeConnections: Int?,
     val maxConnections: Int?,
     val allowedOutputFormats: List<String>,
+    /** Server time zone (`server_info.timezone`, e.g. "Europe/Paris"): timeshift times are in this zone. */
+    val serverTimeZone: String? = null,
 ) {
     /** HLS is preferred when allowed: it is the most reliable live format for Media3 on TV devices. */
     val preferredLiveExtension: String
@@ -31,6 +33,8 @@ data class XtreamLiveStream(
     val categoryId: String?,
     val epgChannelId: String?,
     val number: Int?,
+    /** Days of replay kept by the panel (`tv_archive` + `tv_archive_duration`); 0 = none. */
+    val archiveDays: Int = 0,
 )
 
 enum class XtreamErrorKind {

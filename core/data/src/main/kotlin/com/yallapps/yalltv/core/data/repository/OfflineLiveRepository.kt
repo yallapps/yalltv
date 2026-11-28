@@ -99,6 +99,7 @@ internal fun ChannelRow.toDomain() = LiveChannel(
     number = number,
     tvgId = tvgId,
     isFavorite = isFavorite,
+    catchupDays = catchupDays,
 )
 
 internal fun CategoryRow.toDomain() = LiveCategory(id = id, sourceId = sourceId, name = name, channelCount = channelCount, locked = isLocked)

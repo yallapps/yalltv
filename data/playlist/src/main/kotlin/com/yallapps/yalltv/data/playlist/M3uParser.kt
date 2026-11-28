@@ -47,7 +47,8 @@ class M3uParser(private val maxLineLength: Int = DEFAULT_MAX_LINE_LENGTH) {
             if (!sawContent) {
                 sawContent = true
                 if (line.startsWith("#EXTM3U", ignoreCase = true)) {
-                    header = M3uHeader(parseHeaderEpgUrls(line))
+                    val attributes = parseAttributes(line.drop("#EXTM3U".length))
+                    header = M3uHeader(headerEpgUrls(attributes), catchupOf(attributes, defaults = null))
                     continue
                 }
                 report(M3uIssueType.MISSING_HEADER, lineNumber)
@@ -63,7 +64,7 @@ class M3uParser(private val maxLineLength: Int = DEFAULT_MAX_LINE_LENGTH) {
                 line.startsWith("#EXTVLCOPT:", ignoreCase = true) -> pending?.applyVlcOption(line.substringAfter(':'))
                 line.startsWith("#") -> Unit // #EXTM3U repeats, #KODIPROP, comments: ignored
                 else -> {
-                    val entry = buildEntry(line, pending, lineNumber, ::report)
+                    val entry = buildEntry(line, pending, lineNumber, header?.catchup, ::report)
                     pending = null
                     if (entry != null) {
                         entries++
@@ -99,6 +100,7 @@ class M3uParser(private val maxLineLength: Int = DEFAULT_MAX_LINE_LENGTH) {
         urlLine: String,
         pending: PendingEntry?,
         lineNumber: Int,
+        catchupDefaults: M3uCatchup?,
         report: (M3uIssueType, Int) -> Unit,
     ): M3uEntry? {
         // Kodi syntax: "http://host/stream|User-Agent=Foo&Referer=http://bar"
@@ -133,6 +135,7 @@ class M3uParser(private val maxLineLength: Int = DEFAULT_MAX_LINE_LENGTH) {
             referrer = pending?.referrer ?: (pipeHeaders["referer"] ?: pipeHeaders["referrer"])?.ifBlank { null },
             kind = kindOf(url, name),
             lineNumber = entryLine,
+            catchup = catchupOf(attributes, catchupDefaults),
         )
     }
 
@@ -144,8 +147,7 @@ class M3uParser(private val maxLineLength: Int = DEFAULT_MAX_LINE_LENGTH) {
         return PendingEntry(lineNumber, title, parseAttributes(attributesPart))
     }
 
-    private fun parseHeaderEpgUrls(line: String): List<String> {
-        val attributes = parseAttributes(line.drop("#EXTM3U".length))
+    private fun headerEpgUrls(attributes: Map<String, String>): List<String> {
         return listOfNotNull(attributes["url-tvg"], attributes["x-tvg-url"])
             .flatMap { it.split(',') }
             .map { it.trim() }
@@ -157,7 +159,27 @@ class M3uParser(private val maxLineLength: Int = DEFAULT_MAX_LINE_LENGTH) {
         const val DEFAULT_MAX_LINE_LENGTH = 32 * 1024
         const val FALLBACK_NAME = "Unnamed"
 
-        private val attributeRegex = Regex("""([A-Za-z0-9_\-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"',]+))""")
+        /** Longest replay window read from a playlist. */
+        const val MAX_CATCHUP_DAYS = 30
+
+        /**
+         * Catch-up attributes of an entry, entry values winning over the header [defaults]. A replay
+         * is only announced when some type or source is given and the window is at least one day
+         * (`catchup-days` absent = one day, as Kodi does).
+         */
+        fun catchupOf(attributes: Map<String, String>, defaults: M3uCatchup?): M3uCatchup? {
+            val type = (attributes["catchup"] ?: attributes["catchup-type"])?.trim()?.ifEmpty { null } ?: defaults?.type
+            val source = attributes["catchup-source"]?.trim()?.ifEmpty { null } ?: defaults?.source
+            val days = (attributes["catchup-days"] ?: attributes["tvg-rec"] ?: attributes["timeshift"])
+                ?.trim()?.toIntOrNull() ?: defaults?.days
+            // tvg-rec / timeshift alone mean "shift" replay on the live URL.
+            val effectiveType = type ?: if (source == null && attributes.keys.any { it == "tvg-rec" || it == "timeshift" }) "shift" else null
+            if (effectiveType == null && source == null) return null
+            val window = (days ?: 1).coerceIn(0, MAX_CATCHUP_DAYS)
+            return if (window == 0) null else M3uCatchup(effectiveType, window, source)
+        }
+
+        private val attributeRegex =Regex("""([A-Za-z0-9_\-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"',]+))""")
 
         fun parseAttributes(text: String): Map<String, String> =
             attributeRegex.findAll(text).associate { match ->

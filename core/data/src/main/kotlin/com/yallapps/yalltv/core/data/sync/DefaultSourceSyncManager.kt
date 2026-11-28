@@ -4,6 +4,7 @@ import com.yallapps.yalltv.core.common.ApplicationScope
 import com.yallapps.yalltv.core.common.Clock
 import com.yallapps.yalltv.core.common.Dispatcher
 import com.yallapps.yalltv.core.common.YallDispatcher
+import com.yallapps.yalltv.core.data.repository.withCatchup
 import com.yallapps.yalltv.core.database.TransactionRunner
 import com.yallapps.yalltv.core.database.dao.EpgDao
 import com.yallapps.yalltv.core.database.dao.LiveDao
@@ -229,6 +230,8 @@ class DefaultSourceSyncManager @Inject constructor(
                         userAgent = null,
                         referrer = null,
                         position = counters.processed,
+                        catchupType = if (stream.archiveDays > 0) com.yallapps.yalltv.domain.model.CatchupType.XTREAM.name else null,
+                        catchupDays = stream.archiveDays,
                     ),
                 )
                 progress(source.id, counters)
@@ -364,7 +367,7 @@ class DefaultSourceSyncManager @Inject constructor(
                         userAgent = entry.userAgent,
                         referrer = entry.referrer,
                         position = counters.processed,
-                    ),
+                    ).withCatchup(entry.catchup),
                 )
                 M3uContentKind.SERIES -> {
                     val parsed = EpisodeNames.parse(entry.name)

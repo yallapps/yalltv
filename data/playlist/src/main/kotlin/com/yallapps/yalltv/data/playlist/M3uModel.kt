@@ -14,10 +14,18 @@ data class M3uEntry(
     val referrer: String?,
     val kind: M3uContentKind,
     val lineNumber: Int,
+    /** Replay (catch-up) settings, from the entry or the header defaults; null when not announced. */
+    val catchup: M3uCatchup? = null,
 )
 
+/**
+ * Raw catch-up attributes (`catchup` / `catchup-type`, `catchup-days` / `tvg-rec` / `timeshift`,
+ * `catchup-source`). [type] is kept as written; the app maps it to a known replay scheme.
+ */
+data class M3uCatchup(val type: String?, val days: Int, val source: String?)
+
 /** Data from the `#EXTM3U` header line. */
-data class M3uHeader(val epgUrls: List<String>)
+data class M3uHeader(val epgUrls: List<String>, val catchup: M3uCatchup? = null)
 
 enum class M3uIssueType {
     /** The file does not start with `#EXTM3U` (parsed anyway). */

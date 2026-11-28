@@ -156,6 +156,6 @@ interface LiveDao {
 
 }
 
-private const val ROW_COLUMNS = """c.id, c.source_id, c.category_id, c.name, c.logo_url, c.number, c.tvg_id,
+private const val ROW_COLUMNS = """c.id, c.source_id, c.category_id, c.name, c.logo_url, c.number, c.tvg_id, c.catchup_days,
             EXISTS(SELECT 1 FROM favorites fav WHERE fav.profile_id = $ACTIVE_PROFILE AND fav.source_id = c.source_id AND fav.stable_key = c.stable_key)
             AS is_favorite"""

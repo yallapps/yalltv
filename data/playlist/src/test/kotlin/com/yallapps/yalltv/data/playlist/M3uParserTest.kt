@@ -152,6 +152,53 @@ class M3uParserTest {
     }
 
     @Test
+    fun `reads replay attributes of entries`() = runTest {
+        val (entries, _) = parse(
+            """
+            #EXTM3U
+            #EXTINF:-1 catchup="append" catchup-days="5" catchup-source="?utc={utc}&lutc={lutc}",A
+            https://example.invalid/a.m3u8
+            #EXTINF:-1 catchup-type="flussonic" catchup-days=3,B
+            https://example.invalid/b/index.m3u8
+            #EXTINF:-1 tvg-rec="2",C
+            https://example.invalid/c.ts
+            #EXTINF:-1 catchup-days="4",D
+            https://example.invalid/d.ts
+            #EXTINF:-1 catchup="shift" catchup-days="0",E
+            https://example.invalid/e.ts
+            """.trimIndent(),
+        )
+        assertEquals(M3uCatchup("append", 5, "?utc={utc}&lutc={lutc}"), entries[0].catchup)
+        assertEquals(M3uCatchup("flussonic", 3, null), entries[1].catchup)
+        assertEquals(M3uCatchup("shift", 2, null), entries[2].catchup)
+        assertNull("days without any scheme announce nothing", entries[3].catchup)
+        assertNull("a zero-day window is no replay", entries[4].catchup)
+    }
+
+    @Test
+    fun `header replay settings apply to every entry unless overridden`() = runTest {
+        val (entries, summary) = parse(
+            """
+            #EXTM3U catchup="default" catchup-days="7" catchup-source="https://example.invalid/arch/{utc}-{duration}.ts"
+            #EXTINF:-1,A
+            https://example.invalid/a.ts
+            #EXTINF:-1 catchup-days="2",B
+            https://example.invalid/b.ts
+            """.trimIndent(),
+        )
+        val defaults = M3uCatchup("default", 7, "https://example.invalid/arch/{utc}-{duration}.ts")
+        assertEquals(defaults, summary.header?.catchup)
+        assertEquals(defaults, entries[0].catchup)
+        assertEquals(defaults.copy(days = 2), entries[1].catchup)
+    }
+
+    @Test
+    fun `entries without replay attributes have no replay`() = runTest {
+        val (entries, _) = parse("#EXTM3U\n#EXTINF:-1 tvg-id=\"x\",X\nhttps://example.invalid/x.ts")
+        assertNull(entries.single().catchup)
+    }
+
+    @Test
     fun `empty input yields no entries`() = runTest {
         val (entries, summary) = parse("")
         assertTrue(entries.isEmpty())

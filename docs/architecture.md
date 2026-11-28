@@ -183,3 +183,15 @@ verify its SHA-256 against the manifest and hand it to the system installer thro
 (`REQUEST_INSTALL_PACKAGES`). Only HTTPS downloads under `github.com/yallapps/` are accepted; Android itself
 refuses an update signed by another key. The check sends no identifier and can be turned off. One shared
 `UpdateCoordinator` (application scope) drives the startup prompt and the Settings row.
+
+### ADR-023 — Replay (catch-up)
+**Decision.** Replay settings are read at import and stored per channel (`catchup_type`, `catchup_days`,
+`catchup_source`, database v8). Xtream panels announce them with `tv_archive` / `tv_archive_duration`; M3U
+playlists with `catchup` / `catchup-type`, `catchup-days` (or `tvg-rec` / `timeshift`) and `catchup-source`,
+on the entry or as `#EXTM3U` defaults. Supported schemes follow Kodi IPTV Simple: `default` (full template),
+`append`, `shift`, `flussonic` and `xc`. Like live URLs, replay URLs are built only at play time
+(`PlaybackResolver.resolveCatchup`), so Xtream credentials are never stored. Xtream `timeshift` times are
+written in the panel's zone (`server_info.timezone`, read when the replay starts; device zone as fallback).
+The guide now keeps 7 days of past programmes (`Catchup.MAX_DAYS`); past days are only offered for channels
+with replay. A programme is replayable once started and while inside the channel's window. Replays play in
+the movie player (seek, no resume point, no next episode). No third-party service is involved.

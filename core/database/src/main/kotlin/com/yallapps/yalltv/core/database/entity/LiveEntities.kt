@@ -66,6 +66,12 @@ data class ChannelEntity(
     @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
     /** Tolerant name key for guide matching (see ChannelMatchKey). */
     @ColumnInfo(name = "match_key") val matchKey: String? = null,
+    /** Replay scheme (CatchupType name); null = no replay. */
+    @ColumnInfo(name = "catchup_type") val catchupType: String? = null,
+    /** Days of replay kept by the provider; 0 = no replay. */
+    @ColumnInfo(name = "catchup_days", defaultValue = "0") val catchupDays: Int = 0,
+    /** M3U `catchup-source` template (DEFAULT / APPEND schemes). */
+    @ColumnInfo(name = "catchup_source") val catchupSource: String? = null,
 )
 
 @Entity(
@@ -104,6 +110,7 @@ data class ChannelRow(
     val number: Int?,
     @ColumnInfo(name = "tvg_id") val tvgId: String?,
     @ColumnInfo(name = "is_favorite") val isFavorite: Boolean,
+    @ColumnInfo(name = "catchup_days") val catchupDays: Int = 0,
 )
 
 data class CategoryRow(

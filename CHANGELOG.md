@@ -5,6 +5,17 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Replay (catch-up)** from the programme guide, for channels whose provider keeps an archive: Xtream panels
+  (`tv_archive`) and M3U playlists (`catchup`, `catchup-days`, `catchup-source`; `default`, `append`, `shift`,
+  `flussonic` and `xc` schemes). Replayable programmes carry a replay icon; on TV, OK on a finished programme
+  replays it, on mobile a tap does. Replays play with the movie player (seek ±10 s, progress bar).
+
+### Changed
+- The guide keeps the last 7 days of programmes (previously 6 hours) so they can be replayed; past days appear
+  for channels with replay. Database v8 (automatic migration): replay settings per channel. Sources must be
+  refreshed once to pick up their replay settings.
+
 ## [0.6.0] — First public release
 
 ### Changed

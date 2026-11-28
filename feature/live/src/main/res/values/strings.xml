@@ -42,4 +42,7 @@
     <string name="feature_guide_next_day">Next day</string>
     <string name="feature_guide_no_info">No programme information</string>
     <string name="feature_guide_on_now">On now</string>
+    <string name="feature_guide_yesterday">Yesterday</string>
+    <string name="feature_guide_replay">Replay</string>
+    <string name="feature_guide_replay_hint">Replay available</string>
 </resources>

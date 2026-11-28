@@ -64,6 +64,7 @@ class XtreamClient(
             allowedOutputFormats = (userInfo["allowed_output_formats"] as? JsonArray)
                 ?.mapNotNull { it.asStringOrNull()?.lowercase() }
                 .orEmpty(),
+            serverTimeZone = (root["server_info"] as? JsonObject)?.get("timezone").asStringOrNull()?.trim()?.ifEmpty { null },
         )
     }
 
@@ -204,6 +205,30 @@ class XtreamClient(
             .build()
             .toString()
 
+    /**
+     * Replay URL: `/timeshift/<user>/<pass>/<minutes>/<yyyy-MM-dd:HH-mm>/<id>.ts`. Panels read the
+     * start time in their own zone ([timeZoneId], from `server_info.timezone`; device zone when unknown).
+     */
+    fun timeshiftUrl(
+        credentials: XtreamCredentials,
+        streamId: Long,
+        startMillis: Long,
+        durationMinutes: Int,
+        timeZoneId: String?,
+    ): String {
+        val zone = timeZoneId?.let { java.util.TimeZone.getTimeZone(it) }?.takeIf { it.id == timeZoneId } ?: java.util.TimeZone.getDefault()
+        val start = java.text.SimpleDateFormat("yyyy-MM-dd:HH-mm", java.util.Locale.US).apply { timeZone = zone }.format(java.util.Date(startMillis))
+        return baseUrl(credentials.serverUrl).newBuilder()
+            .addPathSegment("timeshift")
+            .addPathSegment(credentials.username)
+            .addPathSegment(credentials.password)
+            .addPathSegment(durationMinutes.coerceAtLeast(1).toString())
+            .addPathSegment(start)
+            .addPathSegment("$streamId.ts")
+            .build()
+            .toString()
+    }
+
     private fun JsonObject.toLiveStream(): XtreamLiveStream? {
         val streamId = this["stream_id"].asLongOrNull() ?: return null
         val name = this["name"].asStringOrNull()?.trim().orEmpty().ifEmpty { return null }
@@ -215,6 +240,12 @@ class XtreamClient(
             categoryId = this["category_id"].asStringOrNull(),
             epgChannelId = this["epg_channel_id"].asStringOrNull()?.trim()?.ifEmpty { null },
             number = this["num"].asIntOrNull(),
+            archiveDays = if (this["tv_archive"].asIntOrNull() == 1) {
+                // Some panels flag the archive without a duration: assume one day rather than none.
+                (this["tv_archive_duration"].asIntOrNull() ?: 1).coerceIn(0, MAX_ARCHIVE_DAYS)
+            } else {
+                0
+            },
         )
     }
 
@@ -261,6 +292,9 @@ class XtreamClient(
     }
 
     companion object {
+        /** Longest archive read from a panel; the guide keeps a week of past programmes. */
+        const val MAX_ARCHIVE_DAYS = 30
+
         /**
          * Turns what users type into a base URL: adds `http://` when missing and strips API paths
          * (`player_api.php`, `get.php`, query strings) so pasted links also work.

@@ -257,7 +257,7 @@ class PlayerViewModel @Inject constructor(
                 status.value = PlaybackStatus.Failed(
                     when (e.error) {
                         PlaybackResolutionError.MISSING_CREDENTIALS -> PlayerError.MISSING_CREDENTIALS
-                        PlaybackResolutionError.CHANNEL_NOT_FOUND, PlaybackResolutionError.CONTENT_NOT_FOUND -> PlayerError.NOT_FOUND
+                        PlaybackResolutionError.CHANNEL_NOT_FOUND, PlaybackResolutionError.CONTENT_NOT_FOUND, PlaybackResolutionError.CATCHUP_UNAVAILABLE -> PlayerError.NOT_FOUND
                         PlaybackResolutionError.PARENTAL_PIN_REQUIRED -> PlayerError.PARENTAL_PIN_REQUIRED.also { pinPromptState.value = PinPrompt() }
                         PlaybackResolutionError.PARENTAL_BLOCKED -> PlayerError.PARENTAL_BLOCKED
                     },

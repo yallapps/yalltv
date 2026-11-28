@@ -67,6 +67,7 @@ class VodEpgImportTest {
     private val files = mutableMapOf<String, ByteArray>()
     private val credentials = FakeCredentialRepository()
     private var failVod = false
+    private var archive = false
 
     private val fetcher = object : PlaylistFetcher {
         override suspend fun openUrl(url: String): PlaylistStream {
@@ -105,9 +106,15 @@ class VodEpgImportTest {
     }
 
     private fun xtreamResponse(action: String?): MockResponse = when (action) {
-        null -> MockResponse().setBody("""{"user_info":{"auth":1,"status":"Active","allowed_output_formats":["m3u8"]}}""")
+        null -> MockResponse().setBody(
+            """{"user_info":{"auth":1,"status":"Active","allowed_output_formats":["m3u8"]},"server_info":{"timezone":"Europe/Paris"}}""",
+        )
         "get_live_categories" -> MockResponse().setBody("[]")
-        "get_live_streams" -> MockResponse().setBody("""[{"stream_id":1,"name":"Synthetic Live"}]""")
+        "get_live_streams" -> if (archive) {
+            MockResponse().setBody("""[{"stream_id":1,"name":"Synthetic Live","tv_archive":1,"tv_archive_duration":"3"}]""")
+        } else {
+            MockResponse().setBody("""[{"stream_id":1,"name":"Synthetic Live"}]""")
+        }
         "get_vod_categories" -> MockResponse().setBody("""[{"category_id":"7","category_name":"Cinema"}]""")
         "get_vod_streams" -> if (failVod) {
             MockResponse().setResponseCode(500)
@@ -418,6 +425,46 @@ class VodEpgImportTest {
         assertEquals(3, result.checked)
         assertEquals(1, result.working)
         assertEquals(mapOf("Login page" to StreamProblem.NOT_A_STREAM, "Gone" to StreamProblem.NOT_FOUND), result.failures.associate { it.channelName to it.problem })
+    }
+
+    @Test
+    fun xtreamArchiveIsReplayedThroughTheTimeshiftEndpoint() = runTest {
+        val env = env()
+        archive = true
+        val id = (env.sources.add(AddSourceRequest.Xtream("Panel", server.url("/").toString(), "u", "p")) as AddSourceResult.Added).sourceId
+        env.awaitImport(id)
+        env.awaitGuide(id)
+        val channel = env.live.pagedChannels(ChannelFilter.All).asSnapshot().single()
+        assertEquals(3, channel.catchupDays)
+
+        // 2023-11-14 21:00 UTC = 22:00 in Paris, the panel's zone; 45 minutes.
+        val start = 1_699_995_600_000L
+        val source = env.resolver.resolveCatchup(channel.id, start, start + 45 * 60_000)
+        assertEquals(server.url("/timeshift/u/p/45/2023-11-14:22-00/1.ts").toString(), source.url)
+    }
+
+    @Test
+    fun m3uReplayIsBuiltFromThePlaylistTemplate() = runTest {
+        val env = env()
+        files[PLAYLIST] = """
+            #EXTM3U
+            #EXTINF:-1 catchup="append" catchup-days="2" catchup-source="?utc={utc}&lutc={lutc}",Replay
+            https://example.invalid/replay.m3u8
+            #EXTINF:-1,Plain
+            https://example.invalid/plain.m3u8
+        """.trimIndent().toByteArray()
+        val id = (env.sources.add(AddSourceRequest.M3uUrl("Synthetic", PLAYLIST)) as AddSourceResult.Added).sourceId
+        env.awaitImport(id)
+        env.awaitGuide(id)
+        val (replay, plain) = env.live.pagedChannels(ChannelFilter.All).asSnapshot()
+        assertEquals(2, replay.catchupDays)
+        assertEquals(0, plain.catchupDays)
+
+        val start = 1_699_995_600_000L
+        val source = env.resolver.resolveCatchup(replay.id, start, start + 60_000)
+        assertTrue(source.url.startsWith("https://example.invalid/replay.m3u8?utc=1699995600&lutc="))
+        val error = runCatching { env.resolver.resolveCatchup(plain.id, start, start + 60_000) }.exceptionOrNull()
+        assertEquals(PlaybackResolutionError.CATCHUP_UNAVAILABLE, (error as PlaybackResolutionException).error)
     }
 
     private companion object {

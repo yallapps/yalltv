@@ -59,6 +59,7 @@ import com.yallapps.yalltv.core.designsystem.icon.YallIcons
 import com.yallapps.yalltv.core.designsystem.theme.YallShapes
 import com.yallapps.yalltv.core.designsystem.theme.YallSpacing
 import com.yallapps.yalltv.core.designsystem.theme.YallTheme
+import com.yallapps.yalltv.domain.model.Catchup
 import com.yallapps.yalltv.domain.model.LiveChannel
 import com.yallapps.yalltv.domain.model.Programme
 import kotlinx.coroutines.flow.Flow
@@ -85,6 +86,7 @@ internal fun GuideTvGrid(
     onSelectFilter: (com.yallapps.yalltv.domain.model.ChannelFilter) -> Unit,
     onSelectChannel: (Long) -> Unit,
     onPlay: (Long) -> Unit,
+    onReplay: GuideReplay,
     onManageGuides: () -> Unit,
     onChooseGuideChannel: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -153,6 +155,7 @@ internal fun GuideTvGrid(
                                     if (moved != windowStart) actions.moveWindow(moved)
                                 },
                                 onPlay = { onPlay(channel.id) },
+                                onReplay = { programme, subtitle -> onReplay(channel.id, programme, subtitle) },
                             )
                         }
                     }
@@ -183,6 +186,10 @@ private fun DetailBand(focus: GridFocus?, now: Long, modifier: Modifier) {
                     Text("  ·  ", style = YallTheme.typography.overline, color = colors.textTertiary)
                 }
                 Text(formatTimeRange(programme).uppercase(), style = YallTheme.typography.overline, color = colors.textSecondary, maxLines = 1)
+                if (programme.stopMillis <= now && Catchup.isAvailable(programme, focus.channel.catchupDays, now)) {
+                    Text("  ·  ", style = YallTheme.typography.overline, color = colors.textTertiary)
+                    Text(stringResource(R.string.feature_guide_replay_hint).uppercase(), style = YallTheme.typography.overline, color = colors.accent, maxLines = 1)
+                }
             }
         }
         Spacer(Modifier.height(YallSpacing.xxs))
@@ -257,6 +264,7 @@ private fun GridRow(
     onFocus: (Programme?) -> Unit,
     onMove: (Programme) -> Unit,
     onPlay: () -> Unit,
+    onReplay: (Programme, String) -> Unit,
 ) {
     val colors = YallTheme.colors
     var rowFocused by remember { mutableStateOf(false) }
@@ -309,9 +317,13 @@ private fun GridRow(
                 key(programme.id) {
                     val start = maxOf(programme.startMillis, windowStart)
                     val end = minOf(programme.stopMillis, windowEnd)
+                    // OK on a finished programme replays it when the channel keeps an archive; otherwise it tunes the channel.
+                    val replayable = programme.stopMillis <= state.now && Catchup.isAvailable(programme, channel.catchupDays, state.now)
+                    val subtitle = "${channel.name} · ${dayLabel(state.now, dayIndex(state.now, programme.startMillis))} ${formatTimeRange(programme)}"
                     ProgrammeCell(
                         title = programme.title,
                         time = formatTime(programme.startMillis),
+                        replay = replayable,
                         tone = when {
                             programme.isOnAirAt(state.now) -> CellTone.OnAir
                             programme.stopMillis <= state.now -> CellTone.Past
@@ -326,7 +338,7 @@ private fun GridRow(
                             if (target != null) onMove(target)
                             true
                         },
-                        onClick = onPlay,
+                        onClick = if (replayable) ({ onReplay(programme, subtitle) }) else onPlay,
                         modifier = Modifier
                             .offset(x = x(start))
                             .width(x(end) - x(start))
@@ -350,6 +362,8 @@ private fun ProgrammeCell(
     title: String,
     time: String?,
     tone: CellTone,
+    /** Past programme that OK replays: marked with the replay icon, kept readable. */
+    replay: Boolean = false,
     /** Elapsed part of the cell (on-air programme), drawn as a fill up to the current time. */
     progress: Float,
     requestFocus: Boolean,
@@ -388,7 +402,7 @@ private fun ProgrammeCell(
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = container,
-            contentColor = if (tone == CellTone.Past || tone == CellTone.Empty) c.textTertiary else c.textPrimary,
+            contentColor = if ((tone == CellTone.Past && !replay) || tone == CellTone.Empty) c.textTertiary else c.textPrimary,
             focusedContainerColor = c.textPrimary,
             focusedContentColor = c.background,
             pressedContainerColor = c.textPrimary,
@@ -404,7 +418,13 @@ private fun ProgrammeCell(
                 Modifier.fillMaxSize().padding(horizontal = YallSpacing.sm),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(title, style = YallTheme.typography.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (replay) {
+                        TvIcon(YallIcons.History, Modifier.size(16.dp))
+                        Spacer(Modifier.width(YallSpacing.xxs))
+                    }
+                    Text(title, style = YallTheme.typography.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 if (time != null) {
                     Text(time, style = YallTheme.typography.caption, maxLines = 1, color = androidx.tv.material3.LocalContentColor.current.copy(alpha = 0.7f))
                 }
@@ -460,8 +480,7 @@ private fun gridControlColors() = YallTheme.colors.let { c ->
 }
 
 /** Day offset (0 = today) of the day containing [time]. */
-private fun dayIndex(now: Long, time: Long): Int =
-    (0..GuideViewModel.MAX_DAY_OFFSET).firstOrNull { localDayStart(now, it + 1) > time } ?: GuideViewModel.MAX_DAY_OFFSET
+private fun dayIndex(now: Long, time: Long): Int = dayIndexOf(now, time)
 
 private val CHANNEL_WIDTH = 188.dp
 private val CELL_GAP = 6.dp

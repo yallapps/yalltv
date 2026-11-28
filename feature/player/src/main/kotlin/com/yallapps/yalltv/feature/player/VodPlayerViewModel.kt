@@ -42,10 +42,29 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
-/** Full-screen player for a movie or an episode. [type] is a [ContentType] name. */
+/**
+ * Full-screen player for a movie, an episode or a replay. [type] is a [ContentType] name, or [REPLAY]:
+ * then [contentId] is the channel and [replayStart]/[replayStop] bound the programme to replay.
+ */
 @Serializable
-data class VodPlayerRoute(val type: String, val contentId: Long, val fromStart: Boolean = false) {
+data class VodPlayerRoute(
+    val type: String,
+    val contentId: Long,
+    val fromStart: Boolean = false,
+    val replayStart: Long = 0,
+    val replayStop: Long = 0,
+    val replayTitle: String? = null,
+    val replaySubtitle: String? = null,
+) {
     constructor(type: ContentType, contentId: Long, fromStart: Boolean = false) : this(type.name, contentId, fromStart)
+
+    companion object {
+        const val REPLAY = "REPLAY"
+
+        /** Replay of a past (or on-air) programme of [channelId]. */
+        fun replay(channelId: Long, startMillis: Long, stopMillis: Long, title: String, subtitle: String?) =
+            VodPlayerRoute(REPLAY, channelId, fromStart = true, replayStart = startMillis, replayStop = stopMillis, replayTitle = title, replaySubtitle = subtitle)
+    }
 }
 
 data class VodPlayerUiState(
@@ -83,6 +102,9 @@ class VodPlayerViewModel @Inject constructor(
 
     private val route = savedStateHandle.toRoute<VodPlayerRoute>()
     private val type = ContentType.entries.firstOrNull { it.name == route.type && it != ContentType.LIVE } ?: ContentType.MOVIE
+
+    /** Replay of a past programme: no resume point, no next episode, always from its start. */
+    private val replay = route.type == VodPlayerRoute.REPLAY
 
     val player: ExoPlayer = playerFactory.create()
 
@@ -208,15 +230,20 @@ class VodPlayerViewModel @Inject constructor(
         savedStateHandle[KEY_CURRENT] = contentId
         state.update { it.copy(contentId = contentId, status = PlaybackStatus.Loading, ended = false, positionMillis = 0, durationMillis = 0) }
         loadJob = viewModelScope.launch {
-            val info = vodRepository.playableInfo(type, contentId)
-            val next = if (type == ContentType.EPISODE) vodRepository.nextEpisode(contentId) else null
+            val info = if (replay) {
+                PlayableInfo(title = route.replayTitle.orEmpty(), subtitle = route.replaySubtitle, posterUrl = null)
+            } else {
+                vodRepository.playableInfo(type, contentId)
+            }
+            val next = if (!replay && type == ContentType.EPISODE) vodRepository.nextEpisode(contentId) else null
             state.update { it.copy(info = info, nextEpisode = next) }
             try {
-                val source = when (type) {
-                    ContentType.EPISODE -> playbackResolver.resolveEpisode(contentId)
+                val source = when {
+                    replay -> playbackResolver.resolveCatchup(contentId, route.replayStart, route.replayStop)
+                    type == ContentType.EPISODE -> playbackResolver.resolveEpisode(contentId)
                     else -> playbackResolver.resolveMovie(contentId)
                 }
-                val start = if (fromStart) 0L else vodRepository.progress(type, contentId)?.takeIf { it.resumable }?.positionMillis ?: 0L
+                val start = if (fromStart || replay) 0L else vodRepository.progress(type, contentId)?.takeIf { it.resumable }?.positionMillis ?: 0L
                 savedStateHandle[KEY_STARTED] = true
                 player.setMediaSource(playerFactory.mediaSource(source), start)
                 player.prepare()
@@ -227,7 +254,7 @@ class VodPlayerViewModel @Inject constructor(
                         status = PlaybackStatus.Failed(
                             when (e.error) {
                                 PlaybackResolutionError.MISSING_CREDENTIALS -> PlayerError.MISSING_CREDENTIALS
-                                PlaybackResolutionError.CHANNEL_NOT_FOUND, PlaybackResolutionError.CONTENT_NOT_FOUND -> PlayerError.NOT_FOUND
+                                PlaybackResolutionError.CHANNEL_NOT_FOUND, PlaybackResolutionError.CONTENT_NOT_FOUND, PlaybackResolutionError.CATCHUP_UNAVAILABLE -> PlayerError.NOT_FOUND
                                 PlaybackResolutionError.PARENTAL_PIN_REQUIRED -> PlayerError.PARENTAL_PIN_REQUIRED.also { pinPromptState.value = PinPrompt() }
                                 PlaybackResolutionError.PARENTAL_BLOCKED -> PlayerError.PARENTAL_BLOCKED
                             },
@@ -247,6 +274,7 @@ class VodPlayerViewModel @Inject constructor(
     }
 
     private fun saveProgress() {
+        if (replay) return
         val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: return
         val position = if (player.playbackState == Player.STATE_ENDED) duration else player.currentPosition
         persist(state.value.contentId, position, duration)
