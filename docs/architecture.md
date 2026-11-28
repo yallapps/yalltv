@@ -195,3 +195,12 @@ written in the panel's zone (`server_info.timezone`, read when the replay starts
 The guide now keeps 7 days of past programmes (`Catchup.MAX_DAYS`); past days are only offered for channels
 with replay. A programme is replayable once started and while inside the channel's window. Replays play in
 the movie player (seek, no resume point, no next episode). No third-party service is involved.
+
+### ADR-024 — Send a source from the phone over the local network
+**Decision.** The TV runs a tiny HTTP server (`core:companion`, plain `ServerSocket`, no dependency) only while the
+"Send from my phone" screen is open. It binds to the device's private IPv4 address (never all interfaces), uses a random
+128-bit one-time key in the URL shown as a QR code, accepts requests of at most 16 KB, stops after the first added
+source, after 10 minutes or after 20 wrong keys, and answers with strict security headers (CSP, no-store,
+no-referrer). The phone page posts the form; the TV adds the source through `SourceRepository` exactly like the
+on-screen form (same validation, credentials encrypted). Nothing goes through the internet or a YallApps server.
+Traffic stays on the local network but is plain HTTP: the page says to use it on a trusted Wi-Fi.

@@ -5,6 +5,11 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Send from my phone** (TV): Add a source › Send from my phone shows a QR code; scan it with a phone on the same
+  Wi-Fi, type the playlist link or Xtream account on the phone, and the source is added on the TV. The page is
+  served by the TV on the local network only, with a one-time key, and closes after the first source or 10 minutes.
+
 ## [0.6.0] — First public release
 
 ### Changed

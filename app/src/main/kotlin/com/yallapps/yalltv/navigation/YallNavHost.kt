@@ -52,6 +52,7 @@ import com.yallapps.yalltv.feature.settings.settingsScreen
 import com.yallapps.yalltv.feature.settings.supportScreen
 import com.yallapps.yalltv.feature.settings.updates.UpdatePrompt
 import com.yallapps.yalltv.feature.sources.AddSourceRoute
+import com.yallapps.yalltv.feature.sources.SendFromPhoneRoute
 import com.yallapps.yalltv.feature.sources.SourceDiagnosticsRoute
 import com.yallapps.yalltv.feature.sources.SourceGuideRoute
 import com.yallapps.yalltv.feature.sources.SourcesRoute
@@ -171,6 +172,7 @@ fun YallNavHost(
             formFactor = formFactor,
             onAddSource = { navController.navigate(AddSourceRoute) },
             onSourceAdded = { navController.popBackStack(SourcesRoute, inclusive = false) },
+            onSendFromPhone = { navController.navigate(SendFromPhoneRoute) { launchSingleTop = true } },
             onOpenGuide = { sourceId -> navController.navigate(SourceGuideRoute(sourceId)) { launchSingleTop = true } },
             onOpenDiagnostics = { sourceId -> navController.navigate(SourceDiagnosticsRoute(sourceId)) { launchSingleTop = true } },
         )

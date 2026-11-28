@@ -49,6 +49,7 @@ internal fun AddSourceScreen(
     onFilePicked: (uri: String, name: String?) -> Unit,
     onSubmit: () -> Unit,
     onAdded: () -> Unit,
+    onSendFromPhone: () -> Unit,
 ) {
     val context = LocalContext.current
     var pickerUnavailable by remember { mutableStateOf(false) }
@@ -67,6 +68,23 @@ internal fun AddSourceScreen(
     ) {
         ScreenHeader(title = stringResource(R.string.sources_add_title), subtitle = stringResource(R.string.sources_add_subtitle))
         Spacer(Modifier.height(YallSpacing.lg))
+
+        if (isTv) {
+            // Typing a long link with the remote is painful: offer the phone first.
+            AdaptiveButton(
+                text = stringResource(R.string.sources_phone_open),
+                onClick = onSendFromPhone,
+                isTv = true,
+                modifier = Modifier.testTag("add_from_phone"),
+            )
+            Text(
+                stringResource(R.string.sources_phone_open_help),
+                style = YallTheme.typography.caption,
+                color = YallTheme.colors.textSecondary,
+                modifier = Modifier.padding(top = YallSpacing.xs),
+            )
+            Spacer(Modifier.height(YallSpacing.lg))
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(YallSpacing.sm)) {
             SourceKind.entries.forEach { kind ->

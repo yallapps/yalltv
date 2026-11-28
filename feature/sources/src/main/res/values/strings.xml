@@ -148,4 +148,18 @@
     <string name="diagnostics_problem_not_found">not found</string>
     <string name="diagnostics_problem_server">server error</string>
     <string name="diagnostics_problem_not_stream">not a video stream</string>
+
+    <string name="sources_phone_open">Send from my phone</string>
+    <string name="sources_phone_open_help">Scan a code and type your playlist or account on your phone instead of the remote.</string>
+    <string name="sources_phone_title">Send from my phone</string>
+    <string name="sources_phone_subtitle">Type your playlist or account on your phone: it is added on this TV.</string>
+    <string name="sources_phone_starting">Preparing the code…</string>
+    <string name="sources_phone_no_network">This TV is not connected to a local network (Wi-Fi or Ethernet). Connect it, then try again, or add the source with the remote.</string>
+    <string name="sources_phone_retry">Try again</string>
+    <string name="sources_phone_qr">QR code to open the page that sends a source to this TV</string>
+    <string name="sources_phone_step_wifi">Connect your phone to the same Wi-Fi as this TV.</string>
+    <string name="sources_phone_step_scan">Scan the code with the phone's camera.</string>
+    <string name="sources_phone_step_fill">Fill in the form and choose Send to the TV. The source appears here and starts importing.</string>
+    <string name="sources_phone_or_type">Or type this address in the phone's browser:</string>
+    <string name="sources_phone_notice">The page is served by this TV on your local network only, with a one-time key. It closes after the first source or after 10 minutes. Nothing goes through the internet.</string>
 </resources>

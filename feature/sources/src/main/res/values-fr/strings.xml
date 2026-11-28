@@ -155,4 +155,18 @@
     <string name="diagnostics_problem_not_found">introuvable</string>
     <string name="diagnostics_problem_server">erreur du serveur</string>
     <string name="diagnostics_problem_not_stream">pas un flux vidéo</string>
+
+    <string name="sources_phone_open">Envoyer depuis mon téléphone</string>
+    <string name="sources_phone_open_help">Scannez un code et saisissez votre playlist ou votre compte sur le téléphone plutôt qu’avec la télécommande.</string>
+    <string name="sources_phone_title">Envoyer depuis mon téléphone</string>
+    <string name="sources_phone_subtitle">Saisissez votre playlist ou votre compte sur le téléphone : il s’ajoute sur cette TV.</string>
+    <string name="sources_phone_starting">Préparation du code…</string>
+    <string name="sources_phone_no_network">Cette TV n’est connectée à aucun réseau local (Wi-Fi ou Ethernet). Connectez-la puis réessayez, ou ajoutez la source avec la télécommande.</string>
+    <string name="sources_phone_retry">Réessayer</string>
+    <string name="sources_phone_qr">QR code pour ouvrir la page qui envoie une source à cette TV</string>
+    <string name="sources_phone_step_wifi">Connectez votre téléphone au même Wi-Fi que cette TV.</string>
+    <string name="sources_phone_step_scan">Scannez le code avec l’appareil photo du téléphone.</string>
+    <string name="sources_phone_step_fill">Remplissez le formulaire et choisissez Envoyer à la TV. La source apparaît ici et son import commence.</string>
+    <string name="sources_phone_or_type">Ou tapez cette adresse dans le navigateur du téléphone :</string>
+    <string name="sources_phone_notice">La page est servie par cette TV sur votre réseau local uniquement, avec une clé à usage unique. Elle se ferme après la première source ou au bout de 10 minutes. Rien ne passe par internet.</string>
 </resources>

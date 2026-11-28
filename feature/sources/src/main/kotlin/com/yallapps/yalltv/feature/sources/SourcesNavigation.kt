@@ -15,6 +15,9 @@ data object SourcesRoute
 data object AddSourceRoute
 
 @Serializable
+data object SendFromPhoneRoute
+
+@Serializable
 data class SourceGuideRoute(val sourceId: Long)
 
 @Serializable
@@ -24,6 +27,7 @@ fun NavGraphBuilder.sourcesScreens(
     formFactor: FormFactor,
     onAddSource: () -> Unit,
     onSourceAdded: () -> Unit,
+    onSendFromPhone: () -> Unit,
     onOpenGuide: (sourceId: Long) -> Unit,
     onOpenDiagnostics: (sourceId: Long) -> Unit,
 ) {
@@ -70,6 +74,12 @@ fun NavGraphBuilder.sourcesScreens(
             onFilePicked = viewModel::onFilePicked,
             onSubmit = viewModel::submit,
             onAdded = onSourceAdded,
+            onSendFromPhone = onSendFromPhone,
         )
+    }
+    composable<SendFromPhoneRoute> {
+        val viewModel: SendFromPhoneViewModel = hiltViewModel()
+        val state by viewModel.uiState.collectAsStateWithLifecycle()
+        SendFromPhoneScreen(state = state, isTv = isTv, onRetry = viewModel::start, onAdded = onSourceAdded)
     }
 }
