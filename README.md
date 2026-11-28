@@ -56,7 +56,8 @@ public file on yallapps.github.io to look for updates (Settings › Updates).
 ## Support the project
 
 YallTV is free, with no ads and no subscription. If you enjoy it, a voluntary donation
-helps pay for development time (Settings › Support YallTV in the app). Donations unlock nothing.
+helps pay for development time: [ko-fi.com/yallapps](https://ko-fi.com/yallapps), also in the app (Settings ›
+Support YallTV). Donations unlock nothing.
 
 ## Feedback
 
