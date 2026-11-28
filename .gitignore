@@ -1,0 +1,32 @@
+# Gradle / build
+.gradle/
+build/
+.kotlin/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Signing & secrets: NEVER commit these
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+*.p12
+*.pem
+.env
+google-services.json
+
+# Release artifacts are published by CI, never committed
+*.apk
+*.aab
+/release/
+
+# Local emulator screenshots (not versioned)
+/captures/

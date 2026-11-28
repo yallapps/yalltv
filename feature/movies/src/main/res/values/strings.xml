@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_movies_title">Movies</string>
+    <string name="feature_movies_tv_hint">Choose a category on the left, then a movie.</string>
+    <string name="feature_movies_empty_title">No movies yet</string>
+    <string name="feature_movies_empty_message">Add one of your own sources: the movies it provides will be listed here.</string>
+    <string name="feature_movies_add_source">Add a source</string>
+    <string name="feature_movies_all">All movies</string>
+    <string name="feature_movies_importing">Importing your sources…</string>
+    <string name="feature_movies_category_empty_title">No movies here</string>
+    <string name="feature_movies_category_empty_message">Your sources do not provide movies in this category.</string>
+    <string name="feature_movies_missing_title">Movie unavailable</string>
+    <string name="feature_movies_missing_message">It is no longer provided by your source. Refresh the source or choose another movie.</string>
+    <string name="feature_movies_play">Play</string>
+    <string name="feature_movies_resume">Resume</string>
+    <string name="feature_movies_restart">Start over</string>
+    <string name="feature_movies_progress">Watched %1$s of %2$s</string>
+</resources>

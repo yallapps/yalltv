@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_play">Lecture</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_previous">Précédente</string>
+    <string name="player_next">Suivante</string>
+    <string name="player_favorite">Favori</string>
+    <string name="player_unfavorite">Retirer</string>
+    <string name="player_audio">Audio</string>
+    <string name="player_subtitles">Sous-titres</string>
+    <string name="player_subtitles_off">Désactivés</string>
+    <string name="player_aspect_fit">Ajuster</string>
+    <string name="player_aspect_fill">Étirer</string>
+    <string name="player_aspect_zoom">Zoom</string>
+    <string name="player_position">Chaîne %1$d sur %2$d</string>
+    <string name="player_live">DIRECT</string>
+    <string name="player_on_next">À suivre %1$s · %2$s</string>
+    <string name="player_remaining">−%1$s</string>
+    <string name="player_retrying">Connexion perdue, nouvelle tentative (%1$d/3)…</string>
+    <string name="player_retry">Réessayer</string>
+    <string name="player_back">Retour</string>
+    <string name="player_error_title">Impossible de lire cette chaîne</string>
+    <string name="player_error_network">Le flux est injoignable. Vérifiez votre connexion et réessayez.</string>
+    <string name="player_error_access_denied">Votre fournisseur a refusé l’accès à ce flux (compte, abonnement ou limite de connexions).</string>
+    <string name="player_error_not_found">Ce flux n’est plus disponible chez votre fournisseur. Actualiser la source peut aider.</string>
+    <string name="player_error_server">Le serveur de votre fournisseur a signalé une erreur. Réessayez plus tard.</string>
+    <string name="player_error_unsupported">Ce flux utilise un format ou un codec que cet appareil ne peut pas lire.</string>
+    <string name="player_error_credentials">Les identifiants enregistrés pour cette source sont introuvables. Ajoutez de nouveau la source.</string>
+    <string name="player_error_parental_pin">Ce contenu est protégé par le contrôle parental. Saisissez le code pour le regarder.</string>
+    <string name="player_error_parental_blocked">Ce contenu n’est pas disponible dans un profil enfant.</string>
+    <string name="player_error_unknown">Une erreur de lecture inattendue s’est produite.</string>
+    <string name="player_rewind">−10 s</string>
+    <string name="player_forward">+10 s</string>
+    <string name="player_next_episode">Épisode suivant</string>
+    <string name="player_up_next">À suivre</string>
+    <string name="player_episode_label">S%1$d É%2$d · %3$s</string>
+    <string name="player_auto_next">Démarre dans %1$d s</string>
+    <string name="player_play_next">Lire maintenant</string>
+    <string name="player_finished">Vous avez terminé ce titre.</string>
+    <string name="player_watch_again">Revoir</string>
+</resources>

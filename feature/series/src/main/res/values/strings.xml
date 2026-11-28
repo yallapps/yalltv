@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_series_title">Series</string>
+    <string name="feature_series_tv_hint">Choose a category on the left, then a series.</string>
+    <string name="feature_series_empty_title">No series yet</string>
+    <string name="feature_series_empty_message">Add one of your own sources: its series, seasons and episodes will be listed here.</string>
+    <string name="feature_series_add_source">Add a source</string>
+    <string name="feature_series_all">All series</string>
+    <string name="feature_series_importing">Importing your sources…</string>
+    <string name="feature_series_category_empty_title">No series here</string>
+    <string name="feature_series_category_empty_message">Your sources do not provide series in this category.</string>
+    <string name="feature_series_missing_title">Series unavailable</string>
+    <string name="feature_series_missing_message">It is no longer provided by your source. Refresh the source or choose another series.</string>
+    <string name="feature_series_season">Season %1$d</string>
+    <plurals name="feature_series_season_count">
+        <item quantity="one">%1$d season</item>
+        <item quantity="other">%1$d seasons</item>
+    </plurals>
+    <string name="feature_series_play">Play S%1$d E%2$d</string>
+    <string name="feature_series_resume">Resume S%1$d E%2$d</string>
+    <string name="feature_series_loading_episodes">Loading episodes…</string>
+    <string name="feature_series_episodes_failed">Episodes could not be loaded from your source. Check your connection and try again.</string>
+    <string name="feature_series_retry">Try again</string>
+    <string name="feature_series_no_episodes">Your source does not list any episode for this series.</string>
+    <string name="feature_series_watched">Watched</string>
+</resources>

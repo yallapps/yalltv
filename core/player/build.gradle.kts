@@ -1,0 +1,17 @@
+plugins {
+    alias(libs.plugins.yalltv.android.library)
+    alias(libs.plugins.yalltv.android.hilt)
+}
+
+// Reusable Media3 playback engine: player creation, error classification, track handling.
+dependencies {
+    implementation(projects.core.common)
+    implementation(projects.domain)
+    api(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.exoplayer.hls)
+    implementation(libs.androidx.media3.datasource.okhttp)
+    api(libs.androidx.media3.ui)
+    implementation(libs.okhttp)
+
+    testImplementation(libs.robolectric)
+}

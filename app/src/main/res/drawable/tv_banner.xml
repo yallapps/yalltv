@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180dp is the size mandated for Android TV launcher banners; drawn once by the launcher. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="VectorRaster"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#FF0B1220" android:pathData="M0,0H320V180H0Z"/>
+    <!-- Soft violet glow behind the mark. -->
+    <path android:pathData="M0,0H320V180H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="66" android:centerY="90" android:gradientRadius="150">
+                <item android:offset="0" android:color="#558B6CFF" />
+                <item android:offset="1" android:color="#000B1220" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Mark: gradient squircle, gloss, notched play glyph. -->
+    <path android:pathData="M54,62H78A16,16 0,0 1,94 78V102A16,16 0,0 1,78 118H54A16,16 0,0 1,38 102V78A16,16 0,0 1,54 62Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="38" android:startY="62" android:endX="94" android:endY="118">
+                <item android:offset="0" android:color="#FFC4A8FF" />
+                <item android:offset="0.5" android:color="#FF8B6CFF" />
+                <item android:offset="1" android:color="#FF4F2FE0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M54,62H78A16,16 0,0 1,94 78V90H38V78A16,16 0,0 1,54 62Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="62" android:endX="0" android:endY="90">
+                <item android:offset="0" android:color="#38FFFFFF" />
+                <item android:offset="1" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:strokeLineJoin="round"
+        android:pathData="M58.2,77.1L80.6,90L58.2,102.9L65.4,90Z"/>
+    <!-- Wordmark "YALL" + "TV" (strokes; vector drawables cannot embed fonts). -->
+    <path android:strokeColor="#FFEEF3FF" android:strokeWidth="7" android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M112,72L124,90L136,72M124,90L124,108M146,108L158,72L170,108M151,96L165,96M180,72L180,108L200,108M208,72L208,108L228,108"/>
+    <path android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M240,72L264,72M252,72L252,108M270,72L282,108L294,72">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="240" android:startY="0" android:endX="294" android:endY="0">
+                <item android:offset="0" android:color="#FF8B6CFF" />
+                <item android:offset="1" android:color="#FFE879F9" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

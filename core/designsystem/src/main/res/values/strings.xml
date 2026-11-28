@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yall_loading">Loading</string>
+    <string name="yall_state_on">On</string>
+    <string name="yall_state_off">Off</string>
+    <string name="yall_profile_default_name">Main profile</string>
+    <string name="yall_pin_cancel">Cancel</string>
+    <string name="yall_pin_erase">Erase</string>
+    <string name="yall_pin_title">Parental PIN</string>
+    <string name="yall_pin_message">Enter the parental PIN to continue.</string>
+    <string name="yall_pin_wrong">Wrong PIN (attempts left: %1$d).</string>
+    <string name="yall_pin_locked_out">Too many attempts. Try again in a minute.</string>
+</resources>

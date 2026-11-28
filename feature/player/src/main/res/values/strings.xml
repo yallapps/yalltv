@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_next">Next</string>
+    <string name="player_favorite">Favorite</string>
+    <string name="player_unfavorite">Unfavorite</string>
+    <string name="player_audio">Audio</string>
+    <string name="player_subtitles">Subtitles</string>
+    <string name="player_subtitles_off">Off</string>
+    <string name="player_aspect_fit">Fit</string>
+    <string name="player_aspect_fill">Stretch</string>
+    <string name="player_aspect_zoom">Zoom</string>
+    <string name="player_position">Channel %1$d of %2$d</string>
+    <string name="player_live">LIVE</string>
+    <string name="player_on_next">Next %1$s · %2$s</string>
+    <string name="player_remaining">−%1$s</string>
+    <string name="player_retrying">Connection lost, retrying (%1$d/3)…</string>
+    <string name="player_retry">Try again</string>
+    <string name="player_back">Back</string>
+    <string name="player_error_title">This channel cannot be played</string>
+    <string name="player_error_network">The stream could not be reached. Check your connection and try again.</string>
+    <string name="player_error_access_denied">Your provider refused access to this stream (account, subscription or connection limit).</string>
+    <string name="player_error_not_found">This stream is no longer available at your provider. Refreshing the source may help.</string>
+    <string name="player_error_server">Your provider’s server reported an error. Try again later.</string>
+    <string name="player_error_unsupported">This stream uses a format or codec this device cannot play.</string>
+    <string name="player_error_credentials">The saved credentials for this source are missing. Add the source again.</string>
+    <string name="player_error_parental_pin">This content is protected by parental controls. Enter the PIN to watch it.</string>
+    <string name="player_error_parental_blocked">This content is not available in a kids profile.</string>
+    <string name="player_error_unknown">An unexpected playback error occurred.</string>
+    <string name="player_rewind">−10 s</string>
+    <string name="player_forward">+10 s</string>
+    <string name="player_next_episode">Next episode</string>
+    <string name="player_up_next">Up next</string>
+    <string name="player_episode_label">S%1$d E%2$d · %3$s</string>
+    <string name="player_auto_next">Starts in %1$d s</string>
+    <string name="player_play_next">Play now</string>
+    <string name="player_finished">You finished this title.</string>
+    <string name="player_watch_again">Watch again</string>
+</resources>

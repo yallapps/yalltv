@@ -1,0 +1,177 @@
+# YallTV architecture
+
+## Overview
+
+Pragmatic Clean Architecture + MVVM, one Gradle module per responsibility, convention plugins to keep
+build files short. Business logic is written once and shared by the TV and mobile presentations.
+
+```
+app ───────────────► feature:* ──────► domain ◄────── core:data ──► core:database (Room)
+ │  (TV shell,          │ (ViewModel     (models,         │        ──► core:datastore (prefs)
+ │   mobile shell,      │  + tv/ and     repositories,    │        ──► core:security (Keystore)
+ │   NavHost, DI root)  │  mobile/       use cases,       │
+ │                      │  screens)      policies)        │
+ └──────────────────────┴──► core:designsystem (tokens, TV + mobile components)
+                               core:common (dispatchers, clock, form factor)   core:testing (fakes, rules)
+```
+
+| Module | Type | Responsibility |
+|---|---|---|
+| `app` | Android app | Single APK for TV + mobile, `MainActivity`, form-factor detection, TV drawer shell, mobile bar/rail shell, navigation graph, Hilt root |
+| `feature:home`, `live`, `movies`, `series`, `search`, `settings` | Android lib | One feature each: shared ViewModel + `tv/` and `mobile/` screens, type-safe route. `live` also hosts the programme guide |
+| `feature:profiles` | Android lib | Profile picker and management, parental controls, per-profile personalisation |
+| `domain` | Kotlin/JVM | Models, repository interfaces, use cases. No Android dependency |
+| `feature:sources` | Android lib | Source list (sync and guide status, diagnostics, refresh/delete), add-source form (M3U link/file, Xtream), per-source guide settings |
+| `feature:player` | Android lib | Full-screen players: live (zapping, remote keys) and VOD (resume, seeking, next episode); tracks, aspect, error recovery |
+| `core:data` | Android lib | Repository implementations, import pipeline (`DefaultSourceSyncManager`), guide sync (`DefaultEpgSyncManager`), playback resolver, Hilt bindings |
+| `core:database` | Android lib | Room database v7 (sources, categories, channels, movies, series, episodes, guide, profiles and their personal data, parental locks, personalisation, guide mappings; schemas in `core/database/schemas`) |
+| `data:epg` | Kotlin/JVM | Streaming XMLTV parser (XmlPullParser API, gzip detection, time window, timezone offsets) |
+| `core:network` | Android lib | Shared OkHttp client, HTTPS→HTTP redirect guard |
+| `core:player` | Android lib | Media3 player factory, playback error classification, retry policy, track helpers |
+| `data:playlist` | Kotlin/JVM | Streaming M3U/M3U8 parser with diagnostics |
+| `data:xtream` | Kotlin/JVM | Xtream Codes compatible API client (OkHttp + kotlinx.serialization) |
+| `core:datastore` | Android lib | Non-sensitive preferences (Preferences DataStore) |
+| `core:security` | Android lib | Keystore AES-GCM cipher, encrypted `SecureStore`, URL validation, log redaction |
+| `core:designsystem` | Android lib | Colour/type/spacing tokens, `YallMobileTheme`, `YallTvTheme`, reusable components, icon set |
+| `core:common` | Kotlin/JVM | Dispatcher qualifiers, `Clock`, `FormFactor`, `AppBuildInfo` |
+| `core:testing` | Kotlin/JVM | Fakes for every repository, `MainDispatcherRule`, in-memory DataStore |
+| `build-logic` | Included build | Convention plugins: `yalltv.android.{application,library,compose,feature,hilt,room}`, `yalltv.jvm.library` |
+
+Dependency rules: features never depend on each other or on `core:data`; `domain` has no Android
+dependency; only `app` (and tests) see every module. Versions live in `gradle/libs.versions.toml` only.
+
+## Decisions (ADR log)
+
+### ADR-001 — One APK for TV and mobile, presentation split by package
+**Decision.** A single `app` module and APK (`leanback` and `touchscreen` declared *not required*). The form
+factor is resolved once at launch (`UiModeManager` television mode or `FEATURE_LEANBACK`) and the activity
+composes either `TvApp` (TV Material, side drawer, D-pad focus) or `MobileApp` (Material 3, bottom bar on
+compact widths, navigation rail from 600dp). Each feature exposes one ViewModel and two screen packages.
+**Why.** One APK to distribute, zero duplicated business logic; TV and mobile UIs stay
+genuinely different (not a scaled-down TV UI). **Alternative rejected.** Two application modules: doubles
+release/signing work and invites logic duplication. Can still be split later without touching features.
+
+### ADR-003 — Secrets: Android Keystore + encrypted DataStore
+**Decision.** Credentials (Xtream username/password) are encrypted with AES-256-GCM using a
+non-exportable Keystore key (`KeystoreSecretCipher`) and stored in a dedicated DataStore (`SecureStore`),
+one entry per field, referenced from Room by an opaque `credential_ref`. Room and the preferences file
+never contain secrets. Undecryptable entries (key lost after reinstall/restore) are purged and treated as
+"credentials needed again". **Why not `EncryptedSharedPreferences`.** Deprecated by AndroidX.
+**Backups.** `allowBackup=false` plus backup/data-extraction rules excluding everything: secrets and
+playlists never leave the device (they would be unreadable elsewhere anyway).
+
+### ADR-004 — Defensive input handling
+`UrlValidator` accepts only `http`/`https` URLs with a host and valid port, flags plain HTTP (UI should warn;
+many providers are HTTP-only, so it is allowed) and flags embedded credentials. `Redactor` masks user-info,
+credential query parameters and Xtream stream paths (`/live/<user>/<pass>/`) before anything is logged.
+Release builds strip `Log.v/d/i` with R8.
+
+### ADR-005 — Network access and cleartext
+`INTERNET` is the only permission (files are opened through the system document picker, no storage
+permission). Cleartext HTTP is allowed by the network security config because many providers only
+serve HTTP and YallTV plays the user's own sources. Mitigations: URLs are never downgraded, HTTPS→HTTP
+redirects are rejected (`HttpsDowngradeGuard`), only system CAs are trusted, no logging interceptor.
+
+### ADR-007 — Xtream client without Retrofit
+The server URL is user-supplied and the API is four GET endpoints whose JSON varies wildly between
+panels (numbers as strings, objects instead of arrays, HTTP 200 errors). A small OkHttp +
+kotlinx.serialization `JsonElement` client with defensive accessors is simpler and more robust than
+Retrofit with typed DTOs, and avoids two dependencies. The stream list is decoded as a sequence so
+30k+ entries never sit in memory as one tree.
+
+### ADR-008 — Generation-based, atomic imports
+Each source has an `active_generation`. An import writes rows to generation N+1 in batches of 500,
+then a single transaction switches the source to N+1 and deletes N. Readers always join on the
+active generation, so users keep browsing the previous content during an import, and a failed or
+cancelled import (or a process kill) never leaves a half-imported list. Favorites and history are
+keyed by a **stable key** (stream URL for M3U, `xtream:<id>` for Xtream), so they survive re-imports.
+Duplicate entries are rejected by a unique index and counted in the import report.
+
+### ADR-009 — Xtream credentials are never part of stored URLs
+Xtream channels are stored with their stream id and container extension only; the playable URL
+(which embeds username/password) is built by `PlaybackResolver` at play time from the Keystore-
+encrypted credentials and is never logged or persisted. Credentials are validated against the
+server before a source is saved. M3U links are stored as entered (the user may have pasted a link
+containing credentials); they live only in the private, non-backed-up database and are shown redacted.
+
+### ADR-010 — Player ownership and recovery
+`PlayerViewModel` owns the ExoPlayer and releases it in `onCleared`; the stream is stopped (not just
+paused) when the app goes to background. Errors are classified (`PlaybackErrorClassifier`): network
+and server errors are retried automatically up to 3 times with 1s/2s/4s backoff, `BEHIND_LIVE_WINDOW`
+resumes at the live edge, unsupported formats are reported immediately without retry — YallTV never
+claims it can play a codec the device lacks. Hardware decoders are preferred with automatic fallback.
+
+### ADR-006 — Test strategy
+JVM tests by default (fast, CI-friendly): domain and security logic in plain JUnit; Room DAO, Compose
+components and full app navigation (real `MainActivity` + Hilt graph, storage swapped through
+`@TestInstallIn`) under Robolectric. TV interactions are tested the way users perform them — focus +
+`DPAD_CENTER` — because TV Material surfaces react to keys, not touch. Keystore crypto needs real
+hardware-backed providers, so it is covered by an instrumented test (`core:security/src/androidTest`).
+DataStore-backed code is tested with an in-memory `DataStore` (file-backed DataStore cannot atomically
+replace files on Windows hosts). Only synthetic data is used (`example.invalid` hosts).
+
+## Design system
+
+Dark premium theme with one signature accent, **Saffron `#F5B83D`**, on deep ink surfaces
+(`#0B0E14` → `#252C3A`). Components read semantic tokens (`YallTheme.colors.accent`, `surfaceElevated`,
+`focusRing`…), never raw colours. TV typography is a larger scale (never below 14sp). TV components show a
+Saffron focus ring and a 5% zoom; **Reduce motion** (Settings) disables zoom and decorative animation app-wide.
+Overscan-safe padding (48dp × 27dp) is applied to every TV screen.
+
+Components: `YallLogo`/`YallMark`, `EmptyState`, `ErrorState`, `LoadingIndicator`, `ScreenHeader`,
+`SectionLabel`, `YallToggleIndicator`, `LibrarySectionScreen`; mobile `YallButton`, `YallCard`,
+`YallTextField`, `YallConfirmDialog`; TV `TvButton`, `TvFocusCard`, `TvListRow`, `TvToggleRow`,
+`TvConfirmDialog` (initial focus on the safe action), `TvSectionTitle`, `TvIcon`.
+
+### ADR-015 — VOD catalogues and resume points
+Movies and series get their own tables (not channel rows with a kind) because they have different
+fields, screens and queries. They follow the playlist generation switch. Resume points are keyed by
+`(source, content type, stable key)` — the stream URL for playlists, `xtream-vod:`/`xtream-ep:` ids for
+Xtream — so they survive re-imports and lazy episode reloads. Completed at 95 %, offered from 30 s.
+Xtream episodes and movie details are fetched lazily (one request per opened title) to keep imports fast.
+
+### ADR-016 — XMLTV guide storage
+Guides are parsed in streaming mode and stored per source with their own generation, switched in one
+transaction; a failed refresh keeps the previous guide. Only now-6 h … now+8 days is kept and a source is
+capped at 2 M programmes. Times are stored in UTC epoch milliseconds (XMLTV offsets applied at parse
+time) and displayed in the device timezone. Channels are matched by `tvg-id` (case-insensitive), then by
+normalized display name; matching is redone after every playlist import and guide refresh.
+Guide location priority: user link/file → Xtream `xmltv.php` → playlist `url-tvg`. The Xtream guide URL
+contains credentials: it is built on demand and never stored or logged.
+
+### ADR-017 — Profiles through a session table
+The active profile lives in a single-row `app_session` table and every personal query (favorites,
+history, resume points, category layout, settings) reads it with a sub-select. Switching profile is
+one UPDATE and Room re-emits every observed list by itself; no repository needs a profile parameter.
+Data written before profiles existed belongs to the default profile (id 1). SQLite before API 30 has
+no upsert, so session updates are "insert or ignore" + "update" in one transaction.
+
+### ADR-018 — Parental controls
+The PIN (4 digits) is stored as salt + PBKDF2-HMAC-SHA1 (available on API 24) inside the
+Keystore-encrypted store; 5 wrong attempts lock entry for 60 s. A successful PIN unlocks for 15 min,
+until the app goes to background or a kids profile is opened. Restricted = manually locked category
+(keyed by source + type + remote key, so locks survive re-imports) or adult-looking name while the
+adult filter is on. Kids profiles never see restricted content (filtered in SQL everywhere: lists,
+search, guide, continue watching). Other profiles see it but playback needs the PIN, enforced in the
+playback resolver, not only in the UI. Without a PIN, restrictions only hide content in kids profiles
+(the settings screen says so). Leaving a kids profile, or managing profiles from it, needs the PIN.
+
+### ADR-019 — Smart guide matching
+Matching order: tvg-id → exact normalized name → tolerant match key (country prefix, quality/codec
+tags, brackets and punctuation removed, "+1" kept) → manual mapping, which always wins. Manual choices
+are stored by (source, stable key) so they survive re-imports and guide refreshes.
+
+### ADR-020 — Diagnostics and synchronisation boundaries
+Diagnostics are computed locally; the stream check downloads the first bytes of at most 20 streams
+through the playback resolver (parental rules apply) and never displays or logs URLs.
+Synchronisation is an architecture only (`domain/sync`): opt-in consent per scope, no scope for
+sources, credentials or the PIN, portable keys, last-writer-wins with tombstones. No transport is
+implemented and nothing is presented to users as synced.
+
+### ADR-021 — Free, donation-supported edition
+**Decision.** YallTV ships free with every feature and is supported by voluntary donations (Ko-fi,
+PayPal). There is no account, no device identifier, no ads, no analytics and no call to YallApps: the app
+only talks to the user's own sources and guides. Donation links are build-time configuration validated by
+Gradle (HTTPS, expected host). Distribution is a signed APK outside Google Play, where external donation
+links are allowed; a Play Store build would need Play Billing for donations or no link at all. Donations
+never unlock anything. The source code is public under GPL-3.0.

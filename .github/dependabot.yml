@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Dependency versions live in gradle/libs.versions.toml and must be upgraded as a coherent set:
+  # group updates so a single PR (validated by CI) carries related bumps.
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      androidx-kotlin:
+        patterns: ["androidx.*", "org.jetbrains.kotlin*", "com.google.devtools.ksp*", "com.android.tools.build*"]
+      dagger:
+        patterns: ["com.google.dagger*"]
+      testing:
+        patterns: ["junit*", "io.mockk*", "app.cash.turbine*", "org.robolectric*"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

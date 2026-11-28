@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_search_title">Search</string>
+    <string name="feature_search_hint">Channel, movie, series or programme</string>
+    <string name="feature_search_empty_title">Nothing to search yet</string>
+    <string name="feature_search_empty_message">Add a source first: search covers its channels and categories.</string>
+    <string name="feature_search_prompt_title">Find a channel</string>
+    <string name="feature_search_prompt_message">Type at least two characters. Accents and capitals do not matter.</string>
+    <string name="feature_search_no_result_title">No result for “%1$s”</string>
+    <string name="feature_search_no_result_message">Try a shorter or different name.</string>
+    <string name="feature_search_categories">Categories</string>
+    <string name="feature_search_channels">Channels</string>
+    <string name="feature_search_movies">Movies</string>
+    <string name="feature_search_series">Series</string>
+    <string name="feature_search_programmes">Upcoming programmes</string>
+    <plurals name="feature_search_category_count">
+        <item quantity="one">%d channel</item>
+        <item quantity="other">%d channels</item>
+    </plurals>
+</resources>

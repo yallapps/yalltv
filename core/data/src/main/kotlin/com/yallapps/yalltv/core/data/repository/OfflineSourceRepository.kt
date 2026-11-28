@@ -1,0 +1,141 @@
+package com.yallapps.yalltv.core.data.repository
+
+import com.yallapps.yalltv.core.common.Clock
+import com.yallapps.yalltv.core.data.sync.DefaultEpgSyncManager
+import com.yallapps.yalltv.core.data.sync.DefaultSourceSyncManager
+import com.yallapps.yalltv.core.data.sync.LocalFileAccess
+import com.yallapps.yalltv.core.database.dao.SourceDao
+import com.yallapps.yalltv.core.database.entity.SourceEntity
+import com.yallapps.yalltv.core.security.Redactor
+import com.yallapps.yalltv.core.security.UrlValidation
+import com.yallapps.yalltv.core.security.UrlValidator
+import com.yallapps.yalltv.data.xtream.XtreamClient
+import com.yallapps.yalltv.data.xtream.XtreamCredentials
+import com.yallapps.yalltv.data.xtream.XtreamErrorKind
+import com.yallapps.yalltv.data.xtream.XtreamException
+import com.yallapps.yalltv.domain.model.AddSourceError
+import com.yallapps.yalltv.domain.model.AddSourceRequest
+import com.yallapps.yalltv.domain.model.AddSourceResult
+import com.yallapps.yalltv.domain.model.ImportError
+import com.yallapps.yalltv.domain.model.Source
+import com.yallapps.yalltv.domain.model.SourceCredentials
+import com.yallapps.yalltv.domain.model.SourceType
+import com.yallapps.yalltv.domain.repository.CredentialRepository
+import com.yallapps.yalltv.domain.repository.SourceRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.util.UUID
+import javax.inject.Inject
+
+class OfflineSourceRepository @Inject constructor(
+    private val sourceDao: SourceDao,
+    private val credentialRepository: CredentialRepository,
+    private val syncManager: DefaultSourceSyncManager,
+    private val xtreamClient: XtreamClient,
+    private val localFileAccess: LocalFileAccess,
+    private val clock: Clock,
+    private val epgSync: DefaultEpgSyncManager? = null,
+) : SourceRepository {
+
+    override fun observeSources(): Flow<List<Source>> =
+        sourceDao.observeAll().map { entities -> entities.mapNotNull { it.toDomainOrNull() } }
+
+    override suspend fun count(): Int = sourceDao.count()
+
+    override suspend fun add(request: AddSourceRequest): AddSourceResult {
+        val name = request.name.trim()
+        if (name.isEmpty()) return AddSourceResult.Invalid(AddSourceError.NAME_REQUIRED)
+
+        val entity = when (request) {
+            is AddSourceRequest.M3uUrl -> when (val validation = UrlValidator.validate(request.url)) {
+                is UrlValidation.Invalid -> return AddSourceResult.Invalid(
+                    if (validation.reason == UrlValidation.Reason.UNSUPPORTED_SCHEME) AddSourceError.UNSUPPORTED_URL else AddSourceError.INVALID_URL,
+                )
+                is UrlValidation.Valid -> newEntity(name, SourceType.M3U_URL, validation.url, credentialRef = null)
+            }
+
+            is AddSourceRequest.M3uFile -> {
+                if (!request.contentUri.startsWith("content://")) return AddSourceResult.Invalid(AddSourceError.INVALID_URL)
+                localFileAccess.persistReadPermission(request.contentUri)
+                newEntity(name, SourceType.M3U_FILE, request.contentUri, credentialRef = null)
+            }
+
+            is AddSourceRequest.Xtream -> {
+                val server = XtreamClient.normalizeServerUrl(request.serverUrl)
+                    ?: return AddSourceResult.Invalid(AddSourceError.INVALID_SERVER)
+                val username = request.username.trim()
+                if (username.isEmpty() || request.password.isEmpty()) return AddSourceResult.Invalid(AddSourceError.CREDENTIALS_REQUIRED)
+                try {
+                    xtreamClient.authenticate(XtreamCredentials(server, username, request.password))
+                } catch (e: XtreamException) {
+                    return AddSourceResult.Invalid(e.kind.toAddSourceError())
+                }
+                val ref = UUID.randomUUID().toString()
+                credentialRepository.store(ref, SourceCredentials(username, request.password))
+                newEntity(name, SourceType.XTREAM, server, credentialRef = ref)
+            }
+        }
+        val id = sourceDao.insert(entity)
+        syncManager.refresh(id)
+        return AddSourceResult.Added(id)
+    }
+
+    override suspend fun delete(sourceId: Long) {
+        val source = sourceDao.get(sourceId) ?: return
+        syncManager.forget(sourceId)
+        epgSync?.forget(sourceId)
+        sourceDao.deleteById(sourceId) // cascades to channels, categories, favorites, history
+        source.credentialRef?.let { credentialRepository.remove(it) }
+        if (source.type == SourceType.M3U_FILE.name) localFileAccess.releaseReadPermission(source.location)
+        source.epgUrlOverride?.takeIf { it.startsWith("content://") }?.let(localFileAccess::releaseReadPermission)
+    }
+
+    override suspend fun deleteAll() {
+        val all = sourceDao.allOnce()
+        all.forEach {
+            syncManager.forget(it.id)
+            epgSync?.forget(it.id)
+        }
+        sourceDao.deleteAll()
+        all.filter { it.type == SourceType.M3U_FILE.name }.forEach { localFileAccess.releaseReadPermission(it.location) }
+        all.mapNotNull { it.epgUrlOverride?.takeIf { url -> url.startsWith("content://") } }.forEach(localFileAccess::releaseReadPermission)
+    }
+
+    private fun newEntity(name: String, type: SourceType, location: String, credentialRef: String?) = SourceEntity(
+        name = name,
+        type = type.name,
+        location = location,
+        credentialRef = credentialRef,
+        createdAtEpochMillis = clock.nowEpochMillis(),
+    )
+}
+
+/** Rows with an unknown type (e.g. written by a newer app version) are skipped instead of crashing. */
+internal fun SourceEntity.toDomainOrNull(): Source? {
+    val sourceType = SourceType.entries.firstOrNull { it.name == type } ?: return null
+    return Source(
+        id = id,
+        name = name,
+        type = sourceType,
+        location = location,
+        displayLocation = if (sourceType == SourceType.M3U_FILE) name else Redactor.redact(location),
+        credentialRef = credentialRef,
+        createdAtEpochMillis = createdAtEpochMillis,
+        lastSyncAtEpochMillis = lastSyncAtEpochMillis,
+        lastSyncError = lastSyncError?.let { error -> ImportError.entries.firstOrNull { it.name == error } ?: ImportError.UNKNOWN },
+        epgUrl = epgUrl,
+        accountExpiresAtEpochMillis = accountExpiresAtEpochMillis,
+        customEpgUrl = epgUrlOverride?.let { if (it.startsWith("content://")) it else Redactor.redact(it) },
+        epgSyncedAtEpochMillis = epgSyncedAtEpochMillis,
+        epgError = epgError?.let { error -> ImportError.entries.firstOrNull { it.name == error } ?: ImportError.UNKNOWN },
+    )
+}
+
+internal fun XtreamErrorKind.toAddSourceError(): AddSourceError = when (this) {
+    XtreamErrorKind.INVALID_SERVER_URL -> AddSourceError.INVALID_SERVER
+    XtreamErrorKind.NETWORK, XtreamErrorKind.TIMEOUT -> AddSourceError.SERVER_UNREACHABLE
+    XtreamErrorKind.HTTP_ERROR, XtreamErrorKind.INVALID_RESPONSE -> AddSourceError.INVALID_SERVER_RESPONSE
+    XtreamErrorKind.AUTHENTICATION_FAILED -> AddSourceError.AUTHENTICATION_FAILED
+    XtreamErrorKind.ACCOUNT_EXPIRED -> AddSourceError.ACCOUNT_EXPIRED
+    XtreamErrorKind.ACCOUNT_DISABLED -> AddSourceError.ACCOUNT_DISABLED
+}

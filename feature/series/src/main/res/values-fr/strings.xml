@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_series_title">Séries</string>
+    <string name="feature_series_tv_hint">Choisissez une catégorie à gauche, puis une série.</string>
+    <string name="feature_series_empty_title">Aucune série pour le moment</string>
+    <string name="feature_series_empty_message">Ajoutez l’une de vos propres sources : ses séries, saisons et épisodes seront listés ici.</string>
+    <string name="feature_series_add_source">Ajouter une source</string>
+    <string name="feature_series_all">Toutes les séries</string>
+    <string name="feature_series_importing">Import de vos sources…</string>
+    <string name="feature_series_category_empty_title">Aucune série ici</string>
+    <string name="feature_series_category_empty_message">Vos sources ne fournissent pas de série dans cette catégorie.</string>
+    <string name="feature_series_missing_title">Série indisponible</string>
+    <string name="feature_series_missing_message">Elle n’est plus fournie par votre source. Actualisez la source ou choisissez une autre série.</string>
+    <string name="feature_series_season">Saison %1$d</string>
+    <plurals name="feature_series_season_count">
+        <item quantity="one">%1$d saison</item>
+        <item quantity="many">%1$d saisons</item>
+        <item quantity="other">%1$d saisons</item>
+    </plurals>
+    <string name="feature_series_play">Lire S%1$d É%2$d</string>
+    <string name="feature_series_resume">Reprendre S%1$d É%2$d</string>
+    <string name="feature_series_loading_episodes">Chargement des épisodes…</string>
+    <string name="feature_series_episodes_failed">Les épisodes n’ont pas pu être chargés depuis votre source. Vérifiez votre connexion et réessayez.</string>
+    <string name="feature_series_retry">Réessayer</string>
+    <string name="feature_series_no_episodes">Votre source ne liste aucun épisode pour cette série.</string>
+    <string name="feature_series_watched">Vu</string>
+</resources>

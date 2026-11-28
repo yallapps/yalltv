@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_title">Paramètres</string>
+    <string name="feature_settings_section_sources">Contenu</string>
+    <string name="feature_settings_manage_sources">Gérer les sources</string>
+    <string name="feature_settings_manage_sources_summary">Ajoutez, actualisez ou supprimez vos playlists et comptes.</string>
+    <string name="feature_settings_profiles">Profils</string>
+    <string name="feature_settings_parental">Contrôle parental</string>
+    <string name="feature_settings_personalization">Personnalisation</string>
+    <string name="feature_settings_personalization_summary">Écran de démarrage, langues audio et sous-titres, format d’image et ordre des catégories pour ce profil.</string>
+    <string name="feature_settings_parental_summary">Code, profils enfant, contenu adulte et catégories verrouillées.</string>
+    <string name="feature_settings_profiles_summary">Créez des profils avec leurs propres favoris, historique et points de reprise.</string>
+    <string name="feature_settings_section_display">Affichage</string>
+    <string name="feature_settings_section_support">Soutien</string>
+    <string name="feature_settings_support">Soutenir YallTV</string>
+    <string name="feature_settings_support_summary">YallTV est gratuit. Un don aide à le faire vivre.</string>
+    <string name="feature_settings_section_privacy">Confidentialité</string>
+    <string name="feature_settings_section_about">À propos</string>
+
+    <string name="feature_settings_reduce_motion">Réduire les animations</string>
+    <string name="feature_settings_reduce_motion_summary">Désactive le zoom au focus et les animations décoratives.</string>
+
+
+    <string name="feature_settings_privacy_summary">YallTV n’a ni compte, ni publicité, ni statistiques d’utilisation : rien n’est envoyé à YallApps. Vos playlists, chaînes et identifiants restent sur cet appareil (les identifiants sont chiffrés avec l’Android Keystore), et l’app ne se connecte qu’aux adresses de vos sources et de vos guides.</string>
+    <string name="feature_settings_clear_data">Effacer toutes les données locales</string>
+    <string name="feature_settings_clear_data_summary">Supprime les sources, identifiants enregistrés et préférences de cet appareil.</string>
+    <string name="feature_settings_clear_confirm_title">Effacer toutes les données locales ?</string>
+    <string name="feature_settings_clear_confirm_message">Toutes les sources, identifiants enregistrés et préférences seront définitivement supprimés de cet appareil. Cette action est irréversible.</string>
+    <string name="feature_settings_clear_confirm_action">Effacer</string>
+    <string name="feature_settings_clear_in_progress">Suppression…</string>
+    <string name="feature_settings_clear_done">Toutes les données locales ont été effacées.</string>
+    <string name="feature_settings_clear_failed">Certaines données n’ont pas pu être effacées. Veuillez réessayer.</string>
+
+    <string name="feature_settings_about">À propos de YallTV</string>
+    <string name="feature_settings_version">YallTV %1$s (build %2$d)</string>
+    <string name="feature_settings_about_message">YallTV par YallApps est un lecteur multimédia. Il ne fournit, n’héberge ni ne vend aucune chaîne, aucun abonnement ni aucun contenu. Vous êtes responsable de n’ajouter que des sources auxquelles vous avez le droit d’accéder.</string>
+    <string name="feature_settings_cancel">Annuler</string>
+    <string name="feature_settings_ok">OK</string>
+    <string name="feature_settings_close">Fermer</string>
+
+    <string name="support_title">Soutenir YallTV</string>
+    <string name="support_subtitle">Gratuit, sans publicité ni abonnement.</string>
+    <string name="support_message">YallTV est développé de façon indépendante. S’il vous plaît, un don aide à financer le temps de développement et les nouvelles fonctions. Les dons sont volontaires et ne débloquent rien : toutes les fonctions restent gratuites pour tout le monde.</string>
+    <string name="support_scan">Scannez un code avec votre téléphone pour faire un don.</string>
+    <string name="support_qr">QR code de la page de don %1$s</string>
+    <string name="support_donate_with">Faire un don via %1$s</string>
+    <string name="support_not_configured">Les liens de don arrivent bientôt. Merci d’utiliser YallTV !</string>
+</resources>

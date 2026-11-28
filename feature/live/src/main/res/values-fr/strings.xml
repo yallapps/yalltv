@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_live_title">TV en direct</string>
+    <string name="feature_live_tv_hint">OK pour regarder · Appui long sur OK pour ajouter ou retirer un favori</string>
+    <string name="feature_live_empty_title">Aucune chaîne pour le moment</string>
+    <string name="feature_live_empty_message">Vos chaînes apparaîtront ici dès que vous aurez ajouté votre propre playlist M3U ou compte Xtream Codes.</string>
+    <string name="feature_live_add_source">Ajouter une source</string>
+    <string name="feature_live_importing">Import de vos chaînes en cours…</string>
+    <string name="feature_live_favorites">Favoris</string>
+    <string name="feature_live_recent">Regardées récemment</string>
+    <string name="feature_live_all">Toutes les chaînes</string>
+    <string name="feature_live_favorites_empty_title">Aucun favori pour le moment</string>
+    <string name="feature_live_favorites_empty_message">Ajoutez des chaînes à vos favoris pour les retrouver instantanément.</string>
+    <string name="feature_live_recent_empty_title">Rien regardé pour le moment</string>
+    <string name="feature_live_recent_empty_message">Les chaînes que vous regardez apparaîtront ici.</string>
+    <string name="feature_live_category_empty_title">Aucune chaîne ici</string>
+    <string name="feature_live_category_empty_message">Cette catégorie ne contient aucune chaîne en direct.</string>
+    <string name="feature_live_add_favorite">Ajouter aux favoris</string>
+    <string name="feature_live_remove_favorite">Retirer des favoris</string>
+    <string name="feature_live_now">En ce moment : %1$s</string>
+    <string name="feature_live_next">%1$s · %2$s</string>
+    <string name="feature_guide_open">Guide</string>
+    <string name="feature_guide_title">Guide des programmes</string>
+    <string name="feature_guide_tv_hint">Parcourez les programmes · OK pour regarder la chaîne</string>
+    <string name="feature_guide_manage">Réglages du guide</string>
+    <string name="feature_guide_watch">Regarder</string>
+    <string name="feature_guide_today">Aujourd’hui</string>
+    <string name="feature_guide_tomorrow">Demain</string>
+    <string name="feature_guide_loading">Téléchargement du guide des programmes…</string>
+    <string name="feature_guide_none_title">Aucun guide des programmes</string>
+    <string name="feature_guide_none_message">Vos sources ne fournissent pas de guide. Ajoutez un lien ou un fichier XMLTV pour une source dans Sources.</string>
+    <string name="feature_guide_empty_title">Aucun programme</string>
+    <string name="feature_guide_empty_message">Le guide ne contient aucun programme pour cette chaîne ce jour-là.</string>
+    <string name="feature_guide_map">Chaîne du guide</string>
+    <string name="feature_guide_map_title">Chaîne du guide pour cette chaîne</string>
+    <string name="feature_guide_map_help">Choisissez l’entrée du guide qui correspond à cette chaîne quand l’association automatique est fausse ou absente. Votre choix est conservé après les actualisations.</string>
+    <string name="feature_guide_map_search">Rechercher dans le guide</string>
+    <string name="feature_guide_map_automatic">Association automatique</string>
+    <string name="feature_guide_map_none">Aucune chaîne du guide ne correspond à cette recherche.</string>
+    <string name="feature_guide_now">Maintenant</string>
+    <string name="feature_guide_previous_day">Jour précédent</string>
+    <string name="feature_guide_next_day">Jour suivant</string>
+    <string name="feature_guide_no_info">Pas d’information sur le programme</string>
+    <string name="feature_guide_on_now">En ce moment</string>
+</resources>

@@ -1,0 +1,96 @@
+package com.yallapps.yalltv.core.data.repository
+
+import com.yallapps.yalltv.core.database.dao.LiveDao
+import com.yallapps.yalltv.core.database.dao.SourceDao
+import com.yallapps.yalltv.core.database.dao.VodDao
+import com.yallapps.yalltv.data.xtream.XtreamClient
+import com.yallapps.yalltv.data.xtream.XtreamCredentials
+import com.yallapps.yalltv.domain.model.PlaybackResolutionError
+import com.yallapps.yalltv.domain.model.PlaybackResolutionException
+import com.yallapps.yalltv.domain.model.PlaybackSource
+import com.yallapps.yalltv.domain.model.StreamFormat
+import com.yallapps.yalltv.domain.repository.CredentialRepository
+import com.yallapps.yalltv.domain.repository.ParentalAccess
+import com.yallapps.yalltv.domain.repository.ParentalRepository
+import com.yallapps.yalltv.domain.repository.PlaybackResolver
+import javax.inject.Inject
+
+class DefaultPlaybackResolver @Inject constructor(
+    private val liveDao: LiveDao,
+    private val sourceDao: SourceDao,
+    private val credentialRepository: CredentialRepository,
+    private val xtreamClient: XtreamClient,
+    private val vodDao: VodDao,
+    private val parental: ParentalRepository,
+) : PlaybackResolver {
+
+    override suspend fun resolve(channelId: Long): PlaybackSource {
+        val channel = liveDao.channelEntity(channelId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+        requireParentalAccess(channel.categoryId)
+        val streamId = channel.xtreamStreamId
+        if (streamId != null) {
+            val source = sourceDao.get(channel.sourceId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+            val secret = source.credentialRef?.let { credentialRepository.get(it) }
+                ?: throw PlaybackResolutionException(PlaybackResolutionError.MISSING_CREDENTIALS)
+            val extension = channel.containerExtension ?: "ts"
+            return PlaybackSource(
+                url = xtreamClient.liveStreamUrl(XtreamCredentials(source.location, secret.username, secret.password), streamId, extension),
+                format = if (extension.equals("m3u8", ignoreCase = true)) StreamFormat.HLS else StreamFormat.OTHER,
+                userAgent = null,
+                referrer = null,
+            )
+        }
+        val url = channel.streamUrl ?: throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+        return PlaybackSource(url = url, format = formatOf(url), userAgent = channel.userAgent, referrer = channel.referrer)
+    }
+
+    override suspend fun resolveMovie(movieId: Long): PlaybackSource {
+        val movie = vodDao.movieEntity(movieId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)
+        requireParentalAccess(movie.categoryId)
+        return resolveVod(movie.sourceId, movie.xtreamStreamId, movie.containerExtension, movie.streamUrl, movie.userAgent, movie.referrer, episode = false)
+    }
+
+    override suspend fun resolveEpisode(episodeId: Long): PlaybackSource {
+        val episode = vodDao.episodeEntity(episodeId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)
+        requireParentalAccess(vodDao.seriesEntity(episode.seriesId)?.categoryId)
+        return resolveVod(episode.sourceId, episode.xtreamEpisodeId, episode.containerExtension, episode.streamUrl, episode.userAgent, episode.referrer, episode = true)
+    }
+
+    // Restricted categories need the parental PIN; kids profiles cannot play them without one.
+    private suspend fun requireParentalAccess(categoryId: Long?) {
+        when (parental.accessFor(categoryId)) {
+            ParentalAccess.ALLOWED -> Unit
+            ParentalAccess.PIN_REQUIRED -> throw PlaybackResolutionException(PlaybackResolutionError.PARENTAL_PIN_REQUIRED)
+            ParentalAccess.BLOCKED -> throw PlaybackResolutionException(PlaybackResolutionError.PARENTAL_BLOCKED)
+        }
+    }
+
+    private suspend fun resolveVod(
+        sourceId: Long,
+        xtreamId: Long?,
+        extension: String?,
+        streamUrl: String?,
+        userAgent: String?,
+        referrer: String?,
+        episode: Boolean,
+    ): PlaybackSource {
+        if (xtreamId != null) {
+            val source = sourceDao.get(sourceId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)
+            val secret = source.credentialRef?.let { credentialRepository.get(it) }
+                ?: throw PlaybackResolutionException(PlaybackResolutionError.MISSING_CREDENTIALS)
+            val credentials = XtreamCredentials(source.location, secret.username, secret.password)
+            val ext = extension?.takeIf { it.isNotBlank() } ?: "mp4"
+            val url = if (episode) xtreamClient.episodeUrl(credentials, xtreamId, ext) else xtreamClient.movieUrl(credentials, xtreamId, ext)
+            return PlaybackSource(url = url, format = formatOf(url), userAgent = null, referrer = null)
+        }
+        val url = streamUrl ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)
+        return PlaybackSource(url = url, format = formatOf(url), userAgent = userAgent, referrer = referrer)
+    }
+
+    internal companion object {
+        fun formatOf(url: String): StreamFormat {
+            val path = url.substringBefore('?').substringBefore('#').lowercase()
+            return if (path.endsWith(".m3u8") || path.endsWith(".m3u") || "/hls/" in path) StreamFormat.HLS else StreamFormat.OTHER
+        }
+    }
+}

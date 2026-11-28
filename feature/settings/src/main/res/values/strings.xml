@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_title">Settings</string>
+    <string name="feature_settings_section_sources">Content</string>
+    <string name="feature_settings_manage_sources">Manage sources</string>
+    <string name="feature_settings_manage_sources_summary">Add, refresh or delete your playlists and accounts.</string>
+    <string name="feature_settings_profiles">Profiles</string>
+    <string name="feature_settings_parental">Parental controls</string>
+    <string name="feature_settings_personalization">Personalisation</string>
+    <string name="feature_settings_personalization_summary">Start screen, audio and subtitle languages, picture format and category order for this profile.</string>
+    <string name="feature_settings_parental_summary">PIN, kids profiles, adult content and locked categories.</string>
+    <string name="feature_settings_profiles_summary">Create profiles with their own favorites, history and resume points.</string>
+    <string name="feature_settings_section_display">Display</string>
+    <string name="feature_settings_section_support">Support</string>
+    <string name="feature_settings_support">Support YallTV</string>
+    <string name="feature_settings_support_summary">YallTV is free. A donation helps keep it going.</string>
+    <string name="feature_settings_section_privacy">Privacy</string>
+    <string name="feature_settings_section_about">About</string>
+
+    <string name="feature_settings_reduce_motion">Reduce motion</string>
+    <string name="feature_settings_reduce_motion_summary">Turns off focus zoom and decorative animations.</string>
+
+
+    <string name="feature_settings_privacy_summary">YallTV has no account, no ads and no usage analytics: nothing is sent to YallApps. Your playlists, channels and credentials stay on this device (credentials are encrypted with the Android Keystore), and the app only connects to the addresses of your sources and guides.</string>
+    <string name="feature_settings_clear_data">Delete all local data</string>
+    <string name="feature_settings_clear_data_summary">Removes sources, saved credentials and preferences from this device.</string>
+    <string name="feature_settings_clear_confirm_title">Delete all local data?</string>
+    <string name="feature_settings_clear_confirm_message">All sources, saved credentials and preferences will be permanently removed from this device. This cannot be undone.</string>
+    <string name="feature_settings_clear_confirm_action">Delete</string>
+    <string name="feature_settings_clear_in_progress">Deleting…</string>
+    <string name="feature_settings_clear_done">All local data has been deleted.</string>
+    <string name="feature_settings_clear_failed">Some data could not be deleted. Please try again.</string>
+
+    <string name="feature_settings_about">About YallTV</string>
+    <string name="feature_settings_version">YallTV %1$s (build %2$d)</string>
+    <string name="feature_settings_about_message">YallTV by YallApps is a media player. It does not provide, host or sell any channel, subscription or content. You are responsible for only adding sources you have the right to access.</string>
+    <string name="feature_settings_cancel">Cancel</string>
+    <string name="feature_settings_ok">OK</string>
+    <string name="feature_settings_close">Close</string>
+
+    <string name="support_title">Support YallTV</string>
+    <string name="support_subtitle">Free, with no ads and no subscription.</string>
+    <string name="support_message">YallTV is developed independently. If you enjoy it, a donation helps pay for development time and new features. Donations are voluntary and unlock nothing: every feature stays free for everyone.</string>
+    <string name="support_scan">Scan a code with your phone to donate.</string>
+    <string name="support_qr">QR code for the %1$s donation page</string>
+    <string name="support_donate_with">Donate with %1$s</string>
+    <string name="support_not_configured">Donation links are coming soon. Thank you for using YallTV!</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_live_title">Live TV</string>
+    <string name="feature_live_tv_hint">Press OK to watch · Long-press OK to add or remove a favorite</string>
+    <string name="feature_live_empty_title">No channels yet</string>
+    <string name="feature_live_empty_message">Your channels will appear here once you add your own M3U playlist or Xtream Codes account.</string>
+    <string name="feature_live_add_source">Add a source</string>
+    <string name="feature_live_importing">Importing your channels…</string>
+    <string name="feature_live_favorites">Favorites</string>
+    <string name="feature_live_recent">Recently watched</string>
+    <string name="feature_live_all">All channels</string>
+    <string name="feature_live_favorites_empty_title">No favorites yet</string>
+    <string name="feature_live_favorites_empty_message">Mark channels as favorites to find them here instantly.</string>
+    <string name="feature_live_recent_empty_title">Nothing watched yet</string>
+    <string name="feature_live_recent_empty_message">Channels you watch will appear here.</string>
+    <string name="feature_live_category_empty_title">No channels here</string>
+    <string name="feature_live_category_empty_message">This category has no live channels.</string>
+    <string name="feature_live_add_favorite">Add to favorites</string>
+    <string name="feature_live_remove_favorite">Remove from favorites</string>
+    <string name="feature_live_now">Now: %1$s</string>
+    <string name="feature_live_next">%1$s · %2$s</string>
+    <string name="feature_guide_open">Guide</string>
+    <string name="feature_guide_title">Programme guide</string>
+    <string name="feature_guide_tv_hint">Move through the programmes · Press OK to watch the channel</string>
+    <string name="feature_guide_manage">Guide settings</string>
+    <string name="feature_guide_watch">Watch</string>
+    <string name="feature_guide_today">Today</string>
+    <string name="feature_guide_tomorrow">Tomorrow</string>
+    <string name="feature_guide_loading">Downloading the programme guide…</string>
+    <string name="feature_guide_none_title">No programme guide</string>
+    <string name="feature_guide_none_message">Your sources do not provide a guide. Add an XMLTV link or file for a source in Sources.</string>
+    <string name="feature_guide_empty_title">No programmes</string>
+    <string name="feature_guide_empty_message">The guide has no programmes for this channel on this day.</string>
+    <string name="feature_guide_map">Guide channel</string>
+    <string name="feature_guide_map_title">Guide channel for this channel</string>
+    <string name="feature_guide_map_help">Choose the programme guide entry that matches this channel when automatic matching is wrong or missing. Your choice is kept after refreshes.</string>
+    <string name="feature_guide_map_search">Search the guide</string>
+    <string name="feature_guide_map_automatic">Automatic matching</string>
+    <string name="feature_guide_map_none">No guide channel matches this search.</string>
+    <string name="feature_guide_now">Now</string>
+    <string name="feature_guide_previous_day">Previous day</string>
+    <string name="feature_guide_next_day">Next day</string>
+    <string name="feature_guide_no_info">No programme information</string>
+    <string name="feature_guide_on_now">On now</string>
+</resources>

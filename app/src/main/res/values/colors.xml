@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors YallDarkColors in core:designsystem for window/splash/icon backgrounds. -->
+    <color name="yall_background">#FF0B1220</color>
+</resources>

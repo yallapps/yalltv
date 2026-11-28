@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_home_tagline">Your content. Your screen. Your experience.</string>
+    <string name="feature_home_browse">Browse</string>
+    <string name="feature_home_shortcut_live">Live TV</string>
+    <string name="feature_home_shortcut_movies">Movies</string>
+    <string name="feature_home_shortcut_series">Series</string>
+    <string name="feature_home_shortcut_sources">Sources</string>
+    <string name="feature_home_shortcut_support">Support YallTV</string>
+    <string name="feature_home_add_source">Add a source</string>
+    <string name="feature_home_recent">Recently watched</string>
+    <string name="feature_home_continue">Continue watching</string>
+    <string name="feature_home_shortcut_guide">Guide</string>
+    <string name="feature_home_overline_continue">CONTINUE WATCHING</string>
+    <string name="feature_home_overline_welcome">WELCOME</string>
+    <string name="feature_home_resume">Resume</string>
+    <string name="feature_home_watch_live">Watch live TV</string>
+    <string name="feature_home_live_badge">LIVE</string>
+    <plurals name="feature_home_remaining">
+        <item quantity="one">%d minute left</item>
+        <item quantity="other">%d minutes left</item>
+    </plurals>
+    <string name="feature_home_status_loading">Loading your library…</string>
+    <string name="feature_home_status_no_source">No source configured yet. YallTV plays only the sources you are authorised to use.</string>
+    <plurals name="feature_home_status_sources">
+        <item quantity="one">%d source configured</item>
+        <item quantity="other">%d sources configured</item>
+    </plurals>
+</resources>

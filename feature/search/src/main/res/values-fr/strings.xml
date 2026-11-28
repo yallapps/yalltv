@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_search_title">Recherche</string>
+    <string name="feature_search_hint">Chaîne, film, série ou programme</string>
+    <string name="feature_search_empty_title">Rien à rechercher pour le moment</string>
+    <string name="feature_search_empty_message">Ajoutez d’abord une source : la recherche couvre ses chaînes et catégories.</string>
+    <string name="feature_search_prompt_title">Trouver une chaîne</string>
+    <string name="feature_search_prompt_message">Saisissez au moins deux caractères. Les accents et majuscules sont ignorés.</string>
+    <string name="feature_search_no_result_title">Aucun résultat pour « %1$s »</string>
+    <string name="feature_search_no_result_message">Essayez un nom plus court ou différent.</string>
+    <string name="feature_search_categories">Catégories</string>
+    <string name="feature_search_channels">Chaînes</string>
+    <string name="feature_search_movies">Films</string>
+    <string name="feature_search_series">Séries</string>
+    <string name="feature_search_programmes">Programmes à venir</string>
+    <plurals name="feature_search_category_count">
+        <item quantity="one">%d chaîne</item>
+        <item quantity="many">%d chaînes</item>
+        <item quantity="other">%d chaînes</item>
+    </plurals>
+</resources>

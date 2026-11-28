@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Many IPTV providers only serve playlists and streams over plain HTTP, and YallTV plays the user's
+  own sources, so cleartext cannot be refused globally. Mitigations:
+  - HTTPS is used whenever the source offers it (URLs are kept as entered, never downgraded);
+  - an HTTPS request redirected to HTTP is rejected (HttpsDowngradeGuard);
+  - only system certificate authorities are trusted (no user-installed CAs).
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

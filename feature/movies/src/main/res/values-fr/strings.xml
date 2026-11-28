@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_movies_title">Films</string>
+    <string name="feature_movies_tv_hint">Choisissez une catégorie à gauche, puis un film.</string>
+    <string name="feature_movies_empty_title">Aucun film pour le moment</string>
+    <string name="feature_movies_empty_message">Ajoutez l’une de vos propres sources : les films qu’elle fournit seront listés ici.</string>
+    <string name="feature_movies_add_source">Ajouter une source</string>
+    <string name="feature_movies_all">Tous les films</string>
+    <string name="feature_movies_importing">Import de vos sources…</string>
+    <string name="feature_movies_category_empty_title">Aucun film ici</string>
+    <string name="feature_movies_category_empty_message">Vos sources ne fournissent pas de film dans cette catégorie.</string>
+    <string name="feature_movies_missing_title">Film indisponible</string>
+    <string name="feature_movies_missing_message">Il n’est plus fourni par votre source. Actualisez la source ou choisissez un autre film.</string>
+    <string name="feature_movies_play">Lire</string>
+    <string name="feature_movies_resume">Reprendre</string>
+    <string name="feature_movies_restart">Reprendre du début</string>
+    <string name="feature_movies_progress">%1$s regardés sur %2$s</string>
+</resources>

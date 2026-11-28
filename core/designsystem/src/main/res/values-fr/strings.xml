@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yall_loading">Chargement</string>
+    <string name="yall_state_on">Activé</string>
+    <string name="yall_state_off">Désactivé</string>
+    <string name="yall_profile_default_name">Profil principal</string>
+    <string name="yall_pin_cancel">Annuler</string>
+    <string name="yall_pin_erase">Effacer</string>
+    <string name="yall_pin_title">Code parental</string>
+    <string name="yall_pin_message">Saisissez le code parental pour continuer.</string>
+    <string name="yall_pin_wrong">Code incorrect (essais restants : %1$d).</string>
+    <string name="yall_pin_locked_out">Trop d’essais. Réessayez dans une minute.</string>
+</resources>
