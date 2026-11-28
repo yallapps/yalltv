@@ -61,23 +61,30 @@ const manifest = {
 const write = (path, data) => writeFileSync(path, typeof data === "string" ? data : JSON.stringify(data, null, 2) + "\n");
 write(join(dir, "beta.json"), manifest);
 
-if (CHANNEL === "stable") {
-  write(latestPath, manifest);
-  // Permanent link: https://yallapps.github.io/<app>/android/ -> APK of the latest stable build.
-  const url = `https://github.com/${RELEASES_REPO}/releases/latest/download/${APP}.apk`;
-  mkdirSync(join(dir, "android"), { recursive: true });
-  write(join(dir, "android", "index.html"), `<!doctype html>
+// Short links for TVs (typed in the Downloader app): a page that redirects to an APK.
+const redirect = (path, url, label) => {
+  mkdirSync(join(dir, path), { recursive: true });
+  write(join(dir, path, "index.html"), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${APP_NAME} — Download</title>
+<title>${label} — Download</title>
 <meta http-equiv="refresh" content="0; url=${url}">
 <link rel="canonical" href="${url}">
 </head><body>
-<p>Downloading ${APP_NAME}… <a href="${url}">Click here if it doesn't start</a>.</p>
+<p>Downloading ${label}… <a href="${url}">Click here if it doesn't start</a>.</p>
 <script>location.replace(${JSON.stringify(url)})</script>
 </body></html>
 `);
+};
+
+// <site>/<app>/beta/ -> the newest build, stable or test.
+redirect("beta", manifest.assets.universal.url, `${APP_NAME} beta`);
+
+if (CHANNEL === "stable") {
+  write(latestPath, manifest);
+  // <site>/<app>/android/ -> APK of the latest stable build (permanent link).
+  redirect("android", `https://github.com/${RELEASES_REPO}/releases/latest/download/${APP}.apk`, APP_NAME);
 }
 
 console.log(JSON.stringify(manifest, null, 2));
