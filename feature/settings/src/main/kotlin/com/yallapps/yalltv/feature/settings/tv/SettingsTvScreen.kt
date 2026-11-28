@@ -132,7 +132,7 @@ internal fun SettingsTvScreen(state: SettingsUiState, updates: UpdatesSection, a
                 subtitle = updates.state.summary(),
                 icon = YallIcons.Info,
                 onClick = actions.onUpdateClick,
-                modifier = Modifier.widthIn(max = 880.dp).testTag(settings_update),
+                modifier = Modifier.widthIn(max = 880.dp).testTag("settings_update"),
             )
         }
         item {
