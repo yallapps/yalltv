@@ -13,6 +13,8 @@ versioning: [SemVer](https://semver.org/).
   with OK), and the **last channel** key goes back to the previous channel.
 - **Quality badges** (SD, HD, FHD, 4K, 8K, HEVC) read from channel names, in channel lists and the player.
 - **Sleep timer** in the live player: 30, 60 or 90 minutes, then playback pauses.
+- **Subscription details** for Xtream accounts in Sources › Diagnostics: status, expiry date, connections in use
+  and trial flag, asked live from the provider (nothing stored).
 
 ## [0.6.0] — First public release
 

@@ -40,3 +40,19 @@ sealed interface StreamCheckState {
 
 /** A guide (XMLTV) channel offered when choosing a channel's guide by hand. */
 data class GuideChannel(val id: String, val name: String)
+
+/** Xtream account details read live from the provider (never stored). Null fields = not reported. */
+data class SubscriptionInfo(
+    val status: String?,
+    val expiresAtEpochMillis: Long?,
+    val isTrial: Boolean?,
+    val activeConnections: Int?,
+    val maxConnections: Int?,
+)
+
+sealed interface SubscriptionResult {
+    data class Info(val info: SubscriptionInfo) : SubscriptionResult
+    /** Playlists (M3U) carry no account information. */
+    data object NotAvailable : SubscriptionResult
+    data object Failed : SubscriptionResult
+}

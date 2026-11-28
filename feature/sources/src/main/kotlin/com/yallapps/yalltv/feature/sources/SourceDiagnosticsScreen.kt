@@ -48,12 +48,22 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.yallapps.yalltv.domain.model.SubscriptionInfo
+import com.yallapps.yalltv.domain.model.SubscriptionResult
+import com.yallapps.yalltv.core.designsystem.component.ActionStyle
 
 data class DiagnosticsUiState(
     val loading: Boolean = true,
     val diagnostics: SourceDiagnostics? = null,
     val check: StreamCheckState = StreamCheckState.Idle,
+    val subscription: SubscriptionState = SubscriptionState.Idle,
 )
+
+sealed interface SubscriptionState {
+    data object Idle : SubscriptionState
+    data object Loading : SubscriptionState
+    data class Done(val result: SubscriptionResult) : SubscriptionState
+}
 
 @HiltViewModel
 class SourceDiagnosticsViewModel @Inject constructor(
@@ -63,10 +73,11 @@ class SourceDiagnosticsViewModel @Inject constructor(
 
     private val sourceId = savedStateHandle.toRoute<SourceDiagnosticsRoute>().sourceId
     private val check = MutableStateFlow<StreamCheckState>(StreamCheckState.Idle)
+    private val subscription = MutableStateFlow<SubscriptionState>(SubscriptionState.Idle)
     private var job: Job? = null
 
-    val uiState: StateFlow<DiagnosticsUiState> = combine(repository.observe(sourceId), check) { diagnostics, check ->
-        DiagnosticsUiState(loading = false, diagnostics = diagnostics, check = check)
+    val uiState: StateFlow<DiagnosticsUiState> = combine(repository.observe(sourceId), check, subscription) { diagnostics, check, subscription ->
+        DiagnosticsUiState(loading = false, diagnostics = diagnostics, check = check, subscription = subscription)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiagnosticsUiState())
 
     fun checkStreams() {
@@ -78,13 +89,19 @@ class SourceDiagnosticsViewModel @Inject constructor(
         }
     }
 
+    fun checkSubscription() {
+        if (subscription.value == SubscriptionState.Loading) return
+        subscription.value = SubscriptionState.Loading
+        viewModelScope.launch { subscription.value = SubscriptionState.Done(repository.subscription(sourceId)) }
+    }
+
     private companion object {
         const val SAMPLE_SIZE = 20
     }
 }
 
 @Composable
-internal fun SourceDiagnosticsScreen(state: DiagnosticsUiState, isTv: Boolean, onCheck: () -> Unit) {
+internal fun SourceDiagnosticsScreen(state: DiagnosticsUiState, isTv: Boolean, onCheck: () -> Unit, onCheckSubscription: () -> Unit) {
     val padding = if (isTv) Modifier.tvSafePadding() else Modifier.padding(YallSpacing.md)
     val diagnostics = state.diagnostics
     if (state.loading) {
@@ -105,6 +122,25 @@ internal fun SourceDiagnosticsScreen(state: DiagnosticsUiState, isTv: Boolean, o
                 if (report == null) stringResource(R.string.diagnostics_no_report) else stringResource(R.string.import_done, report.summary()),
                 style = YallTheme.typography.body,
                 color = YallTheme.colors.textSecondary,
+            )
+
+            SectionLabel(stringResource(R.string.subscription_title))
+            when (val sub = state.subscription) {
+                SubscriptionState.Idle -> Text(stringResource(R.string.subscription_help), style = YallTheme.typography.caption, color = YallTheme.colors.textTertiary)
+                SubscriptionState.Loading -> Text(stringResource(R.string.subscription_loading), style = YallTheme.typography.body, color = YallTheme.colors.textSecondary)
+                is SubscriptionState.Done -> when (val result = sub.result) {
+                    SubscriptionResult.NotAvailable -> Text(stringResource(R.string.subscription_not_available), style = YallTheme.typography.body, color = YallTheme.colors.textSecondary)
+                    SubscriptionResult.Failed -> Text(stringResource(R.string.subscription_failed), style = YallTheme.typography.body, color = YallTheme.colors.warning)
+                    is SubscriptionResult.Info -> SubscriptionLines(result.info)
+                }
+            }
+            AdaptiveButton(
+                stringResource(R.string.subscription_check),
+                onCheckSubscription,
+                isTv,
+                Modifier.testTag("diagnostics_subscription"),
+                enabled = state.subscription != SubscriptionState.Loading,
+                style = ActionStyle.Secondary,
             )
 
             SectionLabel(stringResource(R.string.diagnostics_content))
@@ -159,6 +195,49 @@ internal fun SourceDiagnosticsScreen(state: DiagnosticsUiState, isTv: Boolean, o
         }
     }
 }
+
+@Composable
+private fun SubscriptionLines(info: SubscriptionInfo) {
+    val active = info.status?.equals("active", ignoreCase = true)
+    TextStat(
+        stringResource(R.string.subscription_status),
+        when (active) {
+            true -> stringResource(R.string.subscription_status_active)
+            false -> info.status.orEmpty()
+            null -> stringResource(R.string.subscription_unknown)
+        },
+        warn = active == false,
+    )
+    TextStat(
+        stringResource(R.string.subscription_expires),
+        info.expiresAtEpochMillis?.let(::formatDate) ?: stringResource(R.string.subscription_never),
+        warn = info.expiresAtEpochMillis?.let { it < System.currentTimeMillis() + WEEK_MILLIS } == true,
+    )
+    if (info.maxConnections != null) {
+        TextStat(
+            stringResource(R.string.subscription_connections),
+            stringResource(R.string.subscription_connections_value, info.activeConnections ?: 0, info.maxConnections),
+            warn = (info.activeConnections ?: 0) >= info.maxConnections,
+        )
+    }
+    if (info.isTrial == true) TextStat(stringResource(R.string.subscription_trial), stringResource(R.string.subscription_yes))
+}
+
+@Composable
+private fun TextStat(label: String, value: String, warn: Boolean = false) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(YallTheme.colors.surfaceElevated, YallShapes.small)
+            .padding(horizontal = YallSpacing.md, vertical = YallSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = YallTheme.typography.body, color = YallTheme.colors.textPrimary, modifier = Modifier.weight(1f))
+        Text(value, style = YallTheme.typography.label, color = if (warn) YallTheme.colors.warning else YallTheme.colors.textSecondary)
+    }
+}
+
+private const val WEEK_MILLIS = 7L * 24 * 60 * 60 * 1000
 
 @Composable
 private fun Stat(label: String, value: Int, warn: Boolean = false) {

@@ -214,6 +214,9 @@ interface DiagnosticsRepository {
 
     /** Tests up to [limit] live streams spread over the source (parental rules apply). */
     suspend fun checkStreams(sourceId: Long, limit: Int, onProgress: (done: Int, total: Int) -> Unit): StreamCheckResult
+
+    /** Asks the provider for the account status (Xtream sources only). */
+    suspend fun subscription(sourceId: Long): com.yallapps.yalltv.domain.model.SubscriptionResult
 }
 
 /** Manual guide mapping for channels the automatic matching missed or got wrong. */

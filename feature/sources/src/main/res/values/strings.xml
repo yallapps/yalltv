@@ -162,4 +162,20 @@
     <string name="sources_phone_step_fill">Fill in the form and choose Send to the TV. The source appears here and starts importing.</string>
     <string name="sources_phone_or_type">Or type this address in the phone’s browser:</string>
     <string name="sources_phone_notice">The page is served by this TV on your local network only, with a one-time key. It closes after the first source or after 10 minutes. Nothing goes through the internet.</string>
+
+    <string name="subscription_title">Subscription</string>
+    <string name="subscription_help">For Xtream Codes accounts: asks your provider for the account status. Nothing is stored.</string>
+    <string name="subscription_check">Check the subscription</string>
+    <string name="subscription_loading">Asking the provider…</string>
+    <string name="subscription_not_available">Playlists (M3U) carry no subscription information.</string>
+    <string name="subscription_failed">The provider did not answer. Check your connection, then try again.</string>
+    <string name="subscription_status">Status</string>
+    <string name="subscription_status_active">Active</string>
+    <string name="subscription_unknown">Not reported</string>
+    <string name="subscription_expires">Expires</string>
+    <string name="subscription_never">No expiry date</string>
+    <string name="subscription_connections">Connections in use</string>
+    <string name="subscription_connections_value">%1$d of %2$d</string>
+    <string name="subscription_trial">Trial account</string>
+    <string name="subscription_yes">Yes</string>
 </resources>

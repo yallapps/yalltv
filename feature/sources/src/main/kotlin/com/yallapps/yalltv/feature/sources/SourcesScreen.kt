@@ -227,5 +227,5 @@ private fun StatusLine(text: String, color: androidx.compose.ui.graphics.Color) 
     Text(text, style = YallTheme.typography.body, color = color)
 }
 
-private fun formatDate(epochMillis: Long): String =
+internal fun formatDate(epochMillis: Long): String =
     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(epochMillis))

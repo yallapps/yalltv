@@ -413,7 +413,7 @@ class VodEpgImportTest {
         val id = (env.sources.add(AddSourceRequest.M3uUrl("Synthetic", PLAYLIST)) as AddSourceResult.Added).sourceId
         env.awaitImport(id)
         env.awaitGuide(id)
-        val diagnostics = OfflineDiagnosticsRepository(database.diagnosticsDao(), database.sourceDao(), env.resolver, OkHttpClient(), UnconfinedTestDispatcher(testScheduler))
+        val diagnostics = OfflineDiagnosticsRepository(database.diagnosticsDao(), database.sourceDao(), env.resolver, OkHttpClient(), UnconfinedTestDispatcher(testScheduler), com.yallapps.yalltv.core.testing.FakeCredentialRepository(), com.yallapps.yalltv.data.xtream.XtreamClient(OkHttpClient()))
 
         val stats = diagnostics.observe(id).first()!!
         assertEquals(3, stats.liveChannels)

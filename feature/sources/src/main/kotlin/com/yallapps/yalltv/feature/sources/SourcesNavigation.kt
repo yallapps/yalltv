@@ -49,7 +49,7 @@ fun NavGraphBuilder.sourcesScreens(
     composable<SourceDiagnosticsRoute> {
         val viewModel: SourceDiagnosticsViewModel = hiltViewModel()
         val state by viewModel.uiState.collectAsStateWithLifecycle()
-        SourceDiagnosticsScreen(state, isTv, onCheck = viewModel::checkStreams)
+        SourceDiagnosticsScreen(state, isTv, onCheck = viewModel::checkStreams, onCheckSubscription = viewModel::checkSubscription)
     }
     composable<SourceGuideRoute> {
         val viewModel: SourceGuideViewModel = hiltViewModel()

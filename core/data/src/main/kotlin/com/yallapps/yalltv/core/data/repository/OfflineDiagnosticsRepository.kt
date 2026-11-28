@@ -15,6 +15,12 @@ import com.yallapps.yalltv.domain.model.StreamCheckResult
 import com.yallapps.yalltv.domain.model.StreamFailure
 import com.yallapps.yalltv.domain.model.StreamFormat
 import com.yallapps.yalltv.domain.model.StreamProblem
+import com.yallapps.yalltv.data.xtream.XtreamClient
+import com.yallapps.yalltv.data.xtream.XtreamCredentials
+import com.yallapps.yalltv.domain.model.SourceType
+import com.yallapps.yalltv.domain.model.SubscriptionInfo
+import com.yallapps.yalltv.domain.model.SubscriptionResult
+import com.yallapps.yalltv.domain.repository.CredentialRepository
 import com.yallapps.yalltv.domain.repository.DiagnosticsRepository
 import com.yallapps.yalltv.domain.repository.PlaybackResolver
 import kotlinx.coroutines.CoroutineDispatcher
@@ -41,7 +47,31 @@ class OfflineDiagnosticsRepository @Inject constructor(
     private val playbackResolver: PlaybackResolver,
     private val httpClient: OkHttpClient,
     @Dispatcher(YallDispatcher.IO) private val ioDispatcher: CoroutineDispatcher,
+    private val credentialRepository: CredentialRepository,
+    private val xtreamClient: XtreamClient,
 ) : DiagnosticsRepository {
+
+    override suspend fun subscription(sourceId: Long): SubscriptionResult = withContext(ioDispatcher) {
+        val source = sourceDao.get(sourceId) ?: return@withContext SubscriptionResult.Failed
+        if (source.type != SourceType.XTREAM.name) return@withContext SubscriptionResult.NotAvailable
+        val secret = source.credentialRef?.let { credentialRepository.get(it) } ?: return@withContext SubscriptionResult.Failed
+        try {
+            val account = xtreamClient.authenticate(XtreamCredentials(source.location, secret.username, secret.password))
+            SubscriptionResult.Info(
+                SubscriptionInfo(
+                    status = account.status,
+                    expiresAtEpochMillis = account.expiresAtEpochMillis,
+                    isTrial = account.isTrial,
+                    activeConnections = account.activeConnections,
+                    maxConnections = account.maxConnections,
+                ),
+            )
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            SubscriptionResult.Failed
+        }
+    }
 
     private val checkClient: OkHttpClient by lazy {
         httpClient.newBuilder().callTimeout(CHECK_TIMEOUT_SECONDS, TimeUnit.SECONDS).build()
