@@ -58,6 +58,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Robolectric downloads Android framework jars on first use; the download from Maven Central fails now and then.
+      - name: Cache Robolectric jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+
       # Secrets: YALLTV_KEYSTORE_BASE64, YALLTV_KEYSTORE_PASSWORD, YALLTV_KEY_ALIAS, YALLTV_KEY_PASSWORD.
       - name: Signing keystore
         env:
