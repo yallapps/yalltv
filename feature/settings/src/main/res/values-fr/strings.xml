@@ -21,7 +21,32 @@
     <string name="feature_settings_reduce_motion_summary">Désactive le zoom au focus et les animations décoratives.</string>
 
 
-    <string name="feature_settings_privacy_summary">YallTV n’a ni compte, ni publicité, ni statistiques d’utilisation : rien n’est envoyé à YallApps. Vos playlists, chaînes et identifiants restent sur cet appareil (les identifiants sont chiffrés avec l’Android Keystore), et l’app ne se connecte qu’aux adresses de vos sources et de vos guides.</string>
+    <string name="feature_settings_privacy_summary">YallTV n’a ni compte, ni publicité, ni statistiques d’utilisation : rien n’est envoyé à YallApps. Vos playlists, chaînes et identifiants restent sur cet appareil (les identifiants sont chiffrés avec l’Android Keystore), et l’app ne se connecte qu’aux adresses de vos sources et de vos guides, plus une lecture quotidienne facultative d’un fichier public sur yallapps.github.io pour chercher les mises à jour.</string>
+
+    <string name="feature_settings_section_updates">Mises à jour</string>
+    <string name="update_auto_check">Rechercher les mises à jour automatiquement</string>
+    <string name="update_auto_check_summary">Une fois par jour, YallTV lit un fichier public sur yallapps.github.io. Rien ne vous concernant n’est envoyé.</string>
+    <string name="update_row_title">Rechercher une mise à jour</string>
+    <string name="update_row_idle">Sélectionnez pour vérifier maintenant.</string>
+    <string name="update_row_checking">Vérification…</string>
+    <string name="update_row_up_to_date">YallTV est à jour.</string>
+    <string name="update_row_check_failed">Impossible de vérifier les mises à jour. Réessayez plus tard.</string>
+    <string name="update_row_available">La version %1$s est disponible. Sélectionnez pour l’installer.</string>
+    <string name="update_row_installing">L’installateur est ouvert. Sélectionnez pour le rouvrir.</string>
+    <string name="update_available_title">Mise à jour disponible</string>
+    <string name="update_available_message">YallTV %1$s est disponible. Vos sources, favoris et réglages sont conservés.</string>
+    <string name="update_downloading">Téléchargement… %1$d %%</string>
+    <string name="update_download_failed">Le téléchargement a échoué. Vérifiez votre connexion et réessayez.</string>
+    <string name="update_checksum_failed">Le fichier téléchargé n’a pas passé le contrôle de sécurité et a été supprimé. Réessayez.</string>
+    <string name="update_permission_title">Autoriser les mises à jour</string>
+    <string name="update_permission_message">Autorisez YallTV à installer des applications dans l’écran qui vient de s’ouvrir, puis revenez et choisissez Installer.</string>
+    <string name="update_install_failed">L’installateur du système n’a pas pu s’ouvrir. Réessayez.</string>
+    <string name="update_action_update">Mettre à jour</string>
+    <string name="update_action_later">Plus tard</string>
+    <string name="update_action_hide">Masquer</string>
+    <string name="update_action_retry">Réessayer</string>
+    <string name="update_action_close">Fermer</string>
+    <string name="update_action_install">Installer</string>
     <string name="feature_settings_clear_data">Effacer toutes les données locales</string>
     <string name="feature_settings_clear_data_summary">Supprime les sources, identifiants enregistrés et préférences de cet appareil.</string>
     <string name="feature_settings_clear_confirm_title">Effacer toutes les données locales ?</string>

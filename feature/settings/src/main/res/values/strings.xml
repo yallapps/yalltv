@@ -21,7 +21,32 @@
     <string name="feature_settings_reduce_motion_summary">Turns off focus zoom and decorative animations.</string>
 
 
-    <string name="feature_settings_privacy_summary">YallTV has no account, no ads and no usage analytics: nothing is sent to YallApps. Your playlists, channels and credentials stay on this device (credentials are encrypted with the Android Keystore), and the app only connects to the addresses of your sources and guides.</string>
+    <string name="feature_settings_privacy_summary">YallTV has no account, no ads and no usage analytics: nothing is sent to YallApps. Your playlists, channels and credentials stay on this device (credentials are encrypted with the Android Keystore), and the app only connects to the addresses of your sources and guides, plus one optional daily read of a public file on yallapps.github.io to look for updates.</string>
+
+    <string name="feature_settings_section_updates">Updates</string>
+    <string name="update_auto_check">Check for updates automatically</string>
+    <string name="update_auto_check_summary">Once a day, YallTV reads a public file on yallapps.github.io. Nothing about you is sent.</string>
+    <string name="update_row_title">Check for updates</string>
+    <string name="update_row_idle">Select to check now.</string>
+    <string name="update_row_checking">Checking…</string>
+    <string name="update_row_up_to_date">YallTV is up to date.</string>
+    <string name="update_row_check_failed">Could not check for updates. Please try again later.</string>
+    <string name="update_row_available">Version %1$s is available. Select to install it.</string>
+    <string name="update_row_installing">The installer is open. Select to open it again.</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_message">YallTV %1$s is available. Your sources, favorites and settings are kept.</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_download_failed">The download failed. Check your connection and try again.</string>
+    <string name="update_checksum_failed">The downloaded file did not pass the security check and was deleted. Please try again.</string>
+    <string name="update_permission_title">Allow updates</string>
+    <string name="update_permission_message">Allow YallTV to install apps in the screen that just opened, then come back and choose Install.</string>
+    <string name="update_install_failed">The system installer could not be opened. Please try again.</string>
+    <string name="update_action_update">Update</string>
+    <string name="update_action_later">Later</string>
+    <string name="update_action_hide">Hide</string>
+    <string name="update_action_retry">Retry</string>
+    <string name="update_action_close">Close</string>
+    <string name="update_action_install">Install</string>
     <string name="feature_settings_clear_data">Delete all local data</string>
     <string name="feature_settings_clear_data_summary">Removes sources, saved credentials and preferences from this device.</string>
     <string name="feature_settings_clear_confirm_title">Delete all local data?</string>

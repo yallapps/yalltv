@@ -62,6 +62,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
     implementation(projects.core.network)
+    implementation(projects.core.updates)
     implementation(projects.domain)
 
     implementation(projects.feature.home)

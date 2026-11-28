@@ -19,6 +19,9 @@ versioning: [SemVer](https://semver.org/).
 - **Support YallTV** page (Home tile and Settings): explains the donation model; Ko-fi and PayPal links as
   QR codes on TV (scan with a phone) and buttons on mobile. Links come from the build configuration and are
   validated (HTTPS, expected host only); none configured = "coming soon". Donations unlock nothing.
+- **In-app updates:** once a day (can be turned off in Settings › Updates) YallTV reads a public file on
+  yallapps.github.io; a new version is offered, downloaded, checked against its SHA-256 and installed with
+  the system installer. Your sources, favorites and settings are kept.
 
 ### Fixed
 - TV: focus no longer jumps to the Home tab after "Refresh" on a source.

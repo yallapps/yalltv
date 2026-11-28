@@ -10,6 +10,8 @@ import androidx.navigation.compose.composable
 import com.yallapps.yalltv.core.common.FormFactor
 import com.yallapps.yalltv.feature.settings.mobile.SettingsMobileScreen
 import com.yallapps.yalltv.feature.settings.tv.SettingsTvScreen
+import com.yallapps.yalltv.feature.settings.updates.UpdateState
+import com.yallapps.yalltv.feature.settings.updates.UpdateViewModel
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -36,7 +38,12 @@ internal class SettingsActions(
     val onManageProfiles: () -> Unit,
     val onOpenParental: () -> Unit,
     val onOpenPersonalization: () -> Unit,
+    val onAutoUpdateChange: (Boolean) -> Unit,
+    val onUpdateClick: () -> Unit,
 )
+
+/** State of the Updates section, shared by both presentations. */
+internal data class UpdatesSection(val state: UpdateState, val autoCheck: Boolean)
 
 @Composable
 internal fun SettingsEntry(
@@ -47,8 +54,12 @@ internal fun SettingsEntry(
     onOpenParental: () -> Unit,
     onOpenPersonalization: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
+    updateViewModel: UpdateViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val updateState by updateViewModel.state.collectAsStateWithLifecycle()
+    val autoCheck by updateViewModel.autoCheck.collectAsStateWithLifecycle()
+    val updates = UpdatesSection(updateState, autoCheck)
     val actions = SettingsActions(
         onReduceMotionChange = viewModel::setReduceMotion,
         onClearAllData = viewModel::clearAllLocalData,
@@ -58,10 +69,12 @@ internal fun SettingsEntry(
         onManageProfiles = onManageProfiles,
         onOpenParental = onOpenParental,
         onOpenPersonalization = onOpenPersonalization,
+        onAutoUpdateChange = updateViewModel::setAutoCheck,
+        onUpdateClick = updateViewModel::onRowClick,
     )
     when (formFactor) {
-        FormFactor.TV -> SettingsTvScreen(state, actions)
-        FormFactor.MOBILE -> SettingsMobileScreen(state, actions)
+        FormFactor.TV -> SettingsTvScreen(state, updates, actions)
+        FormFactor.MOBILE -> SettingsMobileScreen(state, updates, actions)
     }
 }
 

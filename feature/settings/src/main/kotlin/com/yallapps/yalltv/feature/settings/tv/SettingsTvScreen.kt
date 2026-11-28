@@ -29,11 +29,13 @@ import com.yallapps.yalltv.feature.settings.ClearDataStatus
 import com.yallapps.yalltv.feature.settings.R
 import com.yallapps.yalltv.feature.settings.SettingsActions
 import com.yallapps.yalltv.feature.settings.SettingsUiState
+import com.yallapps.yalltv.feature.settings.UpdatesSection
+import com.yallapps.yalltv.feature.settings.updates.summary
 import com.yallapps.yalltv.feature.settings.message
 import androidx.compose.ui.platform.testTag
 
 @Composable
-internal fun SettingsTvScreen(state: SettingsUiState, actions: SettingsActions) {
+internal fun SettingsTvScreen(state: SettingsUiState, updates: UpdatesSection, actions: SettingsActions) {
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
 
@@ -119,6 +121,27 @@ internal fun SettingsTvScreen(state: SettingsUiState, actions: SettingsActions) 
                         confirmClear = true
                     }
                 },
+                modifier = Modifier.widthIn(max = 880.dp),
+            )
+        }
+
+        item { SectionSpacer(stringResource(R.string.feature_settings_section_updates)) }
+        item {
+            TvListRow(
+                title = stringResource(R.string.update_row_title),
+                subtitle = updates.state.summary(),
+                icon = YallIcons.Info,
+                onClick = actions.onUpdateClick,
+                modifier = Modifier.widthIn(max = 880.dp).testTag(settings_update),
+            )
+        }
+        item {
+            TvToggleRow(
+                title = stringResource(R.string.update_auto_check),
+                subtitle = stringResource(R.string.update_auto_check_summary),
+                checked = updates.autoCheck,
+                onCheckedChange = actions.onAutoUpdateChange,
+                icon = YallIcons.Settings,
                 modifier = Modifier.widthIn(max = 880.dp),
             )
         }

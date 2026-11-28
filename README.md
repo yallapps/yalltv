@@ -50,7 +50,8 @@ GitHub Actions · Media3 (ExoPlayer, HLS) · OkHttp · Paging 3 · Coil.
 
 No account, no ads, no analytics. YallTV only connects to the sources and guides you add: your playlist
 links and Xtream credentials go to your provider and nowhere else. Credentials are encrypted on the device
-with the Android Keystore. Nothing is sent to YallApps.
+with the Android Keystore. Nothing is sent to YallApps. The only other request is an optional daily read of a
+public file on yallapps.github.io to look for updates (Settings › Updates).
 
 ## Support the project
 

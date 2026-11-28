@@ -36,6 +36,7 @@ include(":core:security")
 include(":core:testing")
 
 include(":core:network")
+include(":core:updates")
 include(":core:player")
 
 include(":data:playlist")

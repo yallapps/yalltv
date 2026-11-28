@@ -175,3 +175,11 @@ only talks to the user's own sources and guides. Donation links are build-time c
 Gradle (HTTPS, expected host). Distribution is a signed APK outside Google Play, where external donation
 links are allowed; a Play Store build would need Play Billing for donations or no link at all. Donations
 never unlock anything. The source code is public under GPL-3.0.
+
+### ADR-022 — In-app updates from the YallApps site
+**Decision.** Release builds check a static manifest on GitHub Pages (`yalltv/latest.json`, `beta.json` for
+test builds) at most once a day and on demand, download the APK from GitHub Releases into the app cache,
+verify its SHA-256 against the manifest and hand it to the system installer through a `FileProvider`
+(`REQUEST_INSTALL_PACKAGES`). Only HTTPS downloads under `github.com/yallapps/` are accepted; Android itself
+refuses an update signed by another key. The check sends no identifier and can be turned off. One shared
+`UpdateCoordinator` (application scope) drives the startup prompt and the Settings row.

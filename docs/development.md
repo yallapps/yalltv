@@ -40,11 +40,22 @@ The override is ignored in release builds.
 
 ## Versioning & releases
 
-- `gradle.properties`: `yalltv.versionName` (SemVer) and `yalltv.versionCode` (bump on every distributed build).
-- Update `CHANGELOG.md`, commit, then tag `v<versionName>` and push the tag. The **Release** workflow
-  checks that the tag matches the version, runs tests + lint, builds the R8 APK, signs it when secrets are
-  configured and creates a **draft** GitHub release with `YallTV-<version>.apk` + `.sha256`, ready for
-  the YallApps download/update system.
+- `gradle.properties`: `yalltv.versionName` (SemVer). The release workflow computes `versionCode` from the
+  tag: `(X*10000 + Y*100 + Z) * 100 + (N for vX.Y.Z-rcN, 99 for a stable vX.Y.Z)`.
+- Update `CHANGELOG.md` (the version's section becomes the release notes and the in-app update notes),
+  commit, then push a tag `vX.Y.Z` (stable) or `vX.Y.Z-rcN` (test build). The **Release** workflow checks
+  that the tag matches `versionName`, runs tests + lint, builds the signed R8 APK, refuses it unless it is
+  signed by the pinned release certificate, publishes a GitHub release in this repository
+  (`yalltv-<version>.apk`, `yalltv.apk`, `SHA256SUMS.txt`), then writes `yalltv/latest.json` (stable) and
+  `yalltv/beta.json` (always) on yallapps.github.io through the `yallapps-bot` GitHub App.
+
+### In-app updates
+
+Release builds read `https://yallapps.github.io/yalltv/latest.json` (test builds: `beta.json`) once a day,
+or when the user selects Settings › Updates › Check for updates. A newer `versionCode` is offered; the APK
+is downloaded from GitHub Releases into the app cache, its SHA-256 is checked against the manifest, then the
+system installer is opened (Android asks once to allow installs from YallTV). Debug builds never check.
+The daily check can be turned off; it sends nothing but the request itself.
 
 ### Signing
 
@@ -59,7 +70,7 @@ The build reads, from the environment:
 | `YALLTV_KEY_PASSWORD` | Key password |
 
 In GitHub, store the keystore as the base64 secret `YALLTV_KEYSTORE_BASE64` plus the three password/alias
-secrets. Without them the release APK is produced **unsigned** (and the workflow warns).
+secrets. Without them the release workflow fails; a local release build is produced **unsigned**.
 
 ### Donation links
 

@@ -44,11 +44,13 @@ import com.yallapps.yalltv.feature.settings.ClearDataStatus
 import com.yallapps.yalltv.feature.settings.R
 import com.yallapps.yalltv.feature.settings.SettingsActions
 import com.yallapps.yalltv.feature.settings.SettingsUiState
+import com.yallapps.yalltv.feature.settings.UpdatesSection
+import com.yallapps.yalltv.feature.settings.updates.summary
 import com.yallapps.yalltv.feature.settings.message
 import androidx.compose.ui.platform.testTag
 
 @Composable
-internal fun SettingsMobileScreen(state: SettingsUiState, actions: SettingsActions) {
+internal fun SettingsMobileScreen(state: SettingsUiState, updates: UpdatesSection, actions: SettingsActions) {
     var confirmClear by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
@@ -159,6 +161,43 @@ internal fun SettingsMobileScreen(state: SettingsUiState, actions: SettingsActio
                         status,
                         style = YallTheme.typography.caption,
                         color = if (state.clearDataStatus == ClearDataStatus.Failed) YallTheme.colors.error else YallTheme.colors.success,
+                    )
+                }
+            }
+        }
+
+        item { SectionLabel(stringResource(R.string.feature_settings_section_updates), Modifier.padding(top = YallSpacing.md)) }
+        item {
+            YallCard(Modifier.fillMaxWidth().testTag("settings_update"), onClick = actions.onUpdateClick) {
+                RowText(
+                    icon = YallIcons.Info,
+                    title = stringResource(R.string.update_row_title),
+                    subtitle = updates.state.summary(),
+                )
+            }
+        }
+        item {
+            YallCard(Modifier.fillMaxWidth().widthIn(max = 720.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(value = updates.autoCheck, role = Role.Switch, onValueChange = actions.onAutoUpdateChange),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RowText(
+                        icon = YallIcons.Settings,
+                        title = stringResource(R.string.update_auto_check),
+                        subtitle = stringResource(R.string.update_auto_check_summary),
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = updates.autoCheck,
+                        onCheckedChange = null,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = YallTheme.colors.accent,
+                            checkedThumbColor = YallTheme.colors.onAccent,
+                        ),
                     )
                 }
             }

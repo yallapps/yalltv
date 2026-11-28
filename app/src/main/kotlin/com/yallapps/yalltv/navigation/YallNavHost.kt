@@ -50,6 +50,7 @@ import com.yallapps.yalltv.feature.settings.SupportRoute
 import com.yallapps.yalltv.feature.settings.SettingsRoute
 import com.yallapps.yalltv.feature.settings.settingsScreen
 import com.yallapps.yalltv.feature.settings.supportScreen
+import com.yallapps.yalltv.feature.settings.updates.UpdatePrompt
 import com.yallapps.yalltv.feature.sources.AddSourceRoute
 import com.yallapps.yalltv.feature.sources.SourceDiagnosticsRoute
 import com.yallapps.yalltv.feature.sources.SourceGuideRoute
@@ -169,4 +170,7 @@ fun YallNavHost(
         playerScreen(formFactor, onExit = { navController.popBackStack() })
         vodPlayerScreen(formFactor, onExit = { navController.popBackStack() })
     }
+
+    // Daily update check and the "update available" prompt (sideloaded builds only).
+    UpdatePrompt(formFactor)
 }
