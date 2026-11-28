@@ -28,7 +28,6 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.security.MessageDigest
 import java.security.SecureRandom
-import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -179,7 +178,8 @@ class LanPhoneTransferService internal constructor(
 
         private val random = SecureRandom()
 
-        fun newKey(): String = ByteArray(16).also(random::nextBytes).let { Base64.getUrlEncoder().withoutPadding().encodeToString(it) }
+        // Hex rather than java.util.Base64, which needs API 26 (minSdk is 24).
+        fun newKey(): String = ByteArray(16).also(random::nextBytes).joinToString("") { "%02x".format(it) }
 
         fun sameKey(given: String, expected: String): Boolean =
             MessageDigest.isEqual(given.toByteArray(Charsets.UTF_8), expected.toByteArray(Charsets.UTF_8))
