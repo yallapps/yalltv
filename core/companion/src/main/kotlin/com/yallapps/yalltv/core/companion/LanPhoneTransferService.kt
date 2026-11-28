@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.Inet4Address
 import java.net.InetAddress
@@ -58,8 +59,11 @@ class LanPhoneTransferService internal constructor(
     private var server: ServerSocket? = null
     private var job: Job? = null
 
+    // Network interface lookup and binding block: keep them off the main thread.
+    override suspend fun start(): PhoneTransferSession? = withContext(io) { open() }
+
     @Synchronized
-    override suspend fun start(): PhoneTransferSession? {
+    private fun open(): PhoneTransferSession? {
         stop()
         val address = addressProvider() ?: return null
         val socket = try {
