@@ -30,7 +30,7 @@ jobs:
 
       # Also validates the Gradle wrapper checksum.
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       # Robolectric downloads Android framework jars on first use; the download from Maven Central fails now and then.
       - name: Cache Robolectric jars
