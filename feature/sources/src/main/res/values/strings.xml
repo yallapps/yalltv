@@ -158,8 +158,8 @@
     <string name="sources_phone_retry">Try again</string>
     <string name="sources_phone_qr">QR code to open the page that sends a source to this TV</string>
     <string name="sources_phone_step_wifi">Connect your phone to the same Wi-Fi as this TV.</string>
-    <string name="sources_phone_step_scan">Scan the code with the phone's camera.</string>
+    <string name="sources_phone_step_scan">Scan the code with the phone’s camera.</string>
     <string name="sources_phone_step_fill">Fill in the form and choose Send to the TV. The source appears here and starts importing.</string>
-    <string name="sources_phone_or_type">Or type this address in the phone's browser:</string>
+    <string name="sources_phone_or_type">Or type this address in the phone’s browser:</string>
     <string name="sources_phone_notice">The page is served by this TV on your local network only, with a one-time key. It closes after the first source or after 10 minutes. Nothing goes through the internet.</string>
 </resources>
