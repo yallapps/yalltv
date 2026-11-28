@@ -213,11 +213,12 @@ private fun SubscriptionLines(info: SubscriptionInfo) {
         info.expiresAtEpochMillis?.let(::formatDate) ?: stringResource(R.string.subscription_never),
         warn = info.expiresAtEpochMillis?.let { it < System.currentTimeMillis() + WEEK_MILLIS } == true,
     )
-    if (info.maxConnections != null) {
+    info.maxConnections?.let { max ->
+        val used = info.activeConnections ?: 0
         TextStat(
             stringResource(R.string.subscription_connections),
-            stringResource(R.string.subscription_connections_value, info.activeConnections ?: 0, info.maxConnections),
-            warn = (info.activeConnections ?: 0) >= info.maxConnections,
+            stringResource(R.string.subscription_connections_value, used, max),
+            warn = used >= max,
         )
     }
     if (info.isTrial == true) TextStat(stringResource(R.string.subscription_trial), stringResource(R.string.subscription_yes))
