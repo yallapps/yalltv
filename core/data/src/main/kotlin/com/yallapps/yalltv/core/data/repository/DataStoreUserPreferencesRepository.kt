@@ -22,6 +22,7 @@ class DataStoreUserPreferencesRepository @Inject constructor(
                 themeMode = ThemeMode.entries.firstOrNull { it.name == snapshot.themeMode } ?: ThemeMode.DARK,
                 accent = AccentColor.entries.firstOrNull { it.name == snapshot.accent } ?: AccentColor.VIOLET,
                 textSize = TextSize.entries.firstOrNull { it.name == snapshot.textSize } ?: TextSize.DEFAULT,
+                simpleModeProfiles = snapshot.simpleModeProfiles.mapNotNull { it.toLongOrNull() }.toSet(),
             )
         }
         .distinctUntilChanged()
@@ -33,6 +34,8 @@ class DataStoreUserPreferencesRepository @Inject constructor(
     override suspend fun setAccent(accent: AccentColor) = dataSource.setAccent(accent.name)
 
     override suspend fun setTextSize(size: TextSize) = dataSource.setTextSize(size.name)
+
+    override suspend fun setSimpleMode(profileId: Long, enabled: Boolean) = dataSource.setSimpleMode(profileId, enabled)
 
     override suspend fun clear() = dataSource.clear()
 }

@@ -82,4 +82,6 @@
     <string name="personal_up">Monter</string>
     <string name="personal_down">Descendre</string>
     <string name="personal_reset">Rétablir l’ordre de la source</string>
+    <string name="personal_simple_mode">Mode simple</string>
+    <string name="personal_simple_mode_help">L’accueil n’affiche que six grandes tuiles : TV en direct, guide, films, séries, recherche et réglages. Pratique pour les enfants ou pour qui préfère la simplicité.</string>
 </resources>

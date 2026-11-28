@@ -103,6 +103,7 @@ interface UserPreferencesRepository {
     suspend fun setThemeMode(mode: com.yallapps.yalltv.domain.model.ThemeMode)
     suspend fun setAccent(accent: com.yallapps.yalltv.domain.model.AccentColor)
     suspend fun setTextSize(size: com.yallapps.yalltv.domain.model.TextSize)
+    suspend fun setSimpleMode(profileId: Long, enabled: Boolean)
     suspend fun clear()
 }
 

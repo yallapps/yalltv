@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +21,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val themeMode: String? = null,
         val accent: String? = null,
         val textSize: String? = null,
+        val simpleModeProfiles: Set<String> = emptySet(),
     )
 
     val preferences: Flow<Snapshot> = dataStore.data
@@ -30,6 +32,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
                 themeMode = prefs[Keys.THEME_MODE],
                 accent = prefs[Keys.ACCENT],
                 textSize = prefs[Keys.TEXT_SIZE],
+                simpleModeProfiles = prefs[Keys.SIMPLE_MODE].orEmpty(),
             )
         }
 
@@ -49,6 +52,13 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.TEXT_SIZE] = value }
     }
 
+    suspend fun setSimpleMode(profileId: Long, enabled: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.SIMPLE_MODE].orEmpty()
+            prefs[Keys.SIMPLE_MODE] = if (enabled) current + profileId.toString() else current - profileId.toString()
+        }
+    }
+
     suspend fun clear() {
         dataStore.edit { it.clear() }
     }
@@ -58,5 +68,6 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ACCENT = stringPreferencesKey("accent")
         val TEXT_SIZE = stringPreferencesKey("text_size")
+        val SIMPLE_MODE = stringSetPreferencesKey("simple_mode_profiles")
     }
 }

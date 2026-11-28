@@ -82,4 +82,6 @@
     <string name="personal_up">Up</string>
     <string name="personal_down">Down</string>
     <string name="personal_reset">Restore the source order</string>
+    <string name="personal_simple_mode">Simple mode</string>
+    <string name="personal_simple_mode_help">Home shows six large tiles only: live TV, guide, movies, series, search and settings. Handy for children or anyone who prefers it plain.</string>
 </resources>

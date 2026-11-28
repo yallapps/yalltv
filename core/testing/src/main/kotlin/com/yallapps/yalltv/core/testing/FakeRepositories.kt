@@ -38,6 +38,9 @@ class FakeUserPreferencesRepository(initial: UserPreferences = UserPreferences()
     override suspend fun setThemeMode(mode: com.yallapps.yalltv.domain.model.ThemeMode) = state.update { it.copy(themeMode = mode) }
     override suspend fun setAccent(accent: com.yallapps.yalltv.domain.model.AccentColor) = state.update { it.copy(accent = accent) }
     override suspend fun setTextSize(size: com.yallapps.yalltv.domain.model.TextSize) = state.update { it.copy(textSize = size) }
+    override suspend fun setSimpleMode(profileId: Long, enabled: Boolean) = state.update {
+        it.copy(simpleModeProfiles = if (enabled) it.simpleModeProfiles + profileId else it.simpleModeProfiles - profileId)
+    }
     override suspend fun clear() = state.update { UserPreferences() }
 }
 

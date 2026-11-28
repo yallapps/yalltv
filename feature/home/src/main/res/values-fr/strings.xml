@@ -11,6 +11,8 @@
     <string name="feature_home_recent">Regardées récemment</string>
     <string name="feature_home_continue">Reprendre</string>
     <string name="feature_home_shortcut_guide">Guide</string>
+    <string name="feature_home_shortcut_search">Recherche</string>
+    <string name="feature_home_shortcut_settings">Réglages</string>
     <string name="feature_home_overline_continue">REPRENDRE</string>
     <string name="feature_home_overline_welcome">BIENVENUE</string>
     <string name="feature_home_resume">Reprendre</string>

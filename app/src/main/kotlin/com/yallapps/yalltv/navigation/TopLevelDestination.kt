@@ -47,6 +47,8 @@ fun HomeShortcut.toDestination(): TopLevelDestination? = when (this) {
     HomeShortcut.GUIDE -> TopLevelDestination.GUIDE
     HomeShortcut.MOVIES -> TopLevelDestination.MOVIES
     HomeShortcut.SERIES -> TopLevelDestination.SERIES
+    HomeShortcut.SEARCH -> TopLevelDestination.SEARCH
+    HomeShortcut.SETTINGS -> TopLevelDestination.SETTINGS
     HomeShortcut.SOURCES, HomeShortcut.SUPPORT, HomeShortcut.PROFILES -> null
 }
 

@@ -36,7 +36,7 @@ Legend: 🟢 local only · 🟡 optional online service (opt-in) · 🔴 needs a
 | 7.2 | **Voice and global search** (Search / mic keys, system search) | 🟢 | |
 | 7.3 | ✅ **Themes**: Light, Dark, **Black (OLED)**, Automatic; **accent colour**, **text size**, 12 / 24 h clock, time zone | 🟢 | |
 | 7.4 | **Home rows**: show / hide / reorder; rotating “Featured”; filters (sort, decade, rating); genres detected automatically | 🟢 | |
-| 7.5 | **Simple mode**: six large tiles, per profile | 🟢 | |
+| 7.5 | ✅ **Simple mode**: six large tiles, per profile | 🟢 | |
 | 7.6 | **Languages**: Arabic (RTL), Spanish | 🟢 | Site already has `ar` |
 | 7.7 | **Stalker / Ministra portals** (MAC address) | 🟢 | |
 | 7.8 | ✅ **Subscription info** (Xtream: status, expiry, connections) | 🟢 | |

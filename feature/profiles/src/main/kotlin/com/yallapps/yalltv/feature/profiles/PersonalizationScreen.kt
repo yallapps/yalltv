@@ -59,6 +59,16 @@ internal fun PersonalizationScreen(state: PersonalizationUiState, isTv: Boolean,
     ) {
         item { ScreenHeader(stringResource(R.string.personal_title), subtitle = stringResource(R.string.personal_subtitle)) }
 
+        item {
+            AdaptiveToggleRow(
+                title = stringResource(R.string.personal_simple_mode),
+                subtitle = stringResource(R.string.personal_simple_mode_help),
+                checked = state.simpleMode,
+                onCheckedChange = viewModel::setSimpleMode,
+                isTv = isTv,
+            )
+        }
+
         item { SectionLabel(stringResource(R.string.personal_start_screen)) }
         item {
             Choices(StartScreen.entries.map { startLabel(it) }, StartScreen.entries.indexOf(prefs.startScreen), isTv) { index ->

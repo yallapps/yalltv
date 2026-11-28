@@ -211,3 +211,9 @@ Traffic stays on the local network but is plain HTTP: the page says to use it on
 light surfaces); Automatic follows the device. The text size multiplies every `YallTypography` style (0.9 to 1.3).
 Components keep reading semantic tokens only; the few hard-coded whites left are on artwork, video or brand
 surfaces where they are correct in every theme. Preferences are device-wide (DataStore), not per profile.
+
+### ADR-026 — Simple mode per profile, stored in DataStore
+**Decision.** Simple mode replaces Home with six large tiles for the profiles that turn it on. The set of profile ids
+lives in the device DataStore (`simple_mode_profiles`) rather than in the Room profile settings, to avoid a schema
+migration for one flag; ids of deleted profiles are harmless leftovers. Settings stays reachable from the tiles, so
+the mode can always be turned off.

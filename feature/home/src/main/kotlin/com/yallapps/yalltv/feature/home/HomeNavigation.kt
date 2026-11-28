@@ -34,6 +34,10 @@ internal fun HomeEntry(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    if ((state as? HomeUiState.Ready)?.simpleMode == true) {
+        SimpleHomeScreen(isTv = formFactor == FormFactor.TV, onShortcut = onShortcut)
+        return
+    }
     when (formFactor) {
         FormFactor.TV -> HomeTvScreen(state = state, onShortcut = onShortcut, onPlayRecent = onPlayRecent, onResume = onResume)
         FormFactor.MOBILE -> HomeMobileScreen(state = state, onShortcut = onShortcut, onPlayRecent = onPlayRecent, onResume = onResume)

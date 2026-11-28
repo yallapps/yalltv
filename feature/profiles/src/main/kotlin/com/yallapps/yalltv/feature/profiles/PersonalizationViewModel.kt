@@ -16,18 +16,26 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.yallapps.yalltv.domain.repository.ProfileRepository
+import com.yallapps.yalltv.domain.repository.UserPreferencesRepository
+import kotlinx.coroutines.flow.first
 
 data class PersonalizationUiState(
     val loading: Boolean = true,
     val preferences: ProfilePreferences = ProfilePreferences(),
     val kind: CatalogueKind = CatalogueKind.LIVE,
     val categories: List<ManagedCategory> = emptyList(),
+    val simpleMode: Boolean = false,
 )
 
 /** Settings of the active profile: start screen, player defaults, category layout. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class PersonalizationViewModel @Inject constructor(private val repository: PersonalizationRepository) : ViewModel() {
+class PersonalizationViewModel @Inject constructor(
+    private val repository: PersonalizationRepository,
+    private val profiles: ProfileRepository,
+    private val userPreferences: UserPreferencesRepository,
+) : ViewModel() {
 
     private val kind = MutableStateFlow(CatalogueKind.LIVE)
 
@@ -35,12 +43,17 @@ class PersonalizationViewModel @Inject constructor(private val repository: Perso
         repository.observePreferences(),
         kind,
         kind.flatMapLatest { repository.observeCategories(it) },
-    ) { preferences, kind, categories ->
-        PersonalizationUiState(loading = false, preferences = preferences, kind = kind, categories = categories)
+        combine(profiles.observeActive(), userPreferences.preferences) { profile, prefs -> profile.id in prefs.simpleModeProfiles },
+    ) { preferences, kind, categories, simpleMode ->
+        PersonalizationUiState(loading = false, preferences = preferences, kind = kind, categories = categories, simpleMode = simpleMode)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PersonalizationUiState())
 
     fun update(transform: (ProfilePreferences) -> ProfilePreferences) {
         viewModelScope.launch { repository.updatePreferences(transform) }
+    }
+
+    fun setSimpleMode(enabled: Boolean) {
+        viewModelScope.launch { userPreferences.setSimpleMode(profiles.observeActive().first().id, enabled) }
     }
 
     fun selectKind(value: CatalogueKind) {

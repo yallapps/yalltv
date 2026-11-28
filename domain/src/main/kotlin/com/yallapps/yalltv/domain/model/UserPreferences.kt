@@ -7,6 +7,8 @@ data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val accent: AccentColor = AccentColor.VIOLET,
     val textSize: TextSize = TextSize.DEFAULT,
+    /** Profiles that use simple mode (six large tiles on Home). */
+    val simpleModeProfiles: Set<Long> = emptySet(),
 )
 
 /** DARK is the signature "Midnight" look; BLACK uses true black for OLED screens; SYSTEM follows the device. */

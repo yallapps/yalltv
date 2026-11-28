@@ -8,6 +8,8 @@ versioning: [SemVer](https://semver.org/).
 ### Added
 - **Themes** in Settings › Display: Midnight (dark), Black for OLED screens, Light, or Automatic (follows the
   device); five **accent colours** (violet, blue, teal, amber, rose); four **text sizes**.
+- **Simple mode** per profile (Settings › Personalisation): Home shows six large tiles only (live TV, guide,
+  movies, series, search, settings).
 
 ## [0.6.0] — First public release
 

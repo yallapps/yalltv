@@ -25,7 +25,7 @@ class HomeViewModelTest {
         val sources = FakeSourceRepository()
         val live = FakeLiveRepository(listOf(syntheticChannel(1), syntheticChannel(2)))
         val vod = FakeVodRepository()
-        val viewModel = HomeViewModel(sources, live, vod, FakeProfileRepository())
+        val viewModel = HomeViewModel(sources, live, vod, FakeProfileRepository(), com.yallapps.yalltv.core.testing.FakeUserPreferencesRepository())
 
         viewModel.uiState.test {
             val first = awaitItem().let { if (it is HomeUiState.Loading) awaitItem() else it }
