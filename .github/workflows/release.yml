@@ -67,7 +67,11 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/yalltv-release.keystore"
           echo "YALLTV_KEYSTORE_PATH=$RUNNER_TEMP/yalltv-release.keystore" >> "$GITHUB_ENV"
 
-      - name: Tests, lint and release build
+      # Tests run on a build without donation links (the Support page tests expect "coming soon").
+      - name: Tests and lint
+        run: ./gradlew unitTest :app:lintDebug --stacktrace
+
+      - name: Release build
         env:
           YALLTV_KEYSTORE_PASSWORD: ${{ secrets.YALLTV_KEYSTORE_PASSWORD }}
           YALLTV_KEY_ALIAS: ${{ secrets.YALLTV_KEY_ALIAS }}
@@ -78,7 +82,7 @@ jobs:
           V: ${{ steps.v.outputs.version }}
           CODE: ${{ steps.v.outputs.code }}
         run: |
-          ./gradlew unitTest :app:lintDebug :app:assembleRelease \
+          ./gradlew :app:assembleRelease \
             -Pyalltv.versionName="$V" -Pyalltv.versionCode="$CODE" --stacktrace
           rm -f "$RUNNER_TEMP/yalltv-release.keystore"
 
