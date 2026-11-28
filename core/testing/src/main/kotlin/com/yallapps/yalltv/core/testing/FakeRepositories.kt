@@ -35,6 +35,9 @@ class FakeUserPreferencesRepository(initial: UserPreferences = UserPreferences()
     private val state = MutableStateFlow(initial)
     override val preferences: Flow<UserPreferences> = state
     override suspend fun setReduceMotion(enabled: Boolean) = state.update { it.copy(reduceMotion = enabled) }
+    override suspend fun setThemeMode(mode: com.yallapps.yalltv.domain.model.ThemeMode) = state.update { it.copy(themeMode = mode) }
+    override suspend fun setAccent(accent: com.yallapps.yalltv.domain.model.AccentColor) = state.update { it.copy(accent = accent) }
+    override suspend fun setTextSize(size: com.yallapps.yalltv.domain.model.TextSize) = state.update { it.copy(textSize = size) }
     override suspend fun clear() = state.update { UserPreferences() }
 }
 

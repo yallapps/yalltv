@@ -3,6 +3,7 @@ package com.yallapps.yalltv.core.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.flow.Flow
@@ -13,14 +14,39 @@ import java.io.IOException
 /** Raw, non-sensitive preferences. Secrets belong in `core:security`'s SecureStore, never here. */
 class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
 
-    data class Snapshot(val reduceMotion: Boolean)
+    /** Theme, accent and text size are enum names; unknown or missing values fall back to the defaults upstream. */
+    data class Snapshot(
+        val reduceMotion: Boolean,
+        val themeMode: String? = null,
+        val accent: String? = null,
+        val textSize: String? = null,
+    )
 
     val preferences: Flow<Snapshot> = dataStore.data
         .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
-        .map { prefs -> Snapshot(reduceMotion = prefs[Keys.REDUCE_MOTION] ?: false) }
+        .map { prefs ->
+            Snapshot(
+                reduceMotion = prefs[Keys.REDUCE_MOTION] ?: false,
+                themeMode = prefs[Keys.THEME_MODE],
+                accent = prefs[Keys.ACCENT],
+                textSize = prefs[Keys.TEXT_SIZE],
+            )
+        }
 
     suspend fun setReduceMotion(enabled: Boolean) {
         dataStore.edit { it[Keys.REDUCE_MOTION] = enabled }
+    }
+
+    suspend fun setThemeMode(value: String) {
+        dataStore.edit { it[Keys.THEME_MODE] = value }
+    }
+
+    suspend fun setAccent(value: String) {
+        dataStore.edit { it[Keys.ACCENT] = value }
+    }
+
+    suspend fun setTextSize(value: String) {
+        dataStore.edit { it[Keys.TEXT_SIZE] = value }
     }
 
     suspend fun clear() {
@@ -29,5 +55,8 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
 
     private object Keys {
         val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val ACCENT = stringPreferencesKey("accent")
+        val TEXT_SIZE = stringPreferencesKey("text_size")
     }
 }

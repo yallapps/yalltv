@@ -29,6 +29,9 @@ import com.yallapps.yalltv.feature.settings.ClearDataStatus
 import com.yallapps.yalltv.feature.settings.R
 import com.yallapps.yalltv.feature.settings.SettingsActions
 import com.yallapps.yalltv.feature.settings.SettingsUiState
+import com.yallapps.yalltv.feature.settings.AppearanceDialog
+import com.yallapps.yalltv.feature.settings.AppearancePicker
+import com.yallapps.yalltv.feature.settings.label
 import com.yallapps.yalltv.feature.settings.UpdatesSection
 import com.yallapps.yalltv.feature.settings.updates.summary
 import com.yallapps.yalltv.feature.settings.message
@@ -38,6 +41,7 @@ import androidx.compose.ui.platform.testTag
 internal fun SettingsTvScreen(state: SettingsUiState, updates: UpdatesSection, actions: SettingsActions) {
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
+    var picker by rememberSaveable { mutableStateOf<AppearancePicker?>(null) }
 
     LazyColumn(
         modifier = Modifier
@@ -93,6 +97,33 @@ internal fun SettingsTvScreen(state: SettingsUiState, updates: UpdatesSection, a
                 checked = state.reduceMotion,
                 onCheckedChange = actions.onReduceMotionChange,
                 icon = YallIcons.Settings,
+                modifier = Modifier.widthIn(max = 880.dp),
+            )
+        }
+        item {
+            TvListRow(
+                title = stringResource(R.string.appearance_theme),
+                subtitle = state.themeMode.label(),
+                icon = YallIcons.Settings,
+                onClick = { picker = AppearancePicker.THEME },
+                modifier = Modifier.widthIn(max = 880.dp).testTag("settings_theme"),
+            )
+        }
+        item {
+            TvListRow(
+                title = stringResource(R.string.appearance_accent),
+                subtitle = state.accent.label(),
+                icon = YallIcons.Star,
+                onClick = { picker = AppearancePicker.ACCENT },
+                modifier = Modifier.widthIn(max = 880.dp),
+            )
+        }
+        item {
+            TvListRow(
+                title = stringResource(R.string.appearance_text_size),
+                subtitle = state.textSize.label(),
+                icon = YallIcons.Info,
+                onClick = { picker = AppearancePicker.TEXT_SIZE },
                 modifier = Modifier.widthIn(max = 880.dp),
             )
         }
@@ -157,6 +188,8 @@ internal fun SettingsTvScreen(state: SettingsUiState, updates: UpdatesSection, a
             )
         }
     }
+
+    AppearanceDialog(picker, state, actions, isTv = true) { picker = null }
 
     if (confirmClear) {
         TvConfirmDialog(

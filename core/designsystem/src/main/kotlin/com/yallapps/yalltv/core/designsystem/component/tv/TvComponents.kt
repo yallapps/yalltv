@@ -78,8 +78,8 @@ fun TvButton(
     // (maximum contrast from the couch), Destructive turns red only when focused.
     val (rest, restContent, focus, focusContent) = when (style) {
         TvButtonStyle.Primary -> listOf(c.accent, c.onAccent, c.accentBright, c.onAccent)
-        TvButtonStyle.Secondary -> listOf(Color.White.copy(alpha = 0.10f), c.textPrimary, c.textPrimary, c.background)
-        TvButtonStyle.Destructive -> listOf(Color.White.copy(alpha = 0.06f), c.error, c.error, c.background)
+        TvButtonStyle.Secondary -> listOf(c.textPrimary.copy(alpha = 0.10f), c.textPrimary, c.textPrimary, c.background)
+        TvButtonStyle.Destructive -> listOf(c.textPrimary.copy(alpha = 0.06f), c.error, c.error, c.background)
     }
     Button(
         onClick = onClick,

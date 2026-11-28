@@ -204,3 +204,10 @@ source, after 10 minutes or after 20 wrong keys, and answers with strict securit
 no-referrer). The phone page posts the form; the TV adds the source through `SourceRepository` exactly like the
 on-screen form (same validation, credentials encrypted). Nothing goes through the internet or a YallApps server.
 Traffic stays on the local network but is plain HTTP: the page says to use it on a trusted Wi-Fi.
+
+### ADR-025 — Themes, accent colours and text size
+**Decision.** Appearance stays token-based: `yallColors(mode, dark, accent)` builds the `YallColors` set for Midnight
+(dark, default), Black (true black for OLED, lifted surfaces) and Light (accent shades chosen for 4.5:1 contrast on
+light surfaces); Automatic follows the device. The text size multiplies every `YallTypography` style (0.9 to 1.3).
+Components keep reading semantic tokens only; the few hard-coded whites left are on artwork, video or brand
+surfaces where they are correct in every theme. Preferences are device-wide (DataStore), not per profile.

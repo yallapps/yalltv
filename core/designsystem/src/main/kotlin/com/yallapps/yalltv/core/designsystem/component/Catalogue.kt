@@ -105,7 +105,7 @@ private fun PosterPlaceholder(title: String) {
         )
         Text(
             text = title.trim().take(1).uppercase(),
-            color = Color.White.copy(alpha = 0.55f),
+            color = YallTheme.colors.textPrimary.copy(alpha = 0.45f),
             fontFamily = LexendFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 44.sp,

@@ -180,7 +180,7 @@ private fun FeaturedStage(item: ContinueWatchingItem, focus: FocusRequester, onR
     }
     Spacer(Modifier.height(YallSpacing.md))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(260.dp).height(5.dp).clip(YallShapes.pill).background(Color.White.copy(alpha = 0.16f))) {
+        Box(Modifier.width(260.dp).height(5.dp).clip(YallShapes.pill).background(YallTheme.colors.textPrimary.copy(alpha = 0.16f))) {
             Box(Modifier.fillMaxWidth(item.progress.fraction).height(5.dp).clip(YallShapes.pill).background(colors.accent))
         }
         Spacer(Modifier.width(YallSpacing.sm))

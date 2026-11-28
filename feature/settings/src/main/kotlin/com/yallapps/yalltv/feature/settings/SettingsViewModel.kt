@@ -3,6 +3,9 @@ package com.yallapps.yalltv.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yallapps.yalltv.core.common.AppBuildInfo
+import com.yallapps.yalltv.domain.model.AccentColor
+import com.yallapps.yalltv.domain.model.TextSize
+import com.yallapps.yalltv.domain.model.ThemeMode
 import com.yallapps.yalltv.domain.repository.UserPreferencesRepository
 import com.yallapps.yalltv.domain.usecase.ClearLocalDataUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +22,9 @@ enum class ClearDataStatus { Idle, InProgress, Done, Failed }
 
 data class SettingsUiState(
     val reduceMotion: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.DARK,
+    val accent: AccentColor = AccentColor.VIOLET,
+    val textSize: TextSize = TextSize.DEFAULT,
     val versionName: String = "",
     val versionCode: Int = 0,
     val clearDataStatus: ClearDataStatus = ClearDataStatus.Idle,
@@ -39,6 +45,9 @@ class SettingsViewModel @Inject constructor(
     ) { preferences, clearStatus ->
         SettingsUiState(
             reduceMotion = preferences.reduceMotion,
+            themeMode = preferences.themeMode,
+            accent = preferences.accent,
+            textSize = preferences.textSize,
             versionName = buildInfo.versionName,
             versionCode = buildInfo.versionCode,
             clearDataStatus = clearStatus,
@@ -51,6 +60,18 @@ class SettingsViewModel @Inject constructor(
 
     fun setReduceMotion(enabled: Boolean) {
         viewModelScope.launch { userPreferencesRepository.setReduceMotion(enabled) }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { userPreferencesRepository.setThemeMode(mode) }
+    }
+
+    fun setAccent(accent: AccentColor) {
+        viewModelScope.launch { userPreferencesRepository.setAccent(accent) }
+    }
+
+    fun setTextSize(size: TextSize) {
+        viewModelScope.launch { userPreferencesRepository.setTextSize(size) }
     }
 
     fun clearAllLocalData() {

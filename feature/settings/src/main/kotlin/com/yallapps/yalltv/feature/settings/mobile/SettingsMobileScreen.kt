@@ -44,6 +44,9 @@ import com.yallapps.yalltv.feature.settings.ClearDataStatus
 import com.yallapps.yalltv.feature.settings.R
 import com.yallapps.yalltv.feature.settings.SettingsActions
 import com.yallapps.yalltv.feature.settings.SettingsUiState
+import com.yallapps.yalltv.feature.settings.AppearanceDialog
+import com.yallapps.yalltv.feature.settings.AppearancePicker
+import com.yallapps.yalltv.feature.settings.label
 import com.yallapps.yalltv.feature.settings.UpdatesSection
 import com.yallapps.yalltv.feature.settings.updates.summary
 import com.yallapps.yalltv.feature.settings.message
@@ -52,6 +55,7 @@ import androidx.compose.ui.platform.testTag
 @Composable
 internal fun SettingsMobileScreen(state: SettingsUiState, updates: UpdatesSection, actions: SettingsActions) {
     var confirmClear by rememberSaveable { mutableStateOf(false) }
+    var picker by rememberSaveable { mutableStateOf<AppearancePicker?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -125,6 +129,10 @@ internal fun SettingsMobileScreen(state: SettingsUiState, updates: UpdatesSectio
                 }
             }
         }
+
+        item { AppearanceRow(stringResource(R.string.appearance_theme), state.themeMode.label(), YallIcons.Settings) { picker = AppearancePicker.THEME } }
+        item { AppearanceRow(stringResource(R.string.appearance_accent), state.accent.label(), YallIcons.Star) { picker = AppearancePicker.ACCENT } }
+        item { AppearanceRow(stringResource(R.string.appearance_text_size), state.textSize.label(), YallIcons.Info) { picker = AppearancePicker.TEXT_SIZE } }
 
         item { SectionLabel(stringResource(R.string.feature_settings_section_support), Modifier.padding(top = YallSpacing.md)) }
         item {
@@ -215,6 +223,8 @@ internal fun SettingsMobileScreen(state: SettingsUiState, updates: UpdatesSectio
         }
     }
 
+    AppearanceDialog(picker, state, actions, isTv = false) { picker = null }
+
     if (confirmClear) {
         YallConfirmDialog(
             title = stringResource(R.string.feature_settings_clear_confirm_title),
@@ -245,5 +255,12 @@ private fun RowText(@DrawableRes icon: Int, title: String, subtitle: String, mod
             Text(title, style = YallTheme.typography.title, color = YallTheme.colors.textPrimary)
             Text(subtitle, style = YallTheme.typography.caption, color = YallTheme.colors.textSecondary)
         }
+    }
+}
+
+@Composable
+private fun AppearanceRow(title: String, value: String, @DrawableRes icon: Int, onClick: () -> Unit) {
+    YallCard(Modifier.fillMaxWidth(), onClick = onClick) {
+        RowText(icon = icon, title = title, subtitle = value)
     }
 }

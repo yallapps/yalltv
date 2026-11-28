@@ -70,4 +70,21 @@
     <string name="support_qr">QR code de la page de don %1$s</string>
     <string name="support_donate_with">Faire un don via %1$s</string>
     <string name="support_not_configured">Les liens de don arrivent bientôt. Merci d’utiliser YallTV !</string>
+
+    <string name="appearance_theme">Thème</string>
+    <string name="appearance_theme_dark">Minuit (sombre)</string>
+    <string name="appearance_theme_black">Noir (OLED)</string>
+    <string name="appearance_theme_light">Clair</string>
+    <string name="appearance_theme_system">Automatique (réglage de l’appareil)</string>
+    <string name="appearance_accent">Couleur d’accent</string>
+    <string name="appearance_accent_violet">Violet</string>
+    <string name="appearance_accent_blue">Bleu</string>
+    <string name="appearance_accent_teal">Turquoise</string>
+    <string name="appearance_accent_amber">Ambre</string>
+    <string name="appearance_accent_rose">Rose</string>
+    <string name="appearance_text_size">Taille du texte</string>
+    <string name="appearance_text_small">Petite</string>
+    <string name="appearance_text_default">Normale</string>
+    <string name="appearance_text_large">Grande</string>
+    <string name="appearance_text_extra_large">Très grande</string>
 </resources>

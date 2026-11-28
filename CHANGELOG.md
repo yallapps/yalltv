@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Themes** in Settings › Display: Midnight (dark), Black for OLED screens, Light, or Automatic (follows the
+  device); five **accent colours** (violet, blue, teal, amber, rose); four **text sizes**.
+
 ## [0.6.0] — First public release
 
 ### Changed

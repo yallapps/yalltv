@@ -1,6 +1,9 @@
 package com.yallapps.yalltv.core.data.repository
 
 import com.yallapps.yalltv.core.datastore.UserPreferencesDataSource
+import com.yallapps.yalltv.domain.model.AccentColor
+import com.yallapps.yalltv.domain.model.TextSize
+import com.yallapps.yalltv.domain.model.ThemeMode
 import com.yallapps.yalltv.domain.model.UserPreferences
 import com.yallapps.yalltv.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.Flow
@@ -13,10 +16,23 @@ class DataStoreUserPreferencesRepository @Inject constructor(
 ) : UserPreferencesRepository {
 
     override val preferences: Flow<UserPreferences> = dataSource.preferences
-        .map { UserPreferences(reduceMotion = it.reduceMotion) }
+        .map { snapshot ->
+            UserPreferences(
+                reduceMotion = snapshot.reduceMotion,
+                themeMode = ThemeMode.entries.firstOrNull { it.name == snapshot.themeMode } ?: ThemeMode.DARK,
+                accent = AccentColor.entries.firstOrNull { it.name == snapshot.accent } ?: AccentColor.VIOLET,
+                textSize = TextSize.entries.firstOrNull { it.name == snapshot.textSize } ?: TextSize.DEFAULT,
+            )
+        }
         .distinctUntilChanged()
 
     override suspend fun setReduceMotion(enabled: Boolean) = dataSource.setReduceMotion(enabled)
+
+    override suspend fun setThemeMode(mode: ThemeMode) = dataSource.setThemeMode(mode.name)
+
+    override suspend fun setAccent(accent: AccentColor) = dataSource.setAccent(accent.name)
+
+    override suspend fun setTextSize(size: TextSize) = dataSource.setTextSize(size.name)
 
     override suspend fun clear() = dataSource.clear()
 }

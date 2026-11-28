@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+import com.yallapps.yalltv.core.designsystem.theme.YallAccent
+import com.yallapps.yalltv.core.designsystem.theme.YallAppearance
+import com.yallapps.yalltv.core.designsystem.theme.YallThemeMode
 
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
@@ -18,4 +21,15 @@ class MainActivityViewModel @Inject constructor(
     val reduceMotion: StateFlow<Boolean> = userPreferencesRepository.preferences
         .map { it.reduceMotion }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** Theme, accent colour and text size from Settings › Display. */
+    val appearance: StateFlow<YallAppearance> = userPreferencesRepository.preferences
+        .map { prefs ->
+            YallAppearance(
+                mode = YallThemeMode.valueOf(prefs.themeMode.name),
+                accent = YallAccent.valueOf(prefs.accent.name),
+                textScale = prefs.textSize.scale,
+            )
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, YallAppearance())
 }

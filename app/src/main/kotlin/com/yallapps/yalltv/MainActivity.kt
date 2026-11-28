@@ -36,9 +36,10 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val reduceMotion by viewModel.reduceMotion.collectAsStateWithLifecycle()
+            val appearance by viewModel.appearance.collectAsStateWithLifecycle()
             when (formFactor) {
-                FormFactor.TV -> YallTvTheme(reduceMotion = reduceMotion) { TvApp() }
-                FormFactor.MOBILE -> YallMobileTheme(reduceMotion = reduceMotion) { MobileApp() }
+                FormFactor.TV -> YallTvTheme(reduceMotion = reduceMotion, appearance = appearance) { TvApp() }
+                FormFactor.MOBILE -> YallMobileTheme(reduceMotion = reduceMotion, appearance = appearance) { MobileApp() }
             }
         }
     }

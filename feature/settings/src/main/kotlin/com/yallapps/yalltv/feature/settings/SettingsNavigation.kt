@@ -12,6 +12,11 @@ import com.yallapps.yalltv.feature.settings.mobile.SettingsMobileScreen
 import com.yallapps.yalltv.feature.settings.tv.SettingsTvScreen
 import com.yallapps.yalltv.feature.settings.updates.UpdateState
 import com.yallapps.yalltv.feature.settings.updates.UpdateViewModel
+import com.yallapps.yalltv.domain.model.AccentColor
+import com.yallapps.yalltv.domain.model.TextSize
+import com.yallapps.yalltv.domain.model.ThemeMode
+import com.yallapps.yalltv.core.designsystem.component.ChoiceDialog
+import com.yallapps.yalltv.core.designsystem.component.ChoiceOption
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -38,6 +43,9 @@ internal class SettingsActions(
     val onManageProfiles: () -> Unit,
     val onOpenParental: () -> Unit,
     val onOpenPersonalization: () -> Unit,
+    val onThemeMode: (ThemeMode) -> Unit,
+    val onAccent: (AccentColor) -> Unit,
+    val onTextSize: (TextSize) -> Unit,
     val onAutoUpdateChange: (Boolean) -> Unit,
     val onUpdateClick: () -> Unit,
 )
@@ -69,6 +77,9 @@ internal fun SettingsEntry(
         onManageProfiles = onManageProfiles,
         onOpenParental = onOpenParental,
         onOpenPersonalization = onOpenPersonalization,
+        onThemeMode = viewModel::setThemeMode,
+        onAccent = viewModel::setAccent,
+        onTextSize = viewModel::setTextSize,
         onAutoUpdateChange = updateViewModel::setAutoCheck,
         onUpdateClick = updateViewModel::onRowClick,
     )
@@ -84,4 +95,67 @@ internal fun ClearDataStatus.message(): String? = when (this) {
     ClearDataStatus.InProgress -> stringResource(R.string.feature_settings_clear_in_progress)
     ClearDataStatus.Done -> stringResource(R.string.feature_settings_clear_done)
     ClearDataStatus.Failed -> stringResource(R.string.feature_settings_clear_failed)
+}
+
+/** Which appearance picker is open in Settings › Display. */
+internal enum class AppearancePicker { THEME, ACCENT, TEXT_SIZE }
+
+@Composable
+internal fun ThemeMode.label(): String = stringResource(
+    when (this) {
+        ThemeMode.DARK -> R.string.appearance_theme_dark
+        ThemeMode.BLACK -> R.string.appearance_theme_black
+        ThemeMode.LIGHT -> R.string.appearance_theme_light
+        ThemeMode.SYSTEM -> R.string.appearance_theme_system
+    },
+)
+
+@Composable
+internal fun AccentColor.label(): String = stringResource(
+    when (this) {
+        AccentColor.VIOLET -> R.string.appearance_accent_violet
+        AccentColor.BLUE -> R.string.appearance_accent_blue
+        AccentColor.TEAL -> R.string.appearance_accent_teal
+        AccentColor.AMBER -> R.string.appearance_accent_amber
+        AccentColor.ROSE -> R.string.appearance_accent_rose
+    },
+)
+
+@Composable
+internal fun TextSize.label(): String = stringResource(
+    when (this) {
+        TextSize.SMALL -> R.string.appearance_text_small
+        TextSize.DEFAULT -> R.string.appearance_text_default
+        TextSize.LARGE -> R.string.appearance_text_large
+        TextSize.EXTRA_LARGE -> R.string.appearance_text_extra_large
+    },
+)
+
+/** The open appearance picker as a choice dialog (TV and mobile). */
+@Composable
+internal fun AppearanceDialog(picker: AppearancePicker?, state: SettingsUiState, actions: SettingsActions, isTv: Boolean, onDismiss: () -> Unit) {
+    when (picker) {
+        AppearancePicker.THEME -> ChoiceDialog(
+            title = stringResource(R.string.appearance_theme),
+            options = ThemeMode.entries.map { ChoiceOption(it.label(), it == state.themeMode) },
+            onSelect = { actions.onThemeMode(ThemeMode.entries[it]); onDismiss() },
+            onDismiss = onDismiss,
+            isTv = isTv,
+        )
+        AppearancePicker.ACCENT -> ChoiceDialog(
+            title = stringResource(R.string.appearance_accent),
+            options = AccentColor.entries.map { ChoiceOption(it.label(), it == state.accent) },
+            onSelect = { actions.onAccent(AccentColor.entries[it]); onDismiss() },
+            onDismiss = onDismiss,
+            isTv = isTv,
+        )
+        AppearancePicker.TEXT_SIZE -> ChoiceDialog(
+            title = stringResource(R.string.appearance_text_size),
+            options = TextSize.entries.map { ChoiceOption(it.label(), it == state.textSize) },
+            onSelect = { actions.onTextSize(TextSize.entries[it]); onDismiss() },
+            onDismiss = onDismiss,
+            isTv = isTv,
+        )
+        null -> Unit
+    }
 }

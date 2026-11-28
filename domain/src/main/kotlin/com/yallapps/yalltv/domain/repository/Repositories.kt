@@ -100,6 +100,9 @@ interface PlaybackResolver {
 interface UserPreferencesRepository {
     val preferences: Flow<UserPreferences>
     suspend fun setReduceMotion(enabled: Boolean)
+    suspend fun setThemeMode(mode: com.yallapps.yalltv.domain.model.ThemeMode)
+    suspend fun setAccent(accent: com.yallapps.yalltv.domain.model.AccentColor)
+    suspend fun setTextSize(size: com.yallapps.yalltv.domain.model.TextSize)
     suspend fun clear()
 }
 
