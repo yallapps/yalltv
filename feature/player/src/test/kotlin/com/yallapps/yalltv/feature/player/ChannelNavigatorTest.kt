@@ -28,4 +28,12 @@ class ChannelNavigatorTest {
         assertNull(ChannelNavigator(listOf(1L)).next(1))
         assertNull(ChannelNavigator(emptyList()).previous(1))
     }
+
+    @Test
+    fun `number zapping picks the channel at a one based position`() {
+        assertEquals(10L, navigator.at(1))
+        assertEquals(30L, navigator.at(3))
+        assertNull(navigator.at(0))
+        assertNull(navigator.at(4))
+    }
 }

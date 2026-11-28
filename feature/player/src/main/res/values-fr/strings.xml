@@ -38,4 +38,8 @@
     <string name="player_play_next">Lire maintenant</string>
     <string name="player_finished">Vous avez terminé ce titre.</string>
     <string name="player_watch_again">Revoir</string>
+    <string name="player_sleep_timer">Minuterie de sommeil</string>
+    <string name="player_sleep_in">Arrêt dans %1$d min</string>
+    <string name="player_sleep_ended">La minuterie de sommeil a mis la lecture en pause.</string>
+    <string name="player_resume">Reprendre</string>
 </resources>

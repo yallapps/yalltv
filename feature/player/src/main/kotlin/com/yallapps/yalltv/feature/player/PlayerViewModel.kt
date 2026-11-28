@@ -139,6 +139,23 @@ class PlayerViewModel @Inject constructor(
     private var attempts = 0
     private var markedWatched = false
     private var inBackground = false
+    private var previousChannelId: Long? = null
+
+    private val zap = MutableStateFlow("")
+
+    /** Digits typed with the remote for number zapping (empty when none). */
+    val zapInput: StateFlow<String> = zap
+    private var zapJob: Job? = null
+
+    private val sleep = MutableStateFlow<Int?>(null)
+
+    /** Minutes left before the sleep timer pauses playback; null when it is off. */
+    val sleepMinutesLeft: StateFlow<Int?> = sleep
+    private val sleepEndedState = MutableStateFlow(false)
+
+    /** True once the sleep timer has paused playback, until the user resumes. */
+    val sleepEnded: StateFlow<Boolean> = sleepEndedState
+    private var sleepJob: Job? = null
 
     val uiState: StateFlow<PlayerUiState> = combine(
         currentId.flatMapLatest { liveRepository.observeChannel(it) },
@@ -201,6 +218,7 @@ class PlayerViewModel @Inject constructor(
         loadJob?.cancel()
         attempts = 0
         markedWatched = false
+        if (channelId != currentId.value) previousChannelId = currentId.value
         currentId.value = channelId
         savedStateHandle[KEY_CURRENT] = channelId
         load(channelId)
@@ -211,6 +229,55 @@ class PlayerViewModel @Inject constructor(
     fun previous() = navigator.previous(currentId.value)?.let(::play)
 
     fun retry() = play(currentId.value)
+
+    /** Number zapping: digits add up, and the channel opens after a short pause (or with OK). */
+    fun typeDigit(digit: Int) {
+        if (digit !in 0..9 || zap.value.length >= MAX_ZAP_DIGITS) return
+        zap.value += digit
+        zapJob?.cancel()
+        zapJob = viewModelScope.launch {
+            delay(ZAP_DELAY_MS)
+            commitZap()
+        }
+    }
+
+    fun commitZap() {
+        zapJob?.cancel()
+        val position = zap.value.toIntOrNull()
+        zap.value = ""
+        position?.let(navigator::at)?.let(::play)
+    }
+
+    /** Back to the channel watched just before (the remote's "last channel" key). */
+    fun lastChannel() {
+        previousChannelId?.takeIf { it != currentId.value }?.let(::play)
+    }
+
+    /** Off -> 30 -> 60 -> 90 min -> off; while running, jumps to the next step above the time left. */
+    fun cycleSleepTimer() {
+        val left = sleep.value
+        val next = if (left == null) SLEEP_STEPS.first() else SLEEP_STEPS.firstOrNull { it > left }
+        sleepJob?.cancel()
+        sleepEndedState.value = false
+        sleep.value = next
+        if (next == null) return
+        sleepJob = viewModelScope.launch {
+            var minutes = next
+            while (minutes > 0) {
+                delay(60_000)
+                minutes--
+                sleep.value = minutes
+            }
+            player.pause()
+            sleep.value = null
+            sleepEndedState.value = true
+        }
+    }
+
+    fun resumeAfterSleep() {
+        sleepEndedState.value = false
+        player.play()
+    }
 
     fun togglePlayPause() {
         if (player.isPlaying) player.pause() else player.play()
@@ -326,6 +393,9 @@ class PlayerViewModel @Inject constructor(
         const val KEY_CURRENT = "current_channel"
         const val ON_AIR_TICK_MS = 30_000L
         const val ON_AIR_WINDOW_MS = 12L * 60 * 60 * 1000
+        const val ZAP_DELAY_MS = 1_500L
+        const val MAX_ZAP_DIGITS = 4
+        val SLEEP_STEPS = listOf(30, 60, 90)
     }
 }
 

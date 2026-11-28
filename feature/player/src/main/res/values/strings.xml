@@ -38,4 +38,8 @@
     <string name="player_play_next">Play now</string>
     <string name="player_finished">You finished this title.</string>
     <string name="player_watch_again">Watch again</string>
+    <string name="player_sleep_timer">Sleep timer</string>
+    <string name="player_sleep_in">Sleep in %1$d min</string>
+    <string name="player_sleep_ended">The sleep timer paused playback.</string>
+    <string name="player_resume">Resume</string>
 </resources>

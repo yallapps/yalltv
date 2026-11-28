@@ -9,6 +9,10 @@ versioning: [SemVer](https://semver.org/).
 - **Send from my phone** (TV): Add a source › Send from my phone shows a QR code; scan it with a phone on the same
   Wi-Fi, type the playlist link or Xtream account on the phone, and the source is added on the TV. The page is
   served by the TV on the local network only, with a one-time key, and closes after the first source or 10 minutes.
+- **Number zapping** in the live player: type a channel number with the remote (it opens after a short pause or
+  with OK), and the **last channel** key goes back to the previous channel.
+- **Quality badges** (SD, HD, FHD, 4K, 8K, HEVC) read from channel names, in channel lists and the player.
+- **Sleep timer** in the live player: 30, 60 or 90 minutes, then playback pauses.
 
 ## [0.6.0] — First public release
 

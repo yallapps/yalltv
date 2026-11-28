@@ -1,5 +1,7 @@
 package com.yallapps.yalltv.feature.player
 
+import com.yallapps.yalltv.core.designsystem.component.QualityBadges
+import com.yallapps.yalltv.domain.model.ChannelQuality
 import android.app.Activity
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
@@ -88,6 +90,9 @@ internal fun PlayerScreen(viewModel: PlayerViewModel, state: PlayerUiState, isTv
     }
 
     val onAir by viewModel.onAir.collectAsStateWithLifecycle()
+    val zapInput by viewModel.zapInput.collectAsStateWithLifecycle()
+    val sleepLeft by viewModel.sleepMinutesLeft.collectAsStateWithLifecycle()
+    val sleepEnded by viewModel.sleepEnded.collectAsStateWithLifecycle()
     PlaybackLifecycle(viewModel::onBackground, viewModel::onForeground)
     if (!isTv) ImmersiveMode()
 
@@ -112,7 +117,21 @@ internal fun PlayerScreen(viewModel: PlayerViewModel, state: PlayerUiState, isTv
             .focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (event.key.nativeKeyCode) {
+                val code = event.key.nativeKeyCode
+                if (code in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9) {
+                    viewModel.typeDigit(code - KeyEvent.KEYCODE_0)
+                    return@onPreviewKeyEvent true
+                }
+                if (code in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9) {
+                    viewModel.typeDigit(code - KeyEvent.KEYCODE_NUMPAD_0)
+                    return@onPreviewKeyEvent true
+                }
+                if (zapInput.isNotEmpty() && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) {
+                    viewModel.commitZap()
+                    return@onPreviewKeyEvent true
+                }
+                when (code) {
+                    KeyEvent.KEYCODE_LAST_CHANNEL -> { viewModel.lastChannel(); showOverlay(); true }
                     KeyEvent.KEYCODE_CHANNEL_UP -> { viewModel.previous(); showOverlay(); true }
                     KeyEvent.KEYCODE_CHANNEL_DOWN -> { viewModel.next(); showOverlay(); true }
                     KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> {
@@ -169,7 +188,38 @@ internal fun PlayerScreen(viewModel: PlayerViewModel, state: PlayerUiState, isTv
                 onAudio = { dialog = PickerDialog.AUDIO },
                 onSubtitles = { dialog = PickerDialog.SUBTITLES },
                 onAspect = { viewModel.cycleAspect(); interactions++ },
+                sleepLeft = sleepLeft,
+                onSleep = { viewModel.cycleSleepTimer(); interactions++ },
             )
+        }
+
+        if (zapInput.isNotEmpty()) {
+            Text(
+                text = zapInput,
+                style = YallTheme.typography.display,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .safeDrawingPadding()
+                    .padding(top = 96.dp, end = 48.dp)
+                    .background(Color.Black.copy(alpha = 0.6f), YallShapes.medium)
+                    .padding(horizontal = YallSpacing.lg, vertical = YallSpacing.sm)
+                    .testTag("player_zap"),
+            )
+        }
+
+        if (sleepEnded) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .background(Color.Black.copy(alpha = 0.75f), YallShapes.medium)
+                    .padding(YallSpacing.lg),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.player_sleep_ended), style = YallTheme.typography.title, color = Color.White)
+                Spacer(Modifier.height(YallSpacing.md))
+                AdaptiveButton(text = stringResource(R.string.player_resume), onClick = viewModel::resumeAfterSleep, isTv = isTv)
+            }
         }
     }
 
@@ -217,6 +267,8 @@ private fun Controls(
     onAudio: () -> Unit,
     onSubtitles: () -> Unit,
     onAspect: () -> Unit,
+    sleepLeft: Int?,
+    onSleep: () -> Unit,
 ) {
     val channel = state.channel
     val horizontal = if (isTv) 48.dp else YallSpacing.md
@@ -246,6 +298,14 @@ private fun Controls(
         if (state.audioTracks.size > 1) add(PlayerControl(stringResource(R.string.player_audio), YallIcons.Audio, onAudio))
         if (state.subtitleTracks.isNotEmpty()) add(PlayerControl(stringResource(R.string.player_subtitles), YallIcons.Subtitles, onSubtitles))
         add(PlayerControl(aspectLabel(state.aspect), YallIcons.Aspect, onAspect))
+        add(
+            PlayerControl(
+                label = sleepLeft?.let { stringResource(R.string.player_sleep_in, it) } ?: stringResource(R.string.player_sleep_timer),
+                icon = YallIcons.History,
+                onClick = onSleep,
+                modifier = Modifier.testTag("player_sleep"),
+            ),
+        )
     }
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -287,6 +347,11 @@ private fun Controls(
                             )
                             Spacer(Modifier.width(YallSpacing.sm))
                             LiveBadge(stringResource(R.string.player_live))
+                            val badges = remember(channel.name) { ChannelQuality.badges(channel.name) }
+                            if (badges.isNotEmpty()) {
+                                Spacer(Modifier.width(YallSpacing.xs))
+                                QualityBadges(badges, color = Color.White)
+                            }
                         }
                         OnAirLines(onAir)
                     }

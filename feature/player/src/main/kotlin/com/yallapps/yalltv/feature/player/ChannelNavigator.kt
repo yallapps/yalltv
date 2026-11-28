@@ -12,6 +12,9 @@ class ChannelNavigator(private val ids: List<Long>) {
 
     fun previous(channelId: Long): Long? = step(channelId, -1)
 
+    /** Channel at 1-based [position] (number zapping), or null outside the list. */
+    fun at(position: Int): Long? = ids.getOrNull(position - 1)
+
     private fun step(channelId: Long, delta: Int): Long? {
         if (ids.size < 2) return null
         val index = ids.indexOf(channelId)

@@ -1,5 +1,7 @@
 package com.yallapps.yalltv.feature.live.mobile
 
+import com.yallapps.yalltv.domain.model.ChannelQuality
+import com.yallapps.yalltv.core.designsystem.component.QualityBadges
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -132,13 +134,21 @@ private fun ChannelList(state: LiveUiState, channels: LazyPagingItems<LiveChanne
                     ChannelLogo(name = channel.name, logoUrl = channel.logoUrl, size = 44.dp)
                     Spacer(Modifier.width(YallSpacing.sm))
                     Column(Modifier.weight(1f).padding(vertical = YallSpacing.xs)) {
-                        Text(
-                            text = listOfNotNull(channel.number?.toString(), channel.name).joinToString("  "),
-                            style = YallTheme.typography.body,
-                            color = YallTheme.colors.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = listOfNotNull(channel.number?.toString(), channel.name).joinToString("  "),
+                                style = YallTheme.typography.body,
+                                color = YallTheme.colors.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            val badges = remember(channel.name) { ChannelQuality.badges(channel.name) }
+                            if (badges.isNotEmpty()) {
+                                Spacer(Modifier.width(YallSpacing.xs))
+                                QualityBadges(badges)
+                            }
+                        }
                         NowNextLines(onAir.nowNext, onAir.at)
                     }
                     IconButton(onClick = { callbacks.onToggleFavorite(channel) }) {

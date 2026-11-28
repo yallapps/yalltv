@@ -1,5 +1,7 @@
 package com.yallapps.yalltv.feature.live.tv
 
+import com.yallapps.yalltv.domain.model.ChannelQuality
+import com.yallapps.yalltv.core.designsystem.component.QualityBadges
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -143,13 +145,21 @@ private fun TvChannelRow(channel: LiveChannel, onAir: OnAir, onPlay: () -> Unit,
             ChannelLogo(name = channel.name, logoUrl = channel.logoUrl, size = 52.dp)
             Spacer(Modifier.width(YallSpacing.md))
             Column(Modifier.weight(1f)) {
-                Text(
-                    text = channel.name,
-                    style = YallTheme.typography.title,
-                    color = YallTheme.colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = channel.name,
+                        style = YallTheme.typography.title,
+                        color = YallTheme.colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    val badges = remember(channel.name) { ChannelQuality.badges(channel.name) }
+                    if (badges.isNotEmpty()) {
+                        Spacer(Modifier.width(YallSpacing.xs))
+                        QualityBadges(badges)
+                    }
+                }
                 NowNextLines(onAir.nowNext, onAir.at)
             }
             if (channel.isFavorite) TvIcon(YallIcons.Star, Modifier.size(22.dp), tint = YallTheme.colors.accent)
