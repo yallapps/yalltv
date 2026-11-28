@@ -5,17 +5,6 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- **Replay (catch-up)** from the programme guide, for channels whose provider keeps an archive: Xtream panels
-  (`tv_archive`) and M3U playlists (`catchup`, `catchup-days`, `catchup-source`; `default`, `append`, `shift`,
-  `flussonic` and `xc` schemes). Replayable programmes carry a replay icon; on TV, OK on a finished programme
-  replays it, on mobile a tap does. Replays play with the movie player (seek ±10 s, progress bar).
-
-### Changed
-- The guide keeps the last 7 days of programmes (previously 6 hours) so they can be replayed; past days appear
-  for channels with replay. Database v8 (automatic migration): replay settings per channel. Sources must be
-  refreshed once to pick up their replay settings.
-
 ## [0.6.0] — First public release
 
 ### Changed
@@ -25,6 +14,9 @@ versioning: [SemVer](https://semver.org/).
   user's own sources and guides. Settings › Privacy says so.
 - Home: a "Support YallTV" tile; on phones an "Add a source" button appears on the welcome card while no
   source exists.
+- The guide keeps the last 7 days of programmes (previously 6 hours) so they can be replayed; past days appear
+  for channels with replay. Database v8 (automatic migration): replay settings per channel. Sources must be
+  refreshed once to pick up their replay settings.
 
 ### Added
 - **Support YallTV** page (Home tile and Settings): explains the donation model; Ko-fi and PayPal links as
@@ -33,6 +25,10 @@ versioning: [SemVer](https://semver.org/).
 - **In-app updates:** once a day (can be turned off in Settings › Updates) YallTV reads a public file on
   yallapps.github.io; a new version is offered, downloaded, checked against its SHA-256 and installed with
   the system installer. Your sources, favorites and settings are kept.
+- **Replay (catch-up)** from the programme guide, for channels whose provider keeps an archive: Xtream panels
+  (`tv_archive`) and M3U playlists (`catchup`, `catchup-days`, `catchup-source`; `default`, `append`, `shift`,
+  `flussonic` and `xc` schemes). Replayable programmes carry a replay icon; on TV, OK on a finished programme
+  replays it, on mobile a tap does. Replays play with the movie player (seek ±10 s, progress bar).
 
 ### Fixed
 - TV: focus no longer jumps to the Home tab after "Refresh" on a source.
