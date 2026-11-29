@@ -7,5 +7,4 @@ dependencies {
     api(projects.domain)
     implementation(projects.core.common)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.androidx.tvprovider)
 }
