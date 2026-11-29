@@ -50,6 +50,7 @@ import com.yallapps.yalltv.core.designsystem.theme.YallSpacing
 import com.yallapps.yalltv.core.designsystem.theme.YallTheme
 import com.yallapps.yalltv.domain.model.ContentType
 import com.yallapps.yalltv.domain.model.ContinueWatchingItem
+import com.yallapps.yalltv.domain.model.HomeLayout
 import com.yallapps.yalltv.domain.model.HomeRow
 import com.yallapps.yalltv.domain.model.LiveChannel
 import com.yallapps.yalltv.feature.home.ContinueWatchingRow
@@ -85,7 +86,8 @@ internal fun HomeTvScreen(
     onOpenTitle: (HomeTitle) -> Unit = {},
 ) {
     val ready = state as? HomeUiState.Ready
-    val rows = ready?.rows.orEmpty()
+    // While loading, the default rows: shortcuts are usable at once.
+    val rows = ready?.rows ?: HomeLayout().visible
     val recent = ready?.recent.orEmpty()
     val continueWatching = if (HomeRow.CONTINUE in rows) ready?.continueWatching.orEmpty() else emptyList()
     val discovery = ready?.discovery

@@ -45,6 +45,7 @@ import com.yallapps.yalltv.core.designsystem.icon.YallIcons
 import com.yallapps.yalltv.core.designsystem.theme.YallSpacing
 import com.yallapps.yalltv.core.designsystem.theme.YallTheme
 import com.yallapps.yalltv.domain.model.ContinueWatchingItem
+import com.yallapps.yalltv.domain.model.HomeLayout
 import com.yallapps.yalltv.domain.model.HomeRow
 import com.yallapps.yalltv.feature.home.ContinueWatchingRow
 import com.yallapps.yalltv.feature.home.HomeShortcut
@@ -69,7 +70,8 @@ internal fun HomeMobileScreen(
     onOpenTitle: (HomeTitle) -> Unit = {},
 ) {
     val ready = state as? HomeUiState.Ready
-    val rows = ready?.rows.orEmpty()
+    // While loading, the default rows: shortcuts are usable at once.
+    val rows = ready?.rows ?: HomeLayout().visible
     val featured = ready?.discovery?.featured.orEmpty()
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 160.dp),
@@ -118,7 +120,7 @@ private fun LazyGridScope.homeRow(
     onResume: (ContinueWatchingItem) -> Unit,
     onOpenTitle: (HomeTitle) -> Unit,
 ) {
-    val ready = state as? HomeUiState.Ready ?: return
+    val ready = state as? HomeUiState.Ready ?: HomeUiState.Ready(sourceCount = 0)
     val discovery = ready.discovery
     fun titled(key: String, title: @Composable () -> String, content: @Composable () -> Unit) {
         item(span = { GridItemSpan(maxLineSpan) }, key = "${key}_label") { SectionLabel(title()) }
