@@ -60,6 +60,8 @@ import com.yallapps.yalltv.core.designsystem.icon.YallIcons
 import com.yallapps.yalltv.core.designsystem.theme.YallShapes
 import com.yallapps.yalltv.core.designsystem.theme.YallSpacing
 import com.yallapps.yalltv.core.designsystem.theme.YallTheme
+import com.yallapps.yalltv.domain.model.DownloadItem
+import com.yallapps.yalltv.domain.model.DownloadStatus
 import com.yallapps.yalltv.domain.model.Episode
 import com.yallapps.yalltv.domain.model.Series
 import kotlinx.serialization.Serializable
@@ -115,7 +117,15 @@ fun NavGraphBuilder.seriesScreens(
     composable<SeriesDetailsRoute> {
         val viewModel: SeriesDetailsViewModel = hiltViewModel()
         val state by viewModel.uiState.collectAsStateWithLifecycle()
-        SeriesDetailsScreen(state, isTv, onSelectSeason = viewModel::selectSeason, onRetry = viewModel::retry, onPlayEpisode = onPlayEpisode)
+        SeriesDetailsScreen(
+            state,
+            isTv,
+            onSelectSeason = viewModel::selectSeason,
+            onRetry = viewModel::retry,
+            onPlayEpisode = onPlayEpisode,
+            onDownloadEpisode = viewModel::onEpisodeDownload,
+            onDownloadSeason = viewModel::onSeasonDownload,
+        )
     }
 }
 
@@ -128,6 +138,8 @@ internal fun SeriesDetailsScreen(
     onSelectSeason: (Int) -> Unit,
     onRetry: () -> Unit,
     onPlayEpisode: (Long) -> Unit,
+    onDownloadEpisode: (Episode) -> Unit = {},
+    onDownloadSeason: () -> Unit = {},
 ) {
     val series = state.series
     val padding = if (isTv) Modifier.tvSafePadding() else Modifier.padding(YallSpacing.md)
@@ -174,6 +186,16 @@ internal fun SeriesDetailsScreen(
                             icon = YallIcons.Play,
                         )
                     }
+                    if (state.episodes.isNotEmpty()) {
+                        AdaptiveButton(
+                            seasonDownloadLabel(state),
+                            onDownloadSeason,
+                            isTv,
+                            Modifier.testTag("season_download"),
+                            style = ActionStyle.Secondary,
+                            icon = YallIcons.Download,
+                        )
+                    }
                 }
                 Spacer(Modifier.height(YallSpacing.lg))
             }
@@ -204,7 +226,16 @@ internal fun SeriesDetailsScreen(
                 item(key = "empty") { Text(stringResource(R.string.feature_series_no_episodes), style = YallTheme.typography.body, color = YallTheme.colors.textSecondary) }
             }
         }
-        items(state.episodes, key = { it.id }) { episode -> EpisodeRow(episode, isTv, onPlay = { onPlayEpisode(episode.id) }) }
+        items(state.episodes, key = { it.id }) { episode ->
+            EpisodeRow(
+                episode,
+                isTv,
+                download = state.downloads[episode.id],
+                downloadFailed = episode.id in state.downloadFailed,
+                onPlay = { onPlayEpisode(episode.id) },
+                onDownload = { onDownloadEpisode(episode) },
+            )
+        }
     }
     }
     LaunchedEffect(series.id, state.continueWith != null, state.status is EpisodesStatus.Failed) { runCatching { focus.requestFocus() } }
@@ -242,7 +273,14 @@ private fun SeasonSelector(seasons: List<Int>, selected: Int?, isTv: Boolean, on
 }
 
 @Composable
-private fun EpisodeRow(episode: Episode, isTv: Boolean, onPlay: () -> Unit) {
+private fun EpisodeRow(
+    episode: Episode,
+    isTv: Boolean,
+    download: DownloadItem?,
+    downloadFailed: Boolean,
+    onPlay: () -> Unit,
+    onDownload: () -> Unit,
+) {
     val content: @Composable () -> Unit = {
         Column(Modifier.padding(horizontal = YallSpacing.md, vertical = YallSpacing.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -257,6 +295,7 @@ private fun EpisodeRow(episode: Episode, isTv: Boolean, onPlay: () -> Unit) {
                     val meta = listOfNotNull(
                         formatDuration(episode.durationSeconds),
                         if (episode.progress?.completed == true) stringResource(R.string.feature_series_watched) else null,
+                        if (download?.status == DownloadStatus.COMPLETED) stringResource(R.string.feature_series_downloaded) else null,
                     )
                     if (meta.isNotEmpty()) Text(meta.joinToString("  ·  "), style = YallTheme.typography.caption, color = YallTheme.colors.textTertiary)
                     if (!episode.plot.isNullOrBlank()) {
@@ -270,10 +309,40 @@ private fun EpisodeRow(episode: Episode, isTv: Boolean, onPlay: () -> Unit) {
             }
         }
     }
-    val modifier = Modifier.fillMaxWidth().widthIn(max = 1100.dp).testTag("episode_${episode.id}")
-    if (isTv) {
-        TvFocusCard(onClick = onPlay, shape = YallShapes.medium, modifier = modifier) { content() }
-    } else {
-        Box(modifier.heightIn(min = 56.dp).clickable(onClick = onPlay)) { content() }
+    // The download button sits beside the row: on TV, D-pad right reaches it from the episode.
+    Row(Modifier.fillMaxWidth().widthIn(max = 1100.dp), verticalAlignment = Alignment.CenterVertically) {
+        val modifier = Modifier.weight(1f).testTag("episode_${episode.id}")
+        if (isTv) {
+            TvFocusCard(onClick = onPlay, shape = YallShapes.medium, modifier = modifier) { content() }
+        } else {
+            Box(modifier.heightIn(min = 56.dp).clickable(onClick = onPlay)) { content() }
+        }
+        Spacer(Modifier.width(YallSpacing.sm))
+        AdaptiveButton(
+            episodeDownloadLabel(download, downloadFailed),
+            onDownload,
+            isTv,
+            Modifier.testTag("episode_download_${episode.id}"),
+            style = ActionStyle.Secondary,
+            icon = YallIcons.Download,
+        )
     }
+}
+
+/** Short label of an episode's download button, which also says where the download stands. */
+@Composable
+private fun episodeDownloadLabel(download: DownloadItem?, failed: Boolean): String = when (download?.status) {
+    null -> stringResource(if (failed) R.string.feature_series_download_unavailable else R.string.feature_series_download)
+    DownloadStatus.QUEUED -> stringResource(R.string.feature_series_download_queued)
+    DownloadStatus.DOWNLOADING -> stringResource(R.string.feature_series_download_progress, (download.progress * 100).toInt())
+    DownloadStatus.PAUSED -> stringResource(R.string.feature_series_download_paused)
+    DownloadStatus.COMPLETED -> stringResource(R.string.feature_series_download_delete)
+    DownloadStatus.FAILED -> stringResource(R.string.feature_series_download_retry)
+}
+
+@Composable
+private fun seasonDownloadLabel(state: SeriesDetailsUiState): String = when (val season = state.seasonDownload) {
+    SeasonDownload.None -> stringResource(R.string.feature_series_download_season, state.selectedSeason ?: 1)
+    is SeasonDownload.Partial -> stringResource(R.string.feature_series_season_downloading, season.completed, season.total)
+    SeasonDownload.Completed -> stringResource(R.string.feature_series_season_downloaded)
 }

@@ -24,4 +24,15 @@
     <string name="feature_series_retry">Réessayer</string>
     <string name="feature_series_no_episodes">Votre source ne liste aucun épisode pour cette série.</string>
     <string name="feature_series_watched">Vu</string>
+    <string name="feature_series_download_season">Télécharger la saison %1$d</string>
+    <string name="feature_series_season_downloading">Saison en téléchargement · %1$d/%2$d</string>
+    <string name="feature_series_season_downloaded">Saison téléchargée · supprimer</string>
+    <string name="feature_series_download">Télécharger</string>
+    <string name="feature_series_download_unavailable">Impossible</string>
+    <string name="feature_series_download_queued">En attente…</string>
+    <string name="feature_series_download_progress">%1$d %%</string>
+    <string name="feature_series_download_paused">Reprendre</string>
+    <string name="feature_series_download_delete">Supprimer</string>
+    <string name="feature_series_download_retry">Réessayer</string>
+    <string name="feature_series_downloaded">Téléchargé</string>
 </resources>

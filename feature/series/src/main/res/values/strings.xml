@@ -23,4 +23,15 @@
     <string name="feature_series_retry">Try again</string>
     <string name="feature_series_no_episodes">Your source does not list any episode for this series.</string>
     <string name="feature_series_watched">Watched</string>
+    <string name="feature_series_download_season">Download season %1$d</string>
+    <string name="feature_series_season_downloading">Season downloads · %1$d/%2$d done</string>
+    <string name="feature_series_season_downloaded">Season downloaded · delete</string>
+    <string name="feature_series_download">Download</string>
+    <string name="feature_series_download_unavailable">Cannot download</string>
+    <string name="feature_series_download_queued">Waiting…</string>
+    <string name="feature_series_download_progress">%1$d%%</string>
+    <string name="feature_series_download_paused">Resume</string>
+    <string name="feature_series_download_delete">Delete</string>
+    <string name="feature_series_download_retry">Retry</string>
+    <string name="feature_series_downloaded">Downloaded</string>
 </resources>

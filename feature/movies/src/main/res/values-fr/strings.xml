@@ -16,9 +16,9 @@
     <string name="feature_movies_restart">Reprendre du début</string>
     <string name="feature_movies_progress">%1$s regardés sur %2$s</string>
     <string name="downloads_title">Téléchargements</string>
-    <string name="downloads_subtitle">Films enregistrés sur cet appareil, à regarder sans connexion. Les téléchargements se font en Wi-Fi ou Ethernet uniquement.</string>
+    <string name="downloads_subtitle">Films et épisodes enregistrés sur cet appareil, à regarder sans connexion. Les téléchargements se font en Wi-Fi ou Ethernet uniquement.</string>
     <string name="downloads_empty_title">Aucun téléchargement</string>
-    <string name="downloads_empty_message">Ouvrez un film et choisissez Télécharger pour le regarder plus tard sans connexion.</string>
+    <string name="downloads_empty_message">Ouvrez un film ou une série et choisissez Télécharger pour le regarder plus tard sans connexion.</string>
     <string name="downloads_download">Télécharger</string>
     <string name="downloads_unavailable">Téléchargement impossible</string>
     <string name="downloads_queued">En attente du Wi-Fi…</string>

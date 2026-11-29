@@ -27,4 +27,15 @@
     <string name="feature_series_retry">إعادة المحاولة</string>
     <string name="feature_series_no_episodes">لا يعرض مصدرك أي حلقة لهذا المسلسل.</string>
     <string name="feature_series_watched">تمت المشاهدة</string>
+    <string name="feature_series_download_season">تنزيل الموسم %1$d</string>
+    <string name="feature_series_season_downloading">تنزيل الموسم · %1$d/%2$d</string>
+    <string name="feature_series_season_downloaded">تم تنزيل الموسم · حذف</string>
+    <string name="feature_series_download">تنزيل</string>
+    <string name="feature_series_download_unavailable">تعذّر التنزيل</string>
+    <string name="feature_series_download_queued">بالانتظار…</string>
+    <string name="feature_series_download_progress">%1$d%%</string>
+    <string name="feature_series_download_paused">استئناف</string>
+    <string name="feature_series_download_delete">حذف</string>
+    <string name="feature_series_download_retry">إعادة المحاولة</string>
+    <string name="feature_series_downloaded">تم التنزيل</string>
 </resources>

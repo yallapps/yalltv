@@ -16,9 +16,9 @@
     <string name="feature_movies_restart">Start over</string>
     <string name="feature_movies_progress">Watched %1$s of %2$s</string>
     <string name="downloads_title">Downloads</string>
-    <string name="downloads_subtitle">Movies saved on this device, to watch without a connection. Downloads run over Wi-Fi or Ethernet only.</string>
+    <string name="downloads_subtitle">Movies and episodes saved on this device, to watch without a connection. Downloads run over Wi-Fi or Ethernet only.</string>
     <string name="downloads_empty_title">No downloads yet</string>
-    <string name="downloads_empty_message">Open a movie and choose Download to watch it later without a connection.</string>
+    <string name="downloads_empty_message">Open a movie or a series and choose Download to watch it later without a connection.</string>
     <string name="downloads_download">Download</string>
     <string name="downloads_unavailable">Cannot download</string>
     <string name="downloads_queued">Waiting for Wi-Fi…</string>
