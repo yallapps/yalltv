@@ -60,6 +60,7 @@ data class LivePreview(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @HiltViewModel
 class LiveViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
