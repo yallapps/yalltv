@@ -106,6 +106,15 @@ internal fun SettingsTvScreen(state: SettingsUiState, updates: UpdatesSection, a
                 modifier = Modifier.widthIn(max = 880.dp).testTag("settings_live_pause"),
             )
         }
+        item {
+            TvListRow(
+                title = stringResource(R.string.dns_title),
+                subtitle = stringResource(R.string.dns_summary, state.dns.label()),
+                icon = YallIcons.Shield,
+                onClick = { picker = AppearancePicker.DNS },
+                modifier = Modifier.widthIn(max = 880.dp).testTag("settings_dns"),
+            )
+        }
 
         item { SectionSpacer(stringResource(R.string.feature_settings_section_display)) }
         item {

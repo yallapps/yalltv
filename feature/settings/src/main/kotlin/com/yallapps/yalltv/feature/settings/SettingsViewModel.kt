@@ -27,6 +27,7 @@ data class SettingsUiState(
     val accent: AccentColor = AccentColor.VIOLET,
     val textSize: TextSize = TextSize.DEFAULT,
     val livePause: LivePauseBuffer = LivePauseBuffer.GB_1,
+    val dns: com.yallapps.yalltv.domain.model.DnsProvider = com.yallapps.yalltv.domain.model.DnsProvider.SYSTEM,
     val versionName: String = "",
     val versionCode: Int = 0,
     val clearDataStatus: ClearDataStatus = ClearDataStatus.Idle,
@@ -51,6 +52,7 @@ class SettingsViewModel @Inject constructor(
             accent = preferences.accent,
             textSize = preferences.textSize,
             livePause = preferences.livePause,
+            dns = preferences.dns,
             versionName = buildInfo.versionName,
             versionCode = buildInfo.versionCode,
             clearDataStatus = clearStatus,
@@ -75,6 +77,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setTextSize(size: TextSize) {
         viewModelScope.launch { userPreferencesRepository.setTextSize(size) }
+    }
+
+    fun setDns(provider: com.yallapps.yalltv.domain.model.DnsProvider) {
+        viewModelScope.launch { userPreferencesRepository.setDns(provider) }
     }
 
     fun setLivePause(buffer: LivePauseBuffer) {

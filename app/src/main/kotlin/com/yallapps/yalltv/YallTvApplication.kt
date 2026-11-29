@@ -20,8 +20,13 @@ class YallTvApplication : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var watchNext: Provider<WatchNextPublisher>
 
+    @Inject
+    lateinit var dnsPreference: Provider<com.yallapps.yalltv.core.data.DnsPreferenceApplier>
+
     override fun onCreate() {
         super.onCreate()
+        // Resolver chosen in Settings › DNS (device DNS until preferences are read).
+        dnsPreference.get().start()
         // TV home screen "Continue watching" row (Android TV / Google TV only; no-op elsewhere).
         watchNext.get().start()
     }

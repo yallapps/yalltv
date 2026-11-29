@@ -41,7 +41,7 @@ Legend: 🟢 local only · 🟡 optional online service (opt-in) · 🔴 needs a
 | 7.7 | **Stalker / Ministra portals** (MAC address) | 🟢 | |
 | 7.8 | ✅ **Subscription info** (Xtream: status, expiry, connections) | 🟢 | |
 | 7.9 | ✅ **Hidden categories never loaded** (not stored, not indexed) · ⏳ categories by language | 🟢 | Faster import |
-| 7.10 | **Custom DNS** (Google, Cloudflare, Quad9, DoH, custom) with fallback | 🟢 | |
+| 7.10 | ✅ **Custom DNS** (Google, Cloudflare, Quad9, DoH) with fallback · ⏳ custom resolver | 🟢 | |
 | 7.11 | **Memory & storage** screen, memory-saving mode for modest boxes, typo-tolerant search (FTS) | 🟢 | |
 | 7.12 | **Custom XMLTV guide** per source (replace / complete) and additional guide for channels without programmes | 🟢 / 🟡 | Free public guides are opt-in |
 

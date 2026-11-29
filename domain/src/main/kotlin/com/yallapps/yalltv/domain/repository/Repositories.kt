@@ -106,6 +106,7 @@ interface UserPreferencesRepository {
     suspend fun setSimpleMode(profileId: Long, enabled: Boolean)
     suspend fun setLivePause(buffer: com.yallapps.yalltv.domain.model.LivePauseBuffer)
     suspend fun setHomeLayout(profileId: Long, layout: com.yallapps.yalltv.domain.model.HomeLayout)
+    suspend fun setDns(provider: com.yallapps.yalltv.domain.model.DnsProvider)
     suspend fun clear()
 }
 

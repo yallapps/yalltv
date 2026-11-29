@@ -2,6 +2,7 @@ package com.yallapps.yalltv.core.network.di
 
 import com.yallapps.yalltv.core.common.AppBuildInfo
 import com.yallapps.yalltv.core.network.HttpsDowngradeGuard
+import com.yallapps.yalltv.core.network.SwitchableDns
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,7 +21,8 @@ object NetworkModule {
      */
     @Provides
     @Singleton
-    fun provideOkHttpClient(buildInfo: AppBuildInfo): OkHttpClient = OkHttpClient.Builder()
+    fun provideOkHttpClient(buildInfo: AppBuildInfo, dns: SwitchableDns): OkHttpClient = OkHttpClient.Builder()
+        .dns(dns)
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .followRedirects(true)

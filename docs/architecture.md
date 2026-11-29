@@ -273,3 +273,10 @@ resume and the featured titles every 8 s with a single layout, so the focused bu
 channels, movies or series. Keeping the row lets the layout editor show it as "not loaded"; showing it again triggers a
 refresh of its source. A category that any profile still shows is imported as usual, so hiding never takes content
 away from another profile.
+
+### ADR-034 — Switchable DNS-over-HTTPS with device fallback
+**Decision.** The shared OkHttp client (imports, APIs, images, playback, downloads) resolves names through
+`SwitchableDns`, which uses the device DNS or DNS-over-HTTPS from Cloudflare, Google or Quad9 (okhttp-dnsoverhttps,
+bootstrap IPs so no DNS is needed to reach them, a small separate client to avoid recursion). The choice is a device
+preference applied at runtime by `DnsPreferenceApplier`; an empty answer or failure falls back to the device DNS, so a
+blocked resolver never takes the app offline. Custom DoH URLs are left for later.

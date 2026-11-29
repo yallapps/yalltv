@@ -94,4 +94,10 @@
     <string name="live_pause_off">Désactivée</string>
     <string name="live_pause_size_mb">Jusqu’à %1$d Mo</string>
     <string name="live_pause_size_gb">Jusqu’à %1$d Go</string>
+    <string name="dns_title">DNS</string>
+    <string name="dns_summary">%1$s · essayez un autre résolveur si votre fournisseur d’accès bloque une source</string>
+    <string name="dns_system">DNS de l’appareil (par défaut)</string>
+    <string name="dns_cloudflare">Cloudflare (chiffré)</string>
+    <string name="dns_google">Google (chiffré)</string>
+    <string name="dns_quad9">Quad9 (chiffré)</string>
 </resources>

@@ -25,6 +25,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val livePause: String? = null,
         /** "profileId|layout" entries. */
         val homeLayouts: Set<String> = emptySet(),
+        val dns: String? = null,
     )
 
     val preferences: Flow<Snapshot> = dataStore.data
@@ -38,6 +39,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
                 simpleModeProfiles = prefs[Keys.SIMPLE_MODE].orEmpty(),
                 livePause = prefs[Keys.LIVE_PAUSE],
                 homeLayouts = prefs[Keys.HOME_LAYOUTS].orEmpty(),
+                dns = prefs[Keys.DNS],
             )
         }
 
@@ -75,6 +77,10 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    suspend fun setDns(value: String) {
+        dataStore.edit { it[Keys.DNS] = value }
+    }
+
     suspend fun clear() {
         dataStore.edit { it.clear() }
     }
@@ -87,5 +93,6 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val SIMPLE_MODE = stringSetPreferencesKey("simple_mode_profiles")
         val LIVE_PAUSE = stringPreferencesKey("live_pause")
         val HOME_LAYOUTS = stringSetPreferencesKey("home_layouts")
+        val DNS = stringPreferencesKey("dns")
     }
 }

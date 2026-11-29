@@ -119,6 +119,15 @@ internal fun SettingsMobileScreen(state: SettingsUiState, updates: UpdatesSectio
                 )
             }
         }
+        item {
+            YallCard(Modifier.fillMaxWidth().testTag("settings_dns"), onClick = { picker = AppearancePicker.DNS }) {
+                RowText(
+                    icon = YallIcons.Shield,
+                    title = stringResource(R.string.dns_title),
+                    subtitle = stringResource(R.string.dns_summary, state.dns.label()),
+                )
+            }
+        }
 
         item { SectionLabel(stringResource(R.string.feature_settings_section_display), Modifier.padding(top = YallSpacing.md)) }
         item {

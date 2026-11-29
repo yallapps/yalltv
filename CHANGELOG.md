@@ -27,6 +27,8 @@ versioning: [SemVer](https://semver.org/).
   minimum rating. The choice stays when you change category.
 - **Hidden categories are not loaded**: a category hidden in every profile (Personalization › Categories) is skipped
   at the next import, so large playlists import faster and take less space. Showing it again reloads the source.
+- **DNS** (Settings): resolve names with Cloudflare, Google or Quad9 over encrypted DNS-over-HTTPS when your internet
+  provider blocks a source; the device DNS takes over if the chosen resolver fails.
 
 ## [0.6.0] — First public release
 

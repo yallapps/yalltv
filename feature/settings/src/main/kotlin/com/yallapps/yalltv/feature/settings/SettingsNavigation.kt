@@ -50,6 +50,7 @@ internal class SettingsActions(
     val onAccent: (AccentColor) -> Unit,
     val onTextSize: (TextSize) -> Unit,
     val onLivePause: (LivePauseBuffer) -> Unit,
+    val onDns: (com.yallapps.yalltv.domain.model.DnsProvider) -> Unit,
     val onAutoUpdateChange: (Boolean) -> Unit,
     val onUpdateClick: () -> Unit,
 )
@@ -87,6 +88,7 @@ internal fun SettingsEntry(
         onAccent = viewModel::setAccent,
         onTextSize = viewModel::setTextSize,
         onLivePause = viewModel::setLivePause,
+        onDns = viewModel::setDns,
         onAutoUpdateChange = updateViewModel::setAutoCheck,
         onUpdateClick = updateViewModel::onRowClick,
     )
@@ -105,7 +107,17 @@ internal fun ClearDataStatus.message(): String? = when (this) {
 }
 
 /** Which appearance picker is open in Settings › Display. */
-internal enum class AppearancePicker { THEME, ACCENT, TEXT_SIZE, LIVE_PAUSE }
+internal enum class AppearancePicker { THEME, ACCENT, TEXT_SIZE, LIVE_PAUSE, DNS }
+
+@Composable
+internal fun com.yallapps.yalltv.domain.model.DnsProvider.label(): String = stringResource(
+    when (this) {
+        com.yallapps.yalltv.domain.model.DnsProvider.SYSTEM -> R.string.dns_system
+        com.yallapps.yalltv.domain.model.DnsProvider.CLOUDFLARE -> R.string.dns_cloudflare
+        com.yallapps.yalltv.domain.model.DnsProvider.GOOGLE -> R.string.dns_google
+        com.yallapps.yalltv.domain.model.DnsProvider.QUAD9 -> R.string.dns_quad9
+    },
+)
 
 @Composable
 internal fun LivePauseBuffer.label(): String = when (this) {
@@ -167,6 +179,13 @@ internal fun AppearanceDialog(picker: AppearancePicker?, state: SettingsUiState,
             title = stringResource(R.string.live_pause_title),
             options = LivePauseBuffer.entries.map { ChoiceOption(it.label(), it == state.livePause) },
             onSelect = { actions.onLivePause(LivePauseBuffer.entries[it]); onDismiss() },
+            onDismiss = onDismiss,
+            isTv = isTv,
+        )
+        AppearancePicker.DNS -> ChoiceDialog(
+            title = stringResource(R.string.dns_title),
+            options = com.yallapps.yalltv.domain.model.DnsProvider.entries.map { ChoiceOption(it.label(), it == state.dns) },
+            onSelect = { actions.onDns(com.yallapps.yalltv.domain.model.DnsProvider.entries[it]); onDismiss() },
             onDismiss = onDismiss,
             isTv = isTv,
         )

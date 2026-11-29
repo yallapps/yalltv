@@ -94,4 +94,10 @@
     <string name="live_pause_off">Off</string>
     <string name="live_pause_size_mb">Up to %1$d MB</string>
     <string name="live_pause_size_gb">Up to %1$d GB</string>
+    <string name="dns_title">DNS</string>
+    <string name="dns_summary">%1$s · try another resolver if your internet provider blocks a source</string>
+    <string name="dns_system">Device DNS (default)</string>
+    <string name="dns_cloudflare">Cloudflare (encrypted)</string>
+    <string name="dns_google">Google (encrypted)</string>
+    <string name="dns_quad9">Quad9 (encrypted)</string>
 </resources>

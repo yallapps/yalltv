@@ -94,4 +94,10 @@
     <string name="live_pause_off">معطّل</string>
     <string name="live_pause_size_mb">حتى %1$d ميغابايت</string>
     <string name="live_pause_size_gb">حتى %1$d غيغابايت</string>
+    <string name="dns_title">DNS</string>
+    <string name="dns_summary">%1$s · جرّب محللًا آخر إذا كان مزوّد الإنترنت يحجب مصدرًا</string>
+    <string name="dns_system">DNS الجهاز (افتراضي)</string>
+    <string name="dns_cloudflare">Cloudflare (مشفّر)</string>
+    <string name="dns_google">Google (مشفّر)</string>
+    <string name="dns_quad9">Quad9 (مشفّر)</string>
 </resources>

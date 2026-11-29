@@ -2,6 +2,7 @@ package com.yallapps.yalltv.core.data.repository
 
 import com.yallapps.yalltv.core.datastore.UserPreferencesDataSource
 import com.yallapps.yalltv.domain.model.AccentColor
+import com.yallapps.yalltv.domain.model.DnsProvider
 import com.yallapps.yalltv.domain.model.HomeLayout
 import com.yallapps.yalltv.domain.model.LivePauseBuffer
 import com.yallapps.yalltv.domain.model.TextSize
@@ -29,6 +30,7 @@ class DataStoreUserPreferencesRepository @Inject constructor(
                 homeLayouts = snapshot.homeLayouts.mapNotNull { entry ->
                     entry.substringBefore('|').toLongOrNull()?.let { it to HomeLayout.decode(entry.substringAfter('|')) }
                 }.toMap(),
+                dns = DnsProvider.entries.firstOrNull { it.name == snapshot.dns } ?: DnsProvider.SYSTEM,
             )
         }
         .distinctUntilChanged()
@@ -46,6 +48,8 @@ class DataStoreUserPreferencesRepository @Inject constructor(
     override suspend fun setLivePause(buffer: LivePauseBuffer) = dataSource.setLivePause(buffer.name)
 
     override suspend fun setHomeLayout(profileId: Long, layout: HomeLayout) = dataSource.setHomeLayout(profileId, layout.encode())
+
+    override suspend fun setDns(provider: DnsProvider) = dataSource.setDns(provider.name)
 
     override suspend fun clear() = dataSource.clear()
 }

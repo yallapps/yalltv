@@ -13,9 +13,13 @@ data class UserPreferences(
     val livePause: LivePauseBuffer = LivePauseBuffer.GB_1,
     /** Home rows chosen by each profile; profiles without an entry use the default layout. */
     val homeLayouts: Map<Long, HomeLayout> = emptyMap(),
+    /** How host names are resolved; public resolvers use DNS-over-HTTPS and fall back to the device DNS. */
+    val dns: DnsProvider = DnsProvider.SYSTEM,
 ) {
     fun homeLayout(profileId: Long): HomeLayout = homeLayouts[profileId] ?: HomeLayout()
 }
+
+enum class DnsProvider { SYSTEM, CLOUDFLARE, GOOGLE, QUAD9 }
 
 /** Size of the live pause buffer; OFF disables live pause. */
 enum class LivePauseBuffer(val megabytes: Int) { OFF(0), MB_512(512), GB_1(1024), GB_2(2048) }
