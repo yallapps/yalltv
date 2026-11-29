@@ -100,7 +100,7 @@
     <string name="dns_cloudflare">Cloudflare (encrypted)</string>
     <string name="dns_google">Google (encrypted)</string>
     <string name="dns_quad9">Quad9 (encrypted)</string>
-    <string name="storage_title">Memory & storage</string>
+    <string name="storage_title">Memory &amp; storage</string>
     <string name="storage_summary">Space used by YallTV, cache clean-up, memory-saving mode</string>
     <string name="storage_subtitle">What YallTV keeps on this device.</string>
     <string name="storage_section_space">Space used</string>
