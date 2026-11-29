@@ -66,6 +66,7 @@ import com.yallapps.yalltv.core.designsystem.component.ChannelLogo
 import com.yallapps.yalltv.core.designsystem.component.ChoiceDialog
 import com.yallapps.yalltv.core.designsystem.component.ChoiceOption
 import com.yallapps.yalltv.core.designsystem.component.LoadingIndicator
+import com.yallapps.yalltv.core.designsystem.component.formatClock
 import com.yallapps.yalltv.core.designsystem.component.ParentalPinDialog
 import com.yallapps.yalltv.core.designsystem.icon.YallIcons
 import com.yallapps.yalltv.core.designsystem.theme.YallShapes
@@ -93,6 +94,7 @@ internal fun PlayerScreen(viewModel: PlayerViewModel, state: PlayerUiState, isTv
     val zapInput by viewModel.zapInput.collectAsStateWithLifecycle()
     val sleepLeft by viewModel.sleepMinutesLeft.collectAsStateWithLifecycle()
     val sleepEnded by viewModel.sleepEnded.collectAsStateWithLifecycle()
+    val behindLive by viewModel.behindLive.collectAsStateWithLifecycle()
     PlaybackLifecycle(viewModel::onBackground, viewModel::onForeground)
     if (!isTv) ImmersiveMode()
 
@@ -190,6 +192,8 @@ internal fun PlayerScreen(viewModel: PlayerViewModel, state: PlayerUiState, isTv
                 onAspect = { viewModel.cycleAspect(); interactions++ },
                 sleepLeft = sleepLeft,
                 onSleep = { viewModel.cycleSleepTimer(); interactions++ },
+                behindLive = behindLive,
+                onGoLive = { viewModel.goLive(); interactions++ },
             )
         }
 
@@ -269,6 +273,8 @@ private fun Controls(
     onAspect: () -> Unit,
     sleepLeft: Int?,
     onSleep: () -> Unit,
+    behindLive: Long? = null,
+    onGoLive: () -> Unit = {},
 ) {
     val channel = state.channel
     val horizontal = if (isTv) 48.dp else YallSpacing.md
@@ -284,6 +290,9 @@ private fun Controls(
                 modifier = Modifier.focusRequester(firstControl).testTag("player_play_pause"),
             ),
         )
+        if (behindLive != null) {
+            add(PlayerControl(stringResource(R.string.player_go_live), YallIcons.Forward, onGoLive, modifier = Modifier.testTag("player_go_live")))
+        }
         if (state.total > 1) {
             add(PlayerControl(stringResource(R.string.player_previous), YallIcons.ChevronUp, onPrevious))
             add(PlayerControl(stringResource(R.string.player_next), YallIcons.ChevronDown, onNext))
@@ -346,7 +355,12 @@ private fun Controls(
                                 modifier = Modifier.weight(1f, fill = false),
                             )
                             Spacer(Modifier.width(YallSpacing.sm))
-                            LiveBadge(stringResource(R.string.player_live))
+                            if (behindLive == null) {
+                                LiveBadge(stringResource(R.string.player_live))
+                            } else {
+                                // Live pause: how far behind live, instead of the LIVE badge.
+                                LiveBadge(stringResource(R.string.player_behind_live, formatClock(behindLive)))
+                            }
                             val badges = remember(channel.name) { ChannelQuality.badges(channel.name) }
                             if (badges.isNotEmpty()) {
                                 Spacer(Modifier.width(YallSpacing.xs))

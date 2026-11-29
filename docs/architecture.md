@@ -240,3 +240,12 @@ Media3's progress notification, on unmetered networks only. Titles and posters t
 Downloads screen works offline. The VOD player still resolves the content first (parental rules), then plays a
 completed download from the cache instead of the network. The resolved URL can embed Xtream credentials; it stays in
 Media3's app-private download index, like the credentials themselves stay in app storage.
+
+### ADR-030 — Live pause with a circular disk buffer
+**Decision.** Pausing an MPEG-TS live channel stops the player's own connection (many providers allow a single one)
+and records the stream with OkHttp into fixed-size chunk files in the app cache; the oldest chunks are deleted past
+the size chosen in Settings, and the size is capped to the free space minus a reserve (no pause below 64 MB).
+Playing again plays the recording through a blocking, sequential `DataSource` (a progressive TS source with no known
+length), so playback stays behind live until Back to live, a channel change or leaving the player, which all delete the
+recording. HLS keeps using the server's live window. Seeking inside the buffer is not offered: TS has no index, and
+the chunk timestamps only give the delay shown to the user.

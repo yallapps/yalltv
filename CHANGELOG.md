@@ -15,6 +15,9 @@ versioning: [SemVer](https://semver.org/).
   When it starts, YallTV offers to watch it if the app is open, and phones also get a notification.
 - **Downloads** of movies, episodes and whole seasons (Download on a movie, an episode or a season, then Settings › Downloads): saved on the device over Wi-Fi or
   Ethernet with a progress notification, paused, resumed or deleted, and played without a connection.
+- **Live pause**: pausing a live channel keeps recording it to the device; play picks up where you paused, with
+  how far behind live you are shown, and Back to live returns to the broadcast. Buffer size (up to 512 MB, 1 GB or
+  2 GB, or off) in Settings › Live pause; it is skipped when the device lacks free space. HLS channels pause natively.
 
 ## [0.6.0] — First public release
 

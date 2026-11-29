@@ -17,9 +17,12 @@ import com.yallapps.yalltv.core.player.RetryPolicy
 import com.yallapps.yalltv.core.player.TrackOption
 import com.yallapps.yalltv.core.player.TrackSupport
 import com.yallapps.yalltv.core.player.YallPlayerFactory
+import com.yallapps.yalltv.core.player.timeshift.TimeshiftRecorder
+import com.yallapps.yalltv.core.player.timeshift.TimeshiftSession
 import com.yallapps.yalltv.domain.model.ChannelFilterCodec
 import com.yallapps.yalltv.domain.model.LiveChannel
 import com.yallapps.yalltv.domain.model.NowNext
+import com.yallapps.yalltv.domain.model.PlaybackSource
 import com.yallapps.yalltv.domain.model.PlaybackResolutionError
 import com.yallapps.yalltv.domain.model.PlaybackResolutionException
 import com.yallapps.yalltv.domain.repository.EpgRepository
@@ -29,6 +32,7 @@ import com.yallapps.yalltv.domain.model.ProfilePreferences
 import com.yallapps.yalltv.domain.repository.ParentalRepository
 import com.yallapps.yalltv.domain.repository.PersonalizationRepository
 import com.yallapps.yalltv.domain.repository.PlaybackResolver
+import com.yallapps.yalltv.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -99,6 +103,8 @@ class PlayerViewModel @Inject constructor(
     private val personalization: PersonalizationRepository,
     private val epgRepository: EpgRepository,
     private val clock: Clock,
+    private val timeshiftRecorder: TimeshiftRecorder,
+    private val userPreferences: UserPreferencesRepository,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<PlayerRoute>()
@@ -157,6 +163,15 @@ class PlayerViewModel @Inject constructor(
     val sleepEnded: StateFlow<Boolean> = sleepEndedState
     private var sleepJob: Job? = null
 
+    /** Source of the channel playing, kept for live pause. */
+    private var currentSource: PlaybackSource? = null
+    private var timeshift: TimeshiftSession? = null
+    private var timeshiftTicker: Job? = null
+    private val behindLiveState = MutableStateFlow<Long?>(null)
+
+    /** How far behind live playback is after a live pause; null while watching live. */
+    val behindLive: StateFlow<Long?> = behindLiveState
+
     val uiState: StateFlow<PlayerUiState> = combine(
         currentId.flatMapLatest { liveRepository.observeChannel(it) },
         status,
@@ -192,7 +207,10 @@ class PlayerViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OnAirInfo())
 
     private val listener = object : Player.Listener {
-        override fun onPlaybackStateChanged(playbackState: Int) = updateStatus()
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            // The recording ran out (stream ended or lost): back to live.
+            if (playbackState == Player.STATE_ENDED && timeshift != null) goLive() else updateStatus()
+        }
         override fun onIsPlayingChanged(isPlaying: Boolean) = updateStatus()
         override fun onTracksChanged(newTracks: Tracks) {
             tracks.value = newTracks
@@ -214,6 +232,7 @@ class PlayerViewModel @Inject constructor(
     }
 
     fun play(channelId: Long) {
+        stopTimeshift()
         retryJob?.cancel()
         loadJob?.cancel()
         attempts = 0
@@ -279,8 +298,63 @@ class PlayerViewModel @Inject constructor(
         player.play()
     }
 
+    /**
+     * Pausing a live MPEG-TS channel stops the player's connection and records the stream to disk
+     * (most providers allow one connection); playing again resumes from the recording, behind live.
+     * HLS channels and live pause turned off simply pause the player.
+     */
     fun togglePlayPause() {
-        if (player.isPlaying) player.pause() else player.play()
+        val session = timeshift
+        when {
+            player.isPlaying -> pauseLive()
+            session != null && player.playbackState == Player.STATE_IDLE -> {
+                player.setMediaSource(session.mediaSource())
+                player.prepare()
+                player.playWhenReady = true
+            }
+            else -> player.play()
+        }
+    }
+
+    private fun pauseLive() {
+        val source = currentSource
+        if (timeshift != null || source == null || !timeshiftRecorder.supports(source)) {
+            player.pause()
+            return
+        }
+        viewModelScope.launch {
+            val requested = userPreferences.preferences.first().livePause.megabytes * MEGABYTE
+            val capacity = timeshiftRecorder.capacityFor(requested)
+            if (capacity <= 0 || !player.isPlaying) {
+                player.pause()
+                return@launch
+            }
+            player.stop() // frees the provider connection; the last picture stays on screen
+            val session = timeshiftRecorder.start(source, capacity, viewModelScope)
+            timeshift = session
+            status.value = PlaybackStatus.Paused
+            timeshiftTicker = launch {
+                while (true) {
+                    behindLiveState.value = session.delayMillis
+                    delay(1_000)
+                }
+            }
+        }
+    }
+
+    /** Leaves live pause: drops the recording and plays the channel live again. */
+    fun goLive() {
+        if (timeshift == null) return
+        stopTimeshift()
+        load(currentId.value)
+    }
+
+    private fun stopTimeshift() {
+        timeshiftTicker?.cancel()
+        timeshiftTicker = null
+        timeshift?.stop()
+        timeshift = null
+        behindLiveState.value = null
     }
 
     fun selectAudio(option: TrackOption) = TrackSupport.select(player, player.currentTracks, option, C.TRACK_TYPE_AUDIO)
@@ -302,6 +376,7 @@ class PlayerViewModel @Inject constructor(
     /** Live streams are stopped (not just paused) in background to free bandwidth and decoders. */
     fun onBackground() {
         inBackground = true
+        stopTimeshift()
         retryJob?.cancel()
         player.stop()
     }
@@ -317,6 +392,7 @@ class PlayerViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             try {
                 val source = playbackResolver.resolve(channelId)
+                currentSource = source
                 player.setMediaSource(playerFactory.mediaSource(source))
                 player.prepare()
                 player.playWhenReady = true
@@ -350,6 +426,7 @@ class PlayerViewModel @Inject constructor(
             }
             player.playbackState == Player.STATE_READY -> PlaybackStatus.Paused
             player.playbackState == Player.STATE_BUFFERING -> PlaybackStatus.Loading
+            player.playbackState == Player.STATE_IDLE && timeshift != null -> PlaybackStatus.Paused
             else -> status.value
         }
     }
@@ -385,6 +462,7 @@ class PlayerViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        stopTimeshift()
         player.removeListener(listener)
         player.release()
     }
@@ -395,6 +473,7 @@ class PlayerViewModel @Inject constructor(
         const val ON_AIR_WINDOW_MS = 12L * 60 * 60 * 1000
         const val ZAP_DELAY_MS = 1_500L
         const val MAX_ZAP_DIGITS = 4
+        const val MEGABYTE = 1024L * 1024
         val SLEEP_STEPS = listOf(30, 60, 90)
     }
 }

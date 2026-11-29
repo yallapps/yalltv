@@ -41,6 +41,7 @@ class FakeUserPreferencesRepository(initial: UserPreferences = UserPreferences()
     override suspend fun setSimpleMode(profileId: Long, enabled: Boolean) = state.update {
         it.copy(simpleModeProfiles = if (enabled) it.simpleModeProfiles + profileId else it.simpleModeProfiles - profileId)
     }
+    override suspend fun setLivePause(buffer: com.yallapps.yalltv.domain.model.LivePauseBuffer) = state.update { it.copy(livePause = buffer) }
     override suspend fun clear() = state.update { UserPreferences() }
 }
 

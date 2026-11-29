@@ -19,7 +19,7 @@ Legend: 🟢 local only · 🟡 optional online service (opt-in) · 🔴 needs a
 | Lot | Feature | Type | Notes |
 |---|---|---|---|
 | 6.1 | ✅ **Replay / catch-up** from the guide (Xtream `tv_archive`, M3U `catchup` attributes) | 🟢 | Done (ADR-023); start-over from the live player still to do |
-| 6.2 | **Live pause (timeshift)**: circular disk buffer for MPEG-TS | 🟢 | Size and location in Settings; off on low-storage devices |
+| 6.2 | ✅ **Live pause (timeshift)**: circular disk buffer for MPEG-TS | 🟢 | Size and location in Settings; off on low-storage devices |
 | 6.3 | ✅ Number zapping, **last channel** key, 20 recent channels, Channel +/− keys | 🟢 | |
 | 6.4 | ✅ **Quality badges** (SD, HD, FHD, 4K, HEVC…) to tell apart same-name channels | 🟢 | Parsed from names and stream info |
 | 6.5 | Channel **video preview** in the list, OK goes full screen without reloading | 🟢 | Disabled on low-tier devices |

@@ -22,6 +22,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val accent: String? = null,
         val textSize: String? = null,
         val simpleModeProfiles: Set<String> = emptySet(),
+        val livePause: String? = null,
     )
 
     val preferences: Flow<Snapshot> = dataStore.data
@@ -33,6 +34,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
                 accent = prefs[Keys.ACCENT],
                 textSize = prefs[Keys.TEXT_SIZE],
                 simpleModeProfiles = prefs[Keys.SIMPLE_MODE].orEmpty(),
+                livePause = prefs[Keys.LIVE_PAUSE],
             )
         }
 
@@ -59,6 +61,10 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    suspend fun setLivePause(value: String) {
+        dataStore.edit { it[Keys.LIVE_PAUSE] = value }
+    }
+
     suspend fun clear() {
         dataStore.edit { it.clear() }
     }
@@ -69,5 +75,6 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val ACCENT = stringPreferencesKey("accent")
         val TEXT_SIZE = stringPreferencesKey("text_size")
         val SIMPLE_MODE = stringSetPreferencesKey("simple_mode_profiles")
+        val LIVE_PAUSE = stringPreferencesKey("live_pause")
     }
 }

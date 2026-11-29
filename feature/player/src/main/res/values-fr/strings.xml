@@ -42,4 +42,6 @@
     <string name="player_sleep_in">Arrêt dans %1$d min</string>
     <string name="player_sleep_ended">La minuterie de sommeil a mis la lecture en pause.</string>
     <string name="player_resume">Reprendre</string>
+    <string name="player_go_live">Retour au direct</string>
+    <string name="player_behind_live">−%1$s</string>
 </resources>

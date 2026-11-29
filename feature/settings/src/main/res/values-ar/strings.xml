@@ -89,4 +89,9 @@
     <string name="appearance_text_extra_large">كبير جدًا</string>
     <string name="feature_settings_downloads">التنزيلات</string>
     <string name="feature_settings_downloads_summary">أفلام محفوظة على هذا الجهاز لمشاهدتها دون اتصال.</string>
+    <string name="live_pause_title">إيقاف البث المباشر مؤقتًا</string>
+    <string name="live_pause_summary">%1$s · أوقف القناة مؤقتًا وتابع من حيث توقفت</string>
+    <string name="live_pause_off">معطّل</string>
+    <string name="live_pause_size_mb">حتى %1$d ميغابايت</string>
+    <string name="live_pause_size_gb">حتى %1$d غيغابايت</string>
 </resources>

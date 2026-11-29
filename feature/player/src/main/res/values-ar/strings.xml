@@ -42,4 +42,6 @@
     <string name="player_sleep_in">النوم بعد %1$d د</string>
     <string name="player_sleep_ended">أوقف مؤقّت النوم التشغيل.</string>
     <string name="player_resume">استئناف</string>
+    <string name="player_go_live">العودة إلى البث المباشر</string>
+    <string name="player_behind_live">−%1$s</string>
 </resources>

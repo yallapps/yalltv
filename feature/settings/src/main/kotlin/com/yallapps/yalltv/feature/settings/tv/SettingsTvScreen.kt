@@ -97,6 +97,15 @@ internal fun SettingsTvScreen(state: SettingsUiState, updates: UpdatesSection, a
                 modifier = Modifier.widthIn(max = 880.dp).testTag("settings_downloads"),
             )
         }
+        item {
+            TvListRow(
+                title = stringResource(R.string.live_pause_title),
+                subtitle = stringResource(R.string.live_pause_summary, state.livePause.label()),
+                icon = YallIcons.Pause,
+                onClick = { picker = AppearancePicker.LIVE_PAUSE },
+                modifier = Modifier.widthIn(max = 880.dp).testTag("settings_live_pause"),
+            )
+        }
 
         item { SectionSpacer(stringResource(R.string.feature_settings_section_display)) }
         item {

@@ -42,4 +42,6 @@
     <string name="player_sleep_in">Sleep in %1$d min</string>
     <string name="player_sleep_ended">The sleep timer paused playback.</string>
     <string name="player_resume">Resume</string>
+    <string name="player_go_live">Back to live</string>
+    <string name="player_behind_live">−%1$s</string>
 </resources>

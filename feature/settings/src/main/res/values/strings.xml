@@ -89,4 +89,9 @@
     <string name="appearance_text_extra_large">Extra large</string>
     <string name="feature_settings_downloads">Downloads</string>
     <string name="feature_settings_downloads_summary">Movies saved on this device to watch without a connection.</string>
+    <string name="live_pause_title">Live pause</string>
+    <string name="live_pause_summary">%1$s · pause a channel and pick up where you left off</string>
+    <string name="live_pause_off">Off</string>
+    <string name="live_pause_size_mb">Up to %1$d MB</string>
+    <string name="live_pause_size_gb">Up to %1$d GB</string>
 </resources>

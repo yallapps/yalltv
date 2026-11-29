@@ -9,7 +9,12 @@ data class UserPreferences(
     val textSize: TextSize = TextSize.DEFAULT,
     /** Profiles that use simple mode (six large tiles on Home). */
     val simpleModeProfiles: Set<Long> = emptySet(),
+    /** Disk space for pausing live channels (recorded to the app cache while paused). */
+    val livePause: LivePauseBuffer = LivePauseBuffer.GB_1,
 )
+
+/** Size of the live pause buffer; OFF disables live pause. */
+enum class LivePauseBuffer(val megabytes: Int) { OFF(0), MB_512(512), GB_1(1024), GB_2(2048) }
 
 /** DARK is the signature "Midnight" look; BLACK uses true black for OLED screens; SYSTEM follows the device. */
 enum class ThemeMode { DARK, BLACK, LIGHT, SYSTEM }

@@ -13,6 +13,7 @@ import com.yallapps.yalltv.feature.settings.tv.SettingsTvScreen
 import com.yallapps.yalltv.feature.settings.updates.UpdateState
 import com.yallapps.yalltv.feature.settings.updates.UpdateViewModel
 import com.yallapps.yalltv.domain.model.AccentColor
+import com.yallapps.yalltv.domain.model.LivePauseBuffer
 import com.yallapps.yalltv.domain.model.TextSize
 import com.yallapps.yalltv.domain.model.ThemeMode
 import com.yallapps.yalltv.core.designsystem.component.ChoiceDialog
@@ -48,6 +49,7 @@ internal class SettingsActions(
     val onThemeMode: (ThemeMode) -> Unit,
     val onAccent: (AccentColor) -> Unit,
     val onTextSize: (TextSize) -> Unit,
+    val onLivePause: (LivePauseBuffer) -> Unit,
     val onAutoUpdateChange: (Boolean) -> Unit,
     val onUpdateClick: () -> Unit,
 )
@@ -84,6 +86,7 @@ internal fun SettingsEntry(
         onThemeMode = viewModel::setThemeMode,
         onAccent = viewModel::setAccent,
         onTextSize = viewModel::setTextSize,
+        onLivePause = viewModel::setLivePause,
         onAutoUpdateChange = updateViewModel::setAutoCheck,
         onUpdateClick = updateViewModel::onRowClick,
     )
@@ -102,7 +105,14 @@ internal fun ClearDataStatus.message(): String? = when (this) {
 }
 
 /** Which appearance picker is open in Settings › Display. */
-internal enum class AppearancePicker { THEME, ACCENT, TEXT_SIZE }
+internal enum class AppearancePicker { THEME, ACCENT, TEXT_SIZE, LIVE_PAUSE }
+
+@Composable
+internal fun LivePauseBuffer.label(): String = when (this) {
+    LivePauseBuffer.OFF -> stringResource(R.string.live_pause_off)
+    LivePauseBuffer.MB_512 -> stringResource(R.string.live_pause_size_mb, megabytes)
+    else -> stringResource(R.string.live_pause_size_gb, megabytes / 1024)
+}
 
 @Composable
 internal fun ThemeMode.label(): String = stringResource(
@@ -150,6 +160,13 @@ internal fun AppearanceDialog(picker: AppearancePicker?, state: SettingsUiState,
             title = stringResource(R.string.appearance_accent),
             options = AccentColor.entries.map { ChoiceOption(it.label(), it == state.accent) },
             onSelect = { actions.onAccent(AccentColor.entries[it]); onDismiss() },
+            onDismiss = onDismiss,
+            isTv = isTv,
+        )
+        AppearancePicker.LIVE_PAUSE -> ChoiceDialog(
+            title = stringResource(R.string.live_pause_title),
+            options = LivePauseBuffer.entries.map { ChoiceOption(it.label(), it == state.livePause) },
+            onSelect = { actions.onLivePause(LivePauseBuffer.entries[it]); onDismiss() },
             onDismiss = onDismiss,
             isTv = isTv,
         )

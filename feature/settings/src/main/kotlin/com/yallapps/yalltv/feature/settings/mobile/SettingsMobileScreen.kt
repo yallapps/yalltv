@@ -110,6 +110,15 @@ internal fun SettingsMobileScreen(state: SettingsUiState, updates: UpdatesSectio
                 )
             }
         }
+        item {
+            YallCard(Modifier.fillMaxWidth().testTag("settings_live_pause"), onClick = { picker = AppearancePicker.LIVE_PAUSE }) {
+                RowText(
+                    icon = YallIcons.Pause,
+                    title = stringResource(R.string.live_pause_title),
+                    subtitle = stringResource(R.string.live_pause_summary, state.livePause.label()),
+                )
+            }
+        }
 
         item { SectionLabel(stringResource(R.string.feature_settings_section_display), Modifier.padding(top = YallSpacing.md)) }
         item {

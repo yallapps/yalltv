@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yallapps.yalltv.core.common.AppBuildInfo
 import com.yallapps.yalltv.domain.model.AccentColor
+import com.yallapps.yalltv.domain.model.LivePauseBuffer
 import com.yallapps.yalltv.domain.model.TextSize
 import com.yallapps.yalltv.domain.model.ThemeMode
 import com.yallapps.yalltv.domain.repository.UserPreferencesRepository
@@ -25,6 +26,7 @@ data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val accent: AccentColor = AccentColor.VIOLET,
     val textSize: TextSize = TextSize.DEFAULT,
+    val livePause: LivePauseBuffer = LivePauseBuffer.GB_1,
     val versionName: String = "",
     val versionCode: Int = 0,
     val clearDataStatus: ClearDataStatus = ClearDataStatus.Idle,
@@ -48,6 +50,7 @@ class SettingsViewModel @Inject constructor(
             themeMode = preferences.themeMode,
             accent = preferences.accent,
             textSize = preferences.textSize,
+            livePause = preferences.livePause,
             versionName = buildInfo.versionName,
             versionCode = buildInfo.versionCode,
             clearDataStatus = clearStatus,
@@ -72,6 +75,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setTextSize(size: TextSize) {
         viewModelScope.launch { userPreferencesRepository.setTextSize(size) }
+    }
+
+    fun setLivePause(buffer: LivePauseBuffer) {
+        viewModelScope.launch { userPreferencesRepository.setLivePause(buffer) }
     }
 
     fun clearAllLocalData() {
