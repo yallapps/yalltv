@@ -23,6 +23,8 @@ versioning: [SemVer](https://semver.org/).
 - **Home rows**: Home now suggests new movies, top rated movies and series, and rows for the genres found in your
   category names; on TV a rotating "Featured" stage presents titles. Each profile shows, hides and reorders its rows
   in Personalization › Home rows. Locked, adult and hidden categories are never suggested.
+- **Sort and filters** in Movies and Series: provider order, name, newest or best rated first; years by decade;
+  minimum rating. The choice stays when you change category.
 
 ## [0.6.0] — First public release
 

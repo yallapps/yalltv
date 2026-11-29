@@ -58,6 +58,8 @@ fun CatalogueScreen(
     item: (Int) -> PosterItem?,
     onOpen: (PosterItem) -> Unit,
     onAddSource: () -> Unit,
+    /** Shown above the grid (sort and filters). */
+    toolbar: (@Composable () -> Unit)? = null,
 ) {
     val padding = if (isTv) Modifier.tvSafePadding() else Modifier.padding(YallSpacing.md)
     Column(Modifier.fillMaxSize().then(padding)) {
@@ -80,11 +82,21 @@ fun CatalogueScreen(
             isTv -> Row(Modifier.fillMaxSize()) {
                 CatalogueFilters(filters, selected, onSelect, isTv = true)
                 Spacer(Modifier.width(YallSpacing.lg))
-                Content(texts, status, isTv, icon, key, item, onOpen)
+                Column(Modifier.weight(1f)) {
+                    if (toolbar != null) {
+                        toolbar()
+                        Spacer(Modifier.height(YallSpacing.sm))
+                    }
+                    Content(texts, status, isTv, icon, key, item, onOpen)
+                }
             }
             else -> {
                 CatalogueFilters(filters, selected, onSelect, isTv = false)
                 Spacer(Modifier.height(YallSpacing.sm))
+                if (toolbar != null) {
+                    toolbar()
+                    Spacer(Modifier.height(YallSpacing.sm))
+                }
                 Content(texts, status, isTv, icon, key, item, onOpen)
             }
         }

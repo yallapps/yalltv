@@ -10,4 +10,19 @@
     <string name="yall_pin_message">Enter the parental PIN to continue.</string>
     <string name="yall_pin_wrong">Wrong PIN (attempts left: %1$d).</string>
     <string name="yall_pin_locked_out">Too many attempts. Try again in a minute.</string>
+    <string name="yall_sort_label">Sort: %1$s</string>
+    <string name="yall_sort_title">Sort by</string>
+    <string name="yall_sort_provider">Provider order</string>
+    <string name="yall_sort_name">Name</string>
+    <string name="yall_sort_year">Newest first</string>
+    <string name="yall_sort_rating">Best rated</string>
+    <string name="yall_filter_any_decade">All years</string>
+    <string name="yall_filter_decade">%1$ds</string>
+    <string name="yall_filter_older">Before 1980</string>
+    <string name="yall_filter_decade_title">Years</string>
+    <string name="yall_filter_any_rating">Any rating</string>
+    <string name="yall_filter_rating_min">★ %1$d+</string>
+    <string name="yall_filter_rating_title">Minimum rating</string>
+    <string name="yall_filter_empty_title">Nothing matches these filters</string>
+    <string name="yall_filter_empty_message">Try other years or a lower rating. Titles without a year or rating are left out while those filters are on.</string>
 </resources>

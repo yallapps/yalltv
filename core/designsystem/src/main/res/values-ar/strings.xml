@@ -10,4 +10,19 @@
     <string name="yall_pin_message">أدخل رمز PIN للرقابة الأبوية للمتابعة.</string>
     <string name="yall_pin_wrong">رمز PIN غير صحيح (المحاولات المتبقية: %1$d).</string>
     <string name="yall_pin_locked_out">محاولات كثيرة جدًا. أعد المحاولة بعد دقيقة.</string>
+    <string name="yall_sort_label">الترتيب: %1$s</string>
+    <string name="yall_sort_title">ترتيب حسب</string>
+    <string name="yall_sort_provider">ترتيب المزوّد</string>
+    <string name="yall_sort_name">الاسم</string>
+    <string name="yall_sort_year">الأحدث أولًا</string>
+    <string name="yall_sort_rating">الأعلى تقييمًا</string>
+    <string name="yall_filter_any_decade">كل السنوات</string>
+    <string name="yall_filter_decade">سنوات %1$d</string>
+    <string name="yall_filter_older">قبل 1980</string>
+    <string name="yall_filter_decade_title">السنوات</string>
+    <string name="yall_filter_any_rating">أي تقييم</string>
+    <string name="yall_filter_rating_min">★ %1$d فأكثر</string>
+    <string name="yall_filter_rating_title">الحد الأدنى للتقييم</string>
+    <string name="yall_filter_empty_title">لا شيء يطابق هذه المرشحات</string>
+    <string name="yall_filter_empty_message">جرّب سنوات أخرى أو تقييمًا أقل. تُستبعد العناوين التي لا سنة لها أو لا تقييم ما دامت هذه المرشحات مفعّلة.</string>
 </resources>

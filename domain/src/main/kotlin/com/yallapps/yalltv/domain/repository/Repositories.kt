@@ -121,8 +121,8 @@ interface CredentialRepository {
 interface VodRepository {
     fun observeMovieCategories(): Flow<List<VodCategory>>
     fun observeSeriesCategories(): Flow<List<VodCategory>>
-    fun pagedMovies(categoryId: Long?): Flow<PagingData<Movie>>
-    fun pagedSeries(categoryId: Long?): Flow<PagingData<Series>>
+    fun pagedMovies(categoryId: Long?, filter: com.yallapps.yalltv.domain.model.VodFilter = com.yallapps.yalltv.domain.model.VodFilter()): Flow<PagingData<Movie>>
+    fun pagedSeries(categoryId: Long?, filter: com.yallapps.yalltv.domain.model.VodFilter = com.yallapps.yalltv.domain.model.VodFilter()): Flow<PagingData<Series>>
     fun observeMovie(movieId: Long): Flow<Movie?>
 
     /** Fetches missing details (plot, duration) from the source when it offers them; best effort. */

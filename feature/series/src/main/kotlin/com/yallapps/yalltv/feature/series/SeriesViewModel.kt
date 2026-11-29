@@ -15,6 +15,7 @@ import com.yallapps.yalltv.domain.model.ImportError
 import com.yallapps.yalltv.domain.model.ImportState
 import com.yallapps.yalltv.domain.model.Series
 import com.yallapps.yalltv.domain.model.VodCategory
+import com.yallapps.yalltv.domain.model.VodFilter
 import com.yallapps.yalltv.domain.repository.DownloadRepository
 import com.yallapps.yalltv.domain.repository.SourceRepository
 import com.yallapps.yalltv.domain.repository.SourceSyncManager
@@ -41,6 +42,7 @@ data class SeriesUiState(
     val importing: Boolean = false,
     val categories: List<VodCategory> = emptyList(),
     val selected: Long? = null,
+    val filter: VodFilter = VodFilter(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -53,30 +55,42 @@ class SeriesViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val selected: StateFlow<Long?> = savedStateHandle.getStateFlow<Long?>(KEY_CATEGORY, null)
+    private val filter: StateFlow<VodFilter> = savedStateHandle.getStateFlow<String?>(KEY_FILTER, null)
+        .map(VodFilter::decode)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, VodFilter.decode(savedStateHandle[KEY_FILTER]))
 
     val uiState: StateFlow<SeriesUiState> = combine(
         sourceRepository.observeSources(),
         syncManager.observe(),
         vodRepository.observeSeriesCategories(),
         selected,
-    ) { sources, sync, categories, selected ->
+        filter,
+    ) { sources, sync, categories, selected, filter ->
         SeriesUiState(
             loading = false,
             hasSources = sources.isNotEmpty(),
             importing = sync.values.any { it is ImportState.Running },
             categories = categories,
             selected = selected,
+            filter = filter,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SeriesUiState())
 
-    val series: Flow<PagingData<Series>> = selected.flatMapLatest { vodRepository.pagedSeries(it) }.cachedIn(viewModelScope)
+    val series: Flow<PagingData<Series>> = combine(selected, filter) { category, filter -> category to filter }
+        .flatMapLatest { (category, filter) -> vodRepository.pagedSeries(category, filter) }.cachedIn(viewModelScope)
 
     fun select(categoryId: Long?) {
         savedStateHandle[KEY_CATEGORY] = categoryId
     }
 
+    /** Sort and filters, kept across categories and process death. */
+    fun setFilter(value: VodFilter) {
+        savedStateHandle[KEY_FILTER] = value.encode()
+    }
+
     private companion object {
         const val KEY_CATEGORY = "category"
+        const val KEY_FILTER = "filter"
     }
 }
 

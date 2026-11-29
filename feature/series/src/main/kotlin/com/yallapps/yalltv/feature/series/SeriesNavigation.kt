@@ -90,8 +90,16 @@ fun NavGraphBuilder.seriesScreens(
                 hint = stringResource(R.string.feature_series_tv_hint),
                 noSourceTitle = stringResource(R.string.feature_series_empty_title),
                 noSourceMessage = stringResource(R.string.feature_series_empty_message),
-                emptyTitle = stringResource(R.string.feature_series_category_empty_title),
-                emptyMessage = stringResource(R.string.feature_series_category_empty_message),
+                emptyTitle = if (state.filter.narrows) {
+                    stringResource(com.yallapps.yalltv.core.designsystem.R.string.yall_filter_empty_title)
+                } else {
+                    stringResource(R.string.feature_series_category_empty_title)
+                },
+                emptyMessage = if (state.filter.narrows) {
+                    stringResource(com.yallapps.yalltv.core.designsystem.R.string.yall_filter_empty_message)
+                } else {
+                    stringResource(R.string.feature_series_category_empty_message)
+                },
                 importing = stringResource(R.string.feature_series_importing),
                 addSource = stringResource(R.string.feature_series_add_source),
             ),
@@ -112,6 +120,20 @@ fun NavGraphBuilder.seriesScreens(
             item = { index -> series[index]?.toPosterItem() },
             onOpen = { onOpenSeries(it.id) },
             onAddSource = onAddSource,
+            toolbar = {
+                val filter = state.filter
+                com.yallapps.yalltv.core.designsystem.component.CatalogueSortBar(
+                    sort = filter.sort.ordinal,
+                    decade = filter.decade,
+                    minRating = filter.minRating,
+                    decades = com.yallapps.yalltv.domain.model.VodFilter.DECADES,
+                    ratings = com.yallapps.yalltv.domain.model.VodFilter.MIN_RATINGS,
+                    onSort = { viewModel.setFilter(filter.copy(sort = com.yallapps.yalltv.domain.model.VodSort.entries[it])) },
+                    onDecade = { viewModel.setFilter(filter.copy(decade = it)) },
+                    onMinRating = { viewModel.setFilter(filter.copy(minRating = it)) },
+                    isTv = isTv,
+                )
+            },
         )
     }
     composable<SeriesDetailsRoute> {

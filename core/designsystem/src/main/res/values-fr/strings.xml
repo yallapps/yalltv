@@ -10,4 +10,19 @@
     <string name="yall_pin_message">Saisissez le code parental pour continuer.</string>
     <string name="yall_pin_wrong">Code incorrect (essais restants : %1$d).</string>
     <string name="yall_pin_locked_out">Trop d’essais. Réessayez dans une minute.</string>
+    <string name="yall_sort_label">Tri : %1$s</string>
+    <string name="yall_sort_title">Trier par</string>
+    <string name="yall_sort_provider">Ordre du fournisseur</string>
+    <string name="yall_sort_name">Nom</string>
+    <string name="yall_sort_year">Plus récents</string>
+    <string name="yall_sort_rating">Mieux notés</string>
+    <string name="yall_filter_any_decade">Toutes les années</string>
+    <string name="yall_filter_decade">Années %1$d</string>
+    <string name="yall_filter_older">Avant 1980</string>
+    <string name="yall_filter_decade_title">Années</string>
+    <string name="yall_filter_any_rating">Toutes les notes</string>
+    <string name="yall_filter_rating_min">★ %1$d et plus</string>
+    <string name="yall_filter_rating_title">Note minimale</string>
+    <string name="yall_filter_empty_title">Aucun titre ne correspond à ces filtres</string>
+    <string name="yall_filter_empty_message">Essayez d’autres années ou une note plus basse. Les titres sans année ou sans note sont écartés tant que ces filtres sont actifs.</string>
 </resources>

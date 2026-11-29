@@ -52,10 +52,15 @@ class FakeVodRepository(
 
     override fun observeMovieCategories(): Flow<List<VodCategory>> = movieCategories
     override fun observeSeriesCategories(): Flow<List<VodCategory>> = seriesCategories
-    override fun pagedMovies(categoryId: Long?): Flow<PagingData<Movie>> =
-        flowOf(PagingData.from(movies.value.filter { categoryId == null || it.categoryId == categoryId }))
-    override fun pagedSeries(categoryId: Long?): Flow<PagingData<Series>> =
-        flowOf(PagingData.from(series.value.filter { categoryId == null || it.categoryId == categoryId }))
+    val filters = mutableListOf<com.yallapps.yalltv.domain.model.VodFilter>()
+    override fun pagedMovies(categoryId: Long?, filter: com.yallapps.yalltv.domain.model.VodFilter): Flow<PagingData<Movie>> {
+        filters += filter
+        return flowOf(PagingData.from(movies.value.filter { categoryId == null || it.categoryId == categoryId }))
+    }
+    override fun pagedSeries(categoryId: Long?, filter: com.yallapps.yalltv.domain.model.VodFilter): Flow<PagingData<Series>> {
+        filters += filter
+        return flowOf(PagingData.from(series.value.filter { categoryId == null || it.categoryId == categoryId }))
+    }
     override fun observeMovie(movieId: Long): Flow<Movie?> = combine(movies, progress) { list, progress ->
         list.firstOrNull { it.id == movieId }?.let { it.copy(progress = progress[ContentType.MOVIE to movieId] ?: it.progress) }
     }

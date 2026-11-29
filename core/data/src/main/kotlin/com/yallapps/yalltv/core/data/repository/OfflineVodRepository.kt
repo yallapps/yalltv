@@ -28,6 +28,7 @@ import com.yallapps.yalltv.domain.model.PlayableInfo
 import com.yallapps.yalltv.domain.model.SearchText
 import com.yallapps.yalltv.domain.model.Series
 import com.yallapps.yalltv.domain.model.VodCategory
+import com.yallapps.yalltv.domain.model.VodFilter
 import com.yallapps.yalltv.domain.model.VodSearchResults
 import com.yallapps.yalltv.domain.model.WatchProgress
 import com.yallapps.yalltv.domain.repository.CredentialRepository
@@ -52,12 +53,16 @@ class OfflineVodRepository @Inject constructor(
 
     override fun observeSeriesCategories(): Flow<List<VodCategory>> = vodDao.observeSeriesCategories().map { it.map(CategoryRow::toVodCategory) }
 
-    override fun pagedMovies(categoryId: Long?): Flow<PagingData<Movie>> =
-        Pager(PagingConfig(pageSize = PAGE_SIZE, prefetchDistance = PAGE_SIZE, enablePlaceholders = false)) { vodDao.pagingMovies(categoryId) }
+    override fun pagedMovies(categoryId: Long?, filter: VodFilter): Flow<PagingData<Movie>> =
+        Pager(PagingConfig(pageSize = PAGE_SIZE, prefetchDistance = PAGE_SIZE, enablePlaceholders = false)) {
+            vodDao.pagingMovies(categoryId, filter.sort.name, filter.yearFrom, filter.yearTo, filter.minRating?.toDouble())
+        }
             .flow.map { data -> data.map(MovieRow::toDomain) }
 
-    override fun pagedSeries(categoryId: Long?): Flow<PagingData<Series>> =
-        Pager(PagingConfig(pageSize = PAGE_SIZE, prefetchDistance = PAGE_SIZE, enablePlaceholders = false)) { vodDao.pagingSeries(categoryId) }
+    override fun pagedSeries(categoryId: Long?, filter: VodFilter): Flow<PagingData<Series>> =
+        Pager(PagingConfig(pageSize = PAGE_SIZE, prefetchDistance = PAGE_SIZE, enablePlaceholders = false)) {
+            vodDao.pagingSeries(categoryId, filter.sort.name, filter.yearFrom, filter.yearTo, filter.minRating?.toDouble())
+        }
             .flow.map { data -> data.map(SeriesRow::toDomain) }
 
     override fun observeMovie(movieId: Long): Flow<Movie?> = vodDao.observeMovie(movieId).map { it?.toDomain() }

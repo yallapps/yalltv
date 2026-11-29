@@ -80,9 +80,14 @@ interface VodDao {
            JOIN sources s ON s.id = m.source_id AND m.generation = s.active_generation
            $MOVIE_PROGRESS_JOIN
            WHERE (:categoryId IS NULL OR m.category_id = :categoryId) AND $M_VISIBLE
-           ORDER BY m.source_id, m.position""",
+             AND (:yearFrom IS NULL OR m.year >= :yearFrom) AND (:yearTo IS NULL OR m.year <= :yearTo)
+             AND (:minRating IS NULL OR m.rating >= :minRating)
+           ORDER BY CASE WHEN :sort = 'NAME' THEN m.normalized_name END,
+                    CASE WHEN :sort = 'YEAR' THEN m.year END DESC,
+                    CASE WHEN :sort = 'RATING' THEN m.rating END DESC,
+                    m.source_id, m.position""",
     )
-    fun pagingMovies(categoryId: Long?): PagingSource<Int, MovieRow>
+    fun pagingMovies(categoryId: Long?, sort: String, yearFrom: Int?, yearTo: Int?, minRating: Double?): PagingSource<Int, MovieRow>
 
     @Query("SELECT $MOVIE_COLUMNS FROM movies m $MOVIE_PROGRESS_JOIN WHERE m.id = :id")
     fun observeMovie(id: Long): Flow<MovieRow?>
@@ -153,9 +158,14 @@ interface VodDao {
         """SELECT $SERIES_COLUMNS FROM series se
            JOIN sources s ON s.id = se.source_id AND se.generation = s.active_generation
            WHERE (:categoryId IS NULL OR se.category_id = :categoryId) AND $SE_VISIBLE
-           ORDER BY se.source_id, se.position""",
+             AND (:yearFrom IS NULL OR se.year >= :yearFrom) AND (:yearTo IS NULL OR se.year <= :yearTo)
+             AND (:minRating IS NULL OR se.rating >= :minRating)
+           ORDER BY CASE WHEN :sort = 'NAME' THEN se.normalized_name END,
+                    CASE WHEN :sort = 'YEAR' THEN se.year END DESC,
+                    CASE WHEN :sort = 'RATING' THEN se.rating END DESC,
+                    se.source_id, se.position""",
     )
-    fun pagingSeries(categoryId: Long?): PagingSource<Int, SeriesRow>
+    fun pagingSeries(categoryId: Long?, sort: String, yearFrom: Int?, yearTo: Int?, minRating: Double?): PagingSource<Int, SeriesRow>
 
     @Query("SELECT $SERIES_COLUMNS FROM series se WHERE se.id = :id")
     fun observeSeries(id: Long): Flow<SeriesRow?>

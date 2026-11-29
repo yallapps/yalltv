@@ -37,6 +37,8 @@ import com.yallapps.yalltv.domain.model.ImportState
 import com.yallapps.yalltv.domain.model.NowNext
 import com.yallapps.yalltv.domain.model.PlaybackResolutionError
 import com.yallapps.yalltv.domain.model.PlaybackResolutionException
+import com.yallapps.yalltv.domain.model.VodFilter
+import com.yallapps.yalltv.domain.model.VodSort
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -216,6 +218,17 @@ class VodEpgImportTest {
         assertNull(env.vod.nextEpisode(episodes[1].id))
 
         assertEquals(2, env.vod.search("synthetic", 10).first().let { it.movies.size + it.series.size })
+
+        // Sorts keep every title; year and rating filters leave out titles without them.
+        for (sort in VodSort.entries) {
+            assertEquals(listOf(movie.id), env.vod.pagedMovies(null, VodFilter(sort = sort)).asSnapshot().map { it.id })
+            assertEquals(listOf(series.id), env.vod.pagedSeries(null, VodFilter(sort = sort)).asSnapshot().map { it.id })
+        }
+        assertEquals(emptyList<Long>(), env.vod.pagedMovies(null, VodFilter(minRating = 5)).asSnapshot().map { it.id })
+        assertEquals(emptyList<Long>(), env.vod.pagedSeries(null, VodFilter(decade = 2020)).asSnapshot().map { it.id })
+        // Home discovery queries run; this title has no poster, so none of them suggests it.
+        assertEquals(0, env.vod.observeNewMovies(10).first().size + env.vod.observeTopMovies(10).first().size + env.vod.observeTopSeries(10).first().size)
+        assertEquals(0, env.vod.observeMoviesIn(listOfNotNull(movie.categoryId), 10).first().size)
     }
 
     @Test

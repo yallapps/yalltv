@@ -35,7 +35,7 @@ Legend: 🟢 local only · 🟡 optional online service (opt-in) · 🔴 needs a
 | 7.1 | 🟡 **Google TV / Android TV home** (Watch Next ✅; Favourites / New releases channels to do): “Continue watching” (Watch Next), Favourites and New releases channels, `yalltv://` deep links | 🟢 | TV provider API |
 | 7.2 | 🟡 **Voice and global search** (voice + Search key ✅; system-wide search to do) (Search / mic keys, system search) | 🟢 | |
 | 7.3 | ✅ **Themes**: Light, Dark, **Black (OLED)**, Automatic; **accent colour**, **text size**, 12 / 24 h clock, time zone | 🟢 | |
-| 7.4 | ✅ **Home rows**: show / hide / reorder; rotating “Featured”; genres detected automatically · ⏳ filters (sort, decade, rating) | 🟢 | |
+| 7.4 | ✅ **Home rows**: show / hide / reorder; rotating “Featured”; filters (sort, decade, rating); genres detected automatically | 🟢 | |
 | 7.5 | ✅ **Simple mode**: six large tiles, per profile | 🟢 | |
 | 7.6 | 🟡 **Languages**: Arabic (RTL) ✅, Spanish | 🟢 | Site already has `ar` |
 | 7.7 | **Stalker / Ministra portals** (MAC address) | 🟢 | |
