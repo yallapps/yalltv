@@ -220,7 +220,7 @@ the mode can always be turned off.
 
 ### ADR-027 — TV home screen "Continue watching" through Watch Next
 **Decision.** `core:tvhome` mirrors the active profile's continue-watching list (resumable movies and episodes) into
-the TV provider's Watch Next table with `androidx.tvprovider`, keyed by an internal id so rows are updated in place
+the framework TV provider's Watch Next table (TvContract, API 26, no extra library), keyed by an internal id so rows are updated in place
 and removed once finished or gone. Each row opens `yalltv://play/<movie|episode>/<id>`, handled by `MainActivity`
 and played through the normal VOD route (parental rules apply in the resolver). It runs only on TV devices with
 Android 8+, and failures of the provider are ignored. Google is moving this row to the Engage SDK; Watch Next stays
