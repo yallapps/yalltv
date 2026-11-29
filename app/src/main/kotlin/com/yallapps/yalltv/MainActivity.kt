@@ -1,5 +1,6 @@
 package com.yallapps.yalltv
 
+import com.yallapps.yalltv.navigation.PendingDeepLink
 import android.app.UiModeManager
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val formFactor = resolveFormFactor()
+        PendingDeepLink.offer(intent)
         if (formFactor == FormFactor.MOBILE) enableEdgeToEdge()
 
         setContent {
@@ -42,6 +44,11 @@ class MainActivity : ComponentActivity() {
                 FormFactor.MOBILE -> YallMobileTheme(reduceMotion = reduceMotion, appearance = appearance) { MobileApp() }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        PendingDeepLink.offer(intent)
     }
 
     private fun resolveFormFactor(): FormFactor {

@@ -5,6 +5,11 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **TV home screen integration** (Android TV / Google TV, Android 8+): movies and episodes you are watching appear
+  in the home screen's Continue watching / Play next row and open straight in the player. Finished titles are
+  removed. The list is written to the TV's own provider on the device; nothing leaves it.
+
 ## [0.6.0] — First public release
 
 ### Changed

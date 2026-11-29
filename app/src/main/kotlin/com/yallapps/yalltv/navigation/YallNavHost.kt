@@ -92,6 +92,13 @@ fun YallNavHost(
         startup.startConsumed()
         navController.navigateToTopLevel(screen.toDestination())
     }
+    // Opened from the TV home screen ("Continue watching"): play that title.
+    val deepLink by PendingDeepLink.value.collectAsStateWithLifecycle()
+    LaunchedEffect(deepLink) {
+        val (type, id) = deepLink ?: return@LaunchedEffect
+        PendingDeepLink.consume()
+        playVod(type, id, false)
+    }
     LaunchedEffect(askProfile) {
         if (askProfile) {
             startup.consumed()

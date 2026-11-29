@@ -64,6 +64,7 @@ dependencies {
     implementation(projects.core.network)
     implementation(projects.core.updates)
     implementation(projects.core.companion)
+    implementation(projects.core.tvhome)
     implementation(projects.domain)
 
     implementation(projects.feature.home)

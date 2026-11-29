@@ -38,6 +38,7 @@ include(":core:testing")
 include(":core:network")
 include(":core:updates")
 include(":core:companion")
+include(":core:tvhome")
 include(":core:player")
 
 include(":data:playlist")
