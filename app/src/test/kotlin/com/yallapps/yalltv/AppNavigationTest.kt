@@ -4,7 +4,9 @@ import android.content.Intent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -162,6 +164,8 @@ class AppNavigationTest {
         launch("mobile").use {
             composeRule.onNodeWithTag("mobile_nav_SETTINGS").performClick()
             awaitText("Manage sources")
+            // Settings is a lazy list: bring the row into view before tapping it.
+            composeRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("settings_support"))
             composeRule.onNodeWithTag("settings_support").performClick()
             awaitText("Free, with no ads and no subscription.")
             // Test builds carry no donation link: the page says so instead of showing an empty list.
