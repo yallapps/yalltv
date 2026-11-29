@@ -62,7 +62,7 @@ class VodEpgDaoTest {
         assertTrue(db.liveDao().observeCategories().first().isEmpty()) // VOD categories never appear in live TV
 
         vod.upsertProgress(sourceId, "MOVIE", "b", 60_000, 5_400_000, completed = false, updatedAt = 10)
-        val movies = Pager(PagingConfig(10)) { vod.pagingMovies(category) }.flow.asSnapshot()
+        val movies = Pager(PagingConfig(10)) { vod.pagingMovies(category, "PROVIDER", null, null, null) }.flow.asSnapshot()
         assertEquals(listOf("Movie a", "Movie b"), movies.map { it.name })
         assertEquals(60_000L, movies[1].positionMillis)
 
