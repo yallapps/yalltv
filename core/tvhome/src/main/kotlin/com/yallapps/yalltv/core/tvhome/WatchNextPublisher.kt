@@ -44,7 +44,8 @@ class WatchNextPublisher @Inject constructor(
         started = true
         scope.launch(io) {
             vodRepository.observeContinueWatching(MAX_ITEMS).distinctUntilChanged().collectLatest { items ->
-                runCatching { sync(items) } // the TV provider can be missing or refuse writes on some devices
+                // The TV provider can be missing or refuse writes on some devices.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) runCatching { sync(items) }
             }
         }
     }
