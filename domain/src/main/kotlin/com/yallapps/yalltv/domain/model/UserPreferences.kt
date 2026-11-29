@@ -17,6 +17,8 @@ data class UserPreferences(
     val dns: DnsProvider = DnsProvider.SYSTEM,
     /** For modest boxes: no channel previews, smaller playback buffers. */
     val memorySaver: Boolean = false,
+    /** Additional XMLTV guide per source id, completing channels its main guide leaves empty. */
+    val extraGuides: Map<Long, String> = emptyMap(),
 ) {
     fun homeLayout(profileId: Long): HomeLayout = homeLayouts[profileId] ?: HomeLayout()
 }

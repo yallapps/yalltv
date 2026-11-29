@@ -67,6 +67,7 @@ class VodEpgImportTest {
     private lateinit var database: YallTvDatabase
     private lateinit var server: MockWebServer
     private val files = mutableMapOf<String, ByteArray>()
+    private val preferences = com.yallapps.yalltv.core.testing.FakeUserPreferencesRepository()
     private val credentials = FakeCredentialRepository()
     private var failVod = false
     private var archive = false
@@ -148,7 +149,7 @@ class VodEpgImportTest {
         val xtream = XtreamClient(OkHttpClient(), dispatcher)
         val transaction = TransactionRunner(database)
         val epgSync = DefaultEpgSyncManager(
-            backgroundScope, dispatcher, transaction, database.sourceDao(), database.epgDao(), fetcher, xtream, credentials, clock,
+            backgroundScope, dispatcher, transaction, database.sourceDao(), database.epgDao(), fetcher, xtream, credentials, clock, preferences,
         )
         val sync = DefaultSourceSyncManager(
             scope = backgroundScope,
@@ -170,7 +171,7 @@ class VodEpgImportTest {
             epgSync = epgSync,
             live = OfflineLiveRepository(database.liveDao(), clock),
             vod = OfflineVodRepository(database.vodDao(), database.sourceDao(), credentials, xtream, transaction, clock),
-            epg = OfflineEpgRepository(epgSync, database.epgDao(), database.sourceDao(), noFileAccess),
+            epg = OfflineEpgRepository(epgSync, database.epgDao(), database.sourceDao(), noFileAccess, preferences),
             resolver = DefaultPlaybackResolver(database.liveDao(), database.sourceDao(), credentials, xtream, database.vodDao(), FakeParentalRepository()),
         )
     }
@@ -411,6 +412,57 @@ class VodEpgImportTest {
     }
 
     @Test
+    fun additionalGuideOnlyCompletesChannelsWithoutProgrammes() = runTest {
+        val env = env()
+        files[PLAYLIST] = """
+            #EXTM3U url-tvg="$GUIDE"
+            #EXTINF:-1,FR | Synthetic Docs HD
+            https://example.invalid/live/docs.m3u8
+            #EXTINF:-1,Synthetic Music
+            https://example.invalid/live/music.m3u8
+        """.trimIndent().toByteArray()
+        files[GUIDE] = """
+            <tv>
+              <channel id="docs.x"><display-name>Synthetic Docs</display-name></channel>
+              <channel id="music.main"><display-name>Synthetic Music</display-name></channel>
+              <programme channel="docs.x" start="20231114220000 +0000" stop="20231114230000 +0000"><title>Docs Now</title></programme>
+            </tv>
+        """.trimIndent().toByteArray()
+        files[EXTRA_GUIDE] = """
+            <tv>
+              <channel id="docs.extra"><display-name>Synthetic Docs</display-name></channel>
+              <channel id="music.extra"><display-name>Synthetic Music</display-name></channel>
+              <programme channel="docs.extra" start="20231114220000 +0000" stop="20231114230000 +0000"><title>Should Not Replace</title></programme>
+              <programme channel="music.extra" start="20231114220000 +0000" stop="20231114230000 +0000"><title>Extra Music</title></programme>
+            </tv>
+        """.trimIndent().toByteArray()
+        val id = (env.sources.add(AddSourceRequest.M3uUrl("Synthetic", PLAYLIST)) as AddSourceResult.Added).sourceId
+        env.awaitImport(id)
+        env.awaitGuide(id)
+
+        assertEquals(EpgOverrideError.INVALID_URL, env.epg.setExtraGuide(id, "not a url"))
+        assertNull(env.epg.setExtraGuide(id, EXTRA_GUIDE))
+        assertTrue(env.awaitGuide(id) is EpgSyncState.Succeeded)
+        assertEquals(EXTRA_GUIDE, env.epg.observeExtraGuides().first()[id])
+
+        val channels = env.live.pagedChannels(ChannelFilter.All).asSnapshot()
+        val docs = channels.first { it.name.contains("Docs") }
+        val music = channels.first { it.name == "Synthetic Music" }
+        assertEquals(listOf("Docs Now"), env.epg.observeSchedule(docs.id, NOW - HOUR, NOW + HOUR).first().map { it.title })
+        assertEquals(listOf("Extra Music"), env.epg.observeSchedule(music.id, NOW - HOUR, NOW + HOUR).first().map { it.title })
+
+        // A broken additional guide never fails the refresh; the main guide still loads.
+        files[EXTRA_GUIDE] = "<html>down</html>".toByteArray()
+        env.epg.refresh(id)
+        assertTrue(env.awaitGuide(id) is EpgSyncState.Succeeded)
+        assertEquals(listOf("Docs Now"), env.epg.observeSchedule(docs.id, NOW - HOUR, NOW + HOUR).first().map { it.title })
+
+        assertNull(env.epg.setExtraGuide(id, null))
+        assertTrue(env.epg.observeExtraGuides().first().isEmpty())
+        env.awaitGuide(id)
+    }
+
+    @Test
     fun diagnosticsReportContentAndCheckStreams() = runTest {
         val env = env()
         val base = server.url("/stream/").toString()
@@ -487,6 +539,7 @@ class VodEpgImportTest {
         const val PLAYLIST = "https://example.invalid/playlist.m3u"
         const val GUIDE = "https://example.invalid/guide.xml"
         const val CUSTOM_GUIDE = "https://example.invalid/custom.xml.gz"
+        const val EXTRA_GUIDE = "https://example.invalid/extra.xml"
 
         val PLAYLIST_TEXT = """
             #EXTM3U url-tvg="$GUIDE"

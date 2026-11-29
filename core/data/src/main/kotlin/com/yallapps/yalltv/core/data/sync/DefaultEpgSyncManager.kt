@@ -13,6 +13,7 @@ import com.yallapps.yalltv.core.database.entity.ProgrammeEntity
 import com.yallapps.yalltv.core.database.entity.SourceEntity
 import com.yallapps.yalltv.data.epg.XmltvFormatException
 import com.yallapps.yalltv.data.epg.XmltvParser
+import com.yallapps.yalltv.data.epg.XmltvSummary
 import com.yallapps.yalltv.data.xtream.XtreamClient
 import com.yallapps.yalltv.data.xtream.XtreamCredentials
 import com.yallapps.yalltv.domain.model.ChannelMatchKey
@@ -21,6 +22,7 @@ import com.yallapps.yalltv.domain.model.ImportError
 import com.yallapps.yalltv.domain.model.SearchText
 import com.yallapps.yalltv.domain.model.SourceType
 import com.yallapps.yalltv.domain.repository.CredentialRepository
+import com.yallapps.yalltv.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +31,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -42,7 +45,8 @@ import javax.inject.Singleton
  * playlist imports: a failed refresh keeps the previous guide.
  *
  * Guide location, by priority: the user's custom URL/file, the Xtream server's `xmltv.php`, then
- * the `url-tvg` announced by the playlist. Only a time window around now is stored.
+ * the `url-tvg` announced by the playlist. An additional guide, when set, completes channels the main guide leaves
+ * without programmes. Only a time window around now is stored.
  */
 @Singleton
 class DefaultEpgSyncManager @Inject constructor(
@@ -55,6 +59,8 @@ class DefaultEpgSyncManager @Inject constructor(
     private val xtreamClient: XtreamClient,
     private val credentialRepository: CredentialRepository,
     private val clock: Clock,
+    /** Additional guides (Settings of a source); null in tests that do not exercise them. */
+    private val userPreferences: UserPreferencesRepository? = null,
 ) {
     private val states = MutableStateFlow<Map<Long, EpgSyncState>>(emptyMap())
     private val jobs = ConcurrentHashMap<Long, Job>()
@@ -91,59 +97,20 @@ class DefaultEpgSyncManager @Inject constructor(
         var generation: Int? = null
         try {
             val source = sourceDao.get(sourceId) ?: return states.update { it - sourceId }
-            val location = guideLocation(source)
-            if (location == null) {
+            val main = guideLocation(source)
+            val extra = extraGuide(sourceId)
+            if (main == null && extra == null) {
                 states.update { it + (sourceId to EpgSyncState.NoGuide) }
                 return
             }
             val newGeneration = source.epgGeneration + 1
             generation = newGeneration
             discard(sourceId, newGeneration)
-            val now = clock.nowEpochMillis()
-            val parser = XmltvParser(windowStart = now - KEEP_PAST_MILLIS, windowEnd = now + KEEP_FUTURE_MILLIS)
-            val channels = ArrayList<EpgChannelEntity>(BATCH_SIZE)
-            val programmes = ArrayList<ProgrammeEntity>(BATCH_SIZE)
-            var stored = 0
-            val stream = if (location.startsWith("content://")) fetcher.openFile(location) else fetcher.openUrl(location)
-            val summary = stream.use {
-                parser.parse(
-                    Xml.newPullParser(),
-                    it.bytes,
-                    onChannel = { channel ->
-                        val names = channel.displayNames.ifEmpty { listOf(channel.id) }
-                        names.map { SearchText.normalize(it) to ChannelMatchKey.of(it) }
-                            .filter { it.first.isNotEmpty() }
-                            .distinctBy { it.first }
-                            .forEach { (name, key) -> channels += EpgChannelEntity(sourceId, newGeneration, channel.id, name, key) }
-                        if (channels.size >= BATCH_SIZE) {
-                            epgDao.insertChannels(channels)
-                            channels.clear()
-                        }
-                    },
-                    onProgramme = { programme ->
-                        if (++stored > MAX_PROGRAMMES) throw ImportFailure(ImportError.TOO_LARGE)
-                        programmes += ProgrammeEntity(
-                            sourceId = sourceId,
-                            generation = newGeneration,
-                            epgChannelId = programme.channelId,
-                            startAt = programme.startMillis,
-                            stopAt = programme.stopMillis,
-                            title = programme.title,
-                            normalizedTitle = SearchText.normalize(programme.title),
-                            subtitle = programme.subtitle,
-                            description = programme.description,
-                            category = programme.category,
-                        )
-                        if (programmes.size >= BATCH_SIZE) {
-                            epgDao.insertProgrammes(programmes)
-                            programmes.clear()
-                        }
-                    },
-                )
-            }
-            if (channels.isNotEmpty()) epgDao.insertChannels(channels)
-            if (programmes.isNotEmpty()) epgDao.insertProgrammes(programmes)
+            val budget = ProgrammeBudget()
+            val primary = importGuide(main ?: extra!!, sourceId, newGeneration, budget, filter = null)
+            val summary = primary.summary
             if (summary.channels == 0 && summary.programmes == 0 && summary.outOfWindow == 0) throw ImportFailure(ImportError.NOT_A_GUIDE)
+            if (main != null && extra != null) completeWith(extra, sourceId, newGeneration, budget, primary)
             val matched = transaction {
                 epgDao.activate(sourceId, newGeneration, clock.nowEpochMillis())
                 epgDao.deleteProgrammesExcept(sourceId, newGeneration)
@@ -171,6 +138,99 @@ class DefaultEpgSyncManager @Inject constructor(
             currentCoroutineContext()[Job]?.let { jobs.remove(sourceId, it) }
         }
     }
+
+    /** Programmes stored over all the guides of one refresh. */
+    private class ProgrammeBudget(var stored: Int = 0)
+
+    /** What a guide brought: XMLTV channel id -> (normalized name, match key) entries, and ids with programmes. */
+    private class GuidePart(
+        val summary: XmltvSummary,
+        val channels: Map<String, List<Pair<String, String?>>>,
+        val withProgrammes: Set<String>,
+    )
+
+    /** Channels an additional guide must not bring again: ids, names and match keys the main guide already covers. */
+    private class Covered(val ids: Set<String>, val names: Set<String>, val keys: Set<String>)
+
+    private suspend fun importGuide(location: String, sourceId: Long, generation: Int, budget: ProgrammeBudget, filter: Covered?): GuidePart {
+        val now = clock.nowEpochMillis()
+        val parser = XmltvParser(windowStart = now - KEEP_PAST_MILLIS, windowEnd = now + KEEP_FUTURE_MILLIS)
+        val channels = ArrayList<EpgChannelEntity>(BATCH_SIZE)
+        val programmes = ArrayList<ProgrammeEntity>(BATCH_SIZE)
+        val seen = HashMap<String, List<Pair<String, String?>>>()
+        val withProgrammes = HashSet<String>()
+        val stream = if (location.startsWith("content://")) fetcher.openFile(location) else fetcher.openUrl(location)
+        val summary = stream.use {
+            parser.parse(
+                Xml.newPullParser(),
+                it.bytes,
+                onChannel = { channel ->
+                    if (filter != null && channel.id in filter.ids) return@parse
+                    val names = channel.displayNames.ifEmpty { listOf(channel.id) }
+                    val entries = names.map { SearchText.normalize(it) to ChannelMatchKey.of(it) }
+                        .filter { it.first.isNotEmpty() }
+                        .distinctBy { it.first }
+                        .filter { (name, key) -> filter == null || (name !in filter.names && (key == null || key !in filter.keys)) }
+                    if (entries.isEmpty()) return@parse
+                    seen[channel.id] = entries
+                    entries.forEach { (name, key) -> channels += EpgChannelEntity(sourceId, generation, channel.id, name, key) }
+                    if (channels.size >= BATCH_SIZE) {
+                        epgDao.insertChannels(channels)
+                        channels.clear()
+                    }
+                },
+                onProgramme = { programme ->
+                    if (filter != null && programme.channelId !in seen) return@parse
+                    if (++budget.stored > MAX_PROGRAMMES) throw ImportFailure(ImportError.TOO_LARGE)
+                    withProgrammes += programme.channelId
+                    programmes += ProgrammeEntity(
+                        sourceId = sourceId,
+                        generation = generation,
+                        epgChannelId = programme.channelId,
+                        startAt = programme.startMillis,
+                        stopAt = programme.stopMillis,
+                        title = programme.title,
+                        normalizedTitle = SearchText.normalize(programme.title),
+                        subtitle = programme.subtitle,
+                        description = programme.description,
+                        category = programme.category,
+                    )
+                    if (programmes.size >= BATCH_SIZE) {
+                        epgDao.insertProgrammes(programmes)
+                        programmes.clear()
+                    }
+                },
+            )
+        }
+        if (channels.isNotEmpty()) epgDao.insertChannels(channels)
+        if (programmes.isNotEmpty()) epgDao.insertProgrammes(programmes)
+        return GuidePart(summary, seen, withProgrammes)
+    }
+
+    /**
+     * Adds what the additional guide has for channels the main guide leaves without programmes. Main-guide channels
+     * without programmes are dropped first so channel matching picks the additional guide's entry. Best effort: an
+     * unreachable or broken additional guide never fails the refresh.
+     */
+    private suspend fun completeWith(location: String, sourceId: Long, generation: Int, budget: ProgrammeBudget, primary: GuidePart) {
+        val empty = primary.channels.keys - primary.withProgrammes
+        empty.chunked(SQL_CHUNK).forEach { epgDao.deleteChannelIds(sourceId, generation, it) }
+        val covered = primary.withProgrammes.filter { it in primary.channels }
+        val entries = covered.flatMap { primary.channels[it].orEmpty() }
+        val filter = Covered(primary.channels.keys - empty, entries.map { it.first }.toSet(), entries.mapNotNull { it.second }.toSet())
+        try {
+            importGuide(location, sourceId, generation, budget, filter)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: IOException) {
+        } catch (_: XmltvFormatException) {
+        } catch (_: PlaylistTooLargeException) {
+        } catch (e: ImportFailure) {
+            if (e.error == ImportError.TOO_LARGE) throw e
+        }
+    }
+
+    private suspend fun extraGuide(sourceId: Long): String? = userPreferences?.preferences?.first()?.extraGuides?.get(sourceId)
 
     private suspend fun guideLocation(source: SourceEntity): String? {
         source.epgUrlOverride?.let { return it }
@@ -201,5 +261,6 @@ class DefaultEpgSyncManager @Inject constructor(
 
         /** Protects storage from pathological guides; ~8 days of 5,000 channels fits easily. */
         private const val MAX_PROGRAMMES = 2_000_000
+        private const val SQL_CHUNK = 500
     }
 }

@@ -41,6 +41,9 @@ interface EpgDao {
     @Query("UPDATE sources SET epg_error = :error WHERE id = :sourceId")
     suspend fun setError(sourceId: Long, error: String?)
 
+    @Query("DELETE FROM epg_channels WHERE source_id = :sourceId AND generation = :generation AND epg_channel_id IN (:ids)")
+    suspend fun deleteChannelIds(sourceId: Long, generation: Int, ids: List<String>)
+
     @Query("UPDATE sources SET epg_url_override = :url, epg_error = NULL WHERE id = :sourceId")
     suspend fun setOverride(sourceId: Long, url: String?)
 

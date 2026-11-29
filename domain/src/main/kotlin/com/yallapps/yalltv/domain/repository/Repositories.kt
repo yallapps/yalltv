@@ -108,6 +108,7 @@ interface UserPreferencesRepository {
     suspend fun setHomeLayout(profileId: Long, layout: com.yallapps.yalltv.domain.model.HomeLayout)
     suspend fun setDns(provider: com.yallapps.yalltv.domain.model.DnsProvider)
     suspend fun setMemorySaver(enabled: Boolean)
+    suspend fun setExtraGuide(sourceId: Long, location: String?)
     suspend fun clear()
 }
 
@@ -169,6 +170,10 @@ interface EpgRepository {
 
     /** Sets (or clears with null) a user XMLTV URL / file for a source, then refreshes the guide. */
     suspend fun setCustomGuide(sourceId: Long, location: String?): EpgOverrideError?
+
+    /** Sets (or clears with null) an additional XMLTV URL that completes channels without programmes, then refreshes. */
+    suspend fun setExtraGuide(sourceId: Long, location: String?): EpgOverrideError?
+    fun observeExtraGuides(): Flow<Map<Long, String>>
     fun observeSchedule(channelId: Long, fromMillis: Long, toMillis: Long): Flow<List<Programme>>
     fun search(query: String, nowMillis: Long, limit: Int): Flow<List<ProgrammeMatch>>
 }

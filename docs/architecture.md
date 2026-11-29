@@ -280,3 +280,9 @@ away from another profile.
 bootstrap IPs so no DNS is needed to reach them, a small separate client to avoid recursion). The choice is a device
 preference applied at runtime by `DnsPreferenceApplier`; an empty answer or failure falls back to the device DNS, so a
 blocked resolver never takes the app offline. Custom DoH URLs are left for later.
+
+### ADR-035 — Additional guide completes, never replaces
+**Decision.** A source may have an additional XMLTV address (stored per source in DataStore, so no migration). Each
+refresh parses the main guide first, then the additional one into the same generation, keeping only channels whose id,
+normalized name and match key the main guide does not cover with programmes; main-guide channels without programmes are
+dropped so matching picks the additional entry. The additional guide is best effort: failures never fail the refresh.

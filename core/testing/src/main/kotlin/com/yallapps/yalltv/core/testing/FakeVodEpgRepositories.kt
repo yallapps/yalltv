@@ -134,6 +134,13 @@ class FakeEpgRepository : EpgRepository {
         customGuides[sourceId] = location
         return null
     }
+    val extraGuides = kotlinx.coroutines.flow.MutableStateFlow<Map<Long, String>>(emptyMap())
+    override suspend fun setExtraGuide(sourceId: Long, location: String?): EpgOverrideError? {
+        if (location != null && !location.startsWith("https://") && !location.startsWith("http://")) return EpgOverrideError.INVALID_URL
+        extraGuides.update { if (location == null) it - sourceId else it + (sourceId to location) }
+        return null
+    }
+    override fun observeExtraGuides(): Flow<Map<Long, String>> = extraGuides
     override fun observeSchedule(channelId: Long, fromMillis: Long, toMillis: Long): Flow<List<Programme>> =
         schedules.map { map -> map[channelId].orEmpty().filter { it.stopMillis > fromMillis && it.startMillis < toMillis } }
     override fun search(query: String, nowMillis: Long, limit: Int): Flow<List<ProgrammeMatch>> {

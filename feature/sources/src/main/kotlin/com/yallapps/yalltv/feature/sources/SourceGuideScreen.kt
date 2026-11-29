@@ -53,6 +53,9 @@ internal fun SourceGuideScreen(
     onFilePicked: (String) -> Unit,
     onUseAutomatic: () -> Unit,
     onRefresh: () -> Unit,
+    onExtraUrlChange: (String) -> Unit = {},
+    onSaveExtra: () -> Unit = {},
+    onRemoveExtra: () -> Unit = {},
 ) {
     val source = state.source
     var pickerUnavailable by remember { mutableStateOf(false) }
@@ -131,6 +134,34 @@ internal fun SourceGuideScreen(
             }
             if (pickerUnavailable) {
                 Text(stringResource(R.string.sources_picker_unavailable), style = YallTheme.typography.caption, color = YallTheme.colors.warning)
+            }
+
+            Spacer(Modifier.height(YallSpacing.md))
+            SectionLabel(stringResource(R.string.guide_settings_extra))
+            Text(
+                state.extraGuide?.let { stringResource(R.string.guide_settings_extra_current, it) } ?: stringResource(R.string.guide_settings_extra_none),
+                style = YallTheme.typography.body,
+                color = YallTheme.colors.textPrimary,
+                modifier = Modifier.testTag("guide_extra_current"),
+            )
+            YallTextField(
+                value = state.extraUrl,
+                onValueChange = onExtraUrlChange,
+                label = stringResource(R.string.guide_settings_url_label),
+                supportingText = when (state.extraError) {
+                    EpgOverrideError.INVALID_URL -> stringResource(R.string.guide_settings_error_invalid)
+                    EpgOverrideError.UNSUPPORTED_URL -> stringResource(R.string.guide_settings_error_unsupported)
+                    null -> stringResource(R.string.guide_settings_extra_help)
+                },
+                isError = state.extraError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth().testTag("guide_extra_url"),
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(YallSpacing.sm), verticalArrangement = Arrangement.spacedBy(YallSpacing.sm)) {
+                AdaptiveButton(stringResource(R.string.guide_settings_save), onSaveExtra, isTv, Modifier.testTag("guide_extra_save"), enabled = !state.saving)
+                if (state.extraGuide != null) {
+                    AdaptiveButton(stringResource(R.string.guide_settings_extra_remove), onRemoveExtra, isTv, style = ActionStyle.Secondary, enabled = !state.saving)
+                }
             }
             Text(stringResource(R.string.guide_settings_privacy), style = YallTheme.typography.caption, color = YallTheme.colors.textTertiary)
         }

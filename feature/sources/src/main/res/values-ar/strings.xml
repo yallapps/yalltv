@@ -206,4 +206,9 @@
     <string name="subscription_connections_value">%1$d من %2$d</string>
     <string name="subscription_trial">حساب تجريبي</string>
     <string name="subscription_yes">نعم</string>
+    <string name="guide_settings_extra">دليل إضافي</string>
+    <string name="guide_settings_extra_none">لا يوجد. أضف عنوان XMLTV لملء القنوات التي لا برامج لها.</string>
+    <string name="guide_settings_extra_current">قيد الاستخدام: %1$s</string>
+    <string name="guide_settings_extra_remove">إزالة</string>
+    <string name="guide_settings_extra_help">يكمّل فقط القنوات التي يتركها الدليل الرئيسي فارغة؛ ولا يستبدل البرامج أبدًا.</string>
 </resources>

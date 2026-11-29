@@ -27,6 +27,8 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val homeLayouts: Set<String> = emptySet(),
         val dns: String? = null,
         val memorySaver: Boolean = false,
+        /** "sourceId|location" entries. */
+        val extraGuides: Set<String> = emptySet(),
     )
 
     val preferences: Flow<Snapshot> = dataStore.data
@@ -42,6 +44,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
                 homeLayouts = prefs[Keys.HOME_LAYOUTS].orEmpty(),
                 dns = prefs[Keys.DNS],
                 memorySaver = prefs[Keys.MEMORY_SAVER] ?: false,
+                extraGuides = prefs[Keys.EXTRA_GUIDES].orEmpty(),
             )
         }
 
@@ -79,6 +82,13 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    suspend fun setExtraGuide(sourceId: Long, location: String?) {
+        dataStore.edit { prefs ->
+            val others = prefs[Keys.EXTRA_GUIDES].orEmpty().filterNot { it.substringBefore('|') == sourceId.toString() }.toSet()
+            prefs[Keys.EXTRA_GUIDES] = if (location == null) others else others + "$sourceId|$location"
+        }
+    }
+
     suspend fun setMemorySaver(enabled: Boolean) {
         dataStore.edit { it[Keys.MEMORY_SAVER] = enabled }
     }
@@ -101,5 +111,6 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val HOME_LAYOUTS = stringSetPreferencesKey("home_layouts")
         val DNS = stringPreferencesKey("dns")
         val MEMORY_SAVER = booleanPreferencesKey("memory_saver")
+        val EXTRA_GUIDES = stringSetPreferencesKey("extra_guides")
     }
 }

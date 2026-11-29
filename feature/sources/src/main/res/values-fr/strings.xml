@@ -185,4 +185,9 @@
     <string name="subscription_connections_value">%1$d sur %2$d</string>
     <string name="subscription_trial">Compte d’essai</string>
     <string name="subscription_yes">Oui</string>
+    <string name="guide_settings_extra">Guide supplémentaire</string>
+    <string name="guide_settings_extra_none">Aucun. Ajoutez une adresse XMLTV pour remplir les chaînes sans programmes.</string>
+    <string name="guide_settings_extra_current">Utilisé : %1$s</string>
+    <string name="guide_settings_extra_remove">Retirer</string>
+    <string name="guide_settings_extra_help">Complète seulement les chaînes que le guide principal laisse vides ; il ne remplace jamais de programmes.</string>
 </resources>

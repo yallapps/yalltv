@@ -178,4 +178,9 @@
     <string name="subscription_connections_value">%1$d of %2$d</string>
     <string name="subscription_trial">Trial account</string>
     <string name="subscription_yes">Yes</string>
+    <string name="guide_settings_extra">Additional guide</string>
+    <string name="guide_settings_extra_none">None. Add an XMLTV address to fill channels that have no programmes.</string>
+    <string name="guide_settings_extra_current">In use: %1$s</string>
+    <string name="guide_settings_extra_remove">Remove</string>
+    <string name="guide_settings_extra_help">Only completes channels the main guide leaves empty; it never replaces programmes.</string>
 </resources>

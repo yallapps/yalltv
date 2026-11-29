@@ -62,6 +62,9 @@ fun NavGraphBuilder.sourcesScreens(
             onFilePicked = viewModel::onFilePicked,
             onUseAutomatic = viewModel::useAutomatic,
             onRefresh = viewModel::refresh,
+            onExtraUrlChange = viewModel::onExtraUrlChange,
+            onSaveExtra = viewModel::saveExtra,
+            onRemoveExtra = viewModel::removeExtra,
         )
     }
     composable<AddSourceRoute> {

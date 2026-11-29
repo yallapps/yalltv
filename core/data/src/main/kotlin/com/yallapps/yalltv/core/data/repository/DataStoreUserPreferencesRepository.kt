@@ -32,6 +32,9 @@ class DataStoreUserPreferencesRepository @Inject constructor(
                 }.toMap(),
                 dns = DnsProvider.entries.firstOrNull { it.name == snapshot.dns } ?: DnsProvider.SYSTEM,
                 memorySaver = snapshot.memorySaver,
+                extraGuides = snapshot.extraGuides.mapNotNull { entry ->
+                    entry.substringBefore('|').toLongOrNull()?.let { it to entry.substringAfter('|') }
+                }.toMap(),
             )
         }
         .distinctUntilChanged()
@@ -53,6 +56,8 @@ class DataStoreUserPreferencesRepository @Inject constructor(
     override suspend fun setDns(provider: DnsProvider) = dataSource.setDns(provider.name)
 
     override suspend fun setMemorySaver(enabled: Boolean) = dataSource.setMemorySaver(enabled)
+
+    override suspend fun setExtraGuide(sourceId: Long, location: String?) = dataSource.setExtraGuide(sourceId, location)
 
     override suspend fun clear() = dataSource.clear()
 }

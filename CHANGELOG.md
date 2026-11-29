@@ -31,6 +31,8 @@ versioning: [SemVer](https://semver.org/).
   provider blocks a source; the device DNS takes over if the chosen resolver fails.
 - **Memory & storage** (Settings): space used by the library, logos and posters, downloads and temporary files, with
   clean-up buttons, and a memory-saving mode for modest boxes (no channel previews, shorter playback buffers).
+- **Additional guide** per source (Sources › Guide): a second XMLTV address fills the channels the main guide leaves
+  without programmes, without replacing any.
 
 ## [0.6.0] — First public release
 
