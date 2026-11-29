@@ -2,7 +2,16 @@ package com.yallapps.yalltv.feature.live.tv
 
 import com.yallapps.yalltv.domain.model.ChannelQuality
 import com.yallapps.yalltv.core.designsystem.component.QualityBadges
+import androidx.annotation.OptIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.ui.PlayerView
+import com.yallapps.yalltv.feature.live.LivePreview
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -57,7 +66,7 @@ import com.yallapps.yalltv.feature.live.filterEntries
 
 /** Two-pane TV layout: categories on the left, channels on the right; Left/Right moves between panes. */
 @Composable
-internal fun LiveTvScreen(state: LiveUiState, channels: LazyPagingItems<LiveChannel>, callbacks: LiveCallbacks) {
+internal fun LiveTvScreen(state: LiveUiState, channels: LazyPagingItems<LiveChannel>, callbacks: LiveCallbacks, preview: LivePreview? = null) {
     Column(Modifier.fillMaxSize().tvSafePadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ScreenHeader(title = stringResource(R.string.feature_live_title), subtitle = stringResource(R.string.feature_live_tv_hint), modifier = Modifier.weight(1f))
@@ -70,7 +79,11 @@ internal fun LiveTvScreen(state: LiveUiState, channels: LazyPagingItems<LiveChan
             else -> Row(Modifier.fillMaxSize()) {
                 CategoryPane(state, callbacks)
                 Spacer(Modifier.width(YallSpacing.lg))
-                ChannelPane(state, channels, callbacks)
+                Box(Modifier.weight(1f)) { ChannelPane(state, channels, callbacks) }
+                if (preview != null) {
+                    Spacer(Modifier.width(YallSpacing.lg))
+                    PreviewPane(preview)
+                }
             }
         }
     }
@@ -129,15 +142,26 @@ private fun ChannelPane(state: LiveUiState, channels: LazyPagingItems<LiveChanne
             items(count = channels.itemCount, key = channels.itemKey { it.id }) { index ->
                 val channel = channels[index] ?: return@items
                 val onAir by remember(channel.id) { callbacks.onAir(channel.id) }.collectAsStateWithLifecycle(OnAir.Empty)
-                TvChannelRow(channel, onAir, onPlay = { callbacks.onPlay(channel) }, onLongPress = { callbacks.onToggleFavorite(channel) })
+                TvChannelRow(
+                    channel,
+                    onAir,
+                    onPlay = { callbacks.onPlay(channel) },
+                    onLongPress = { callbacks.onToggleFavorite(channel) },
+                    onFocused = { callbacks.onChannelFocused(channel.id) },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun TvChannelRow(channel: LiveChannel, onAir: OnAir, onPlay: () -> Unit, onLongPress: () -> Unit) {
-    TvFocusCard(onClick = onPlay, onLongClick = onLongPress, shape = YallShapes.medium, modifier = Modifier.fillMaxWidth().testTag("channel_${channel.id}")) {
+private fun TvChannelRow(channel: LiveChannel, onAir: OnAir, onPlay: () -> Unit, onLongPress: () -> Unit, onFocused: () -> Unit = {}) {
+    TvFocusCard(
+        onClick = onPlay,
+        onLongClick = onLongPress,
+        shape = YallShapes.medium,
+        modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) onFocused() }.testTag("channel_${channel.id}"),
+    ) {
         Row(Modifier.padding(horizontal = YallSpacing.md, vertical = YallSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
             channel.number?.let {
                 Text(it.toString(), style = YallTheme.typography.label, color = YallTheme.colors.textTertiary, modifier = Modifier.width(56.dp))
@@ -166,6 +190,50 @@ private fun TvChannelRow(channel: LiveChannel, onAir: OnAir, onPlay: () -> Unit,
         }
     }
 }
+
+/** Video of the focused channel; OK on the row continues it full screen without reconnecting. */
+@OptIn(UnstableApi::class)
+@Composable
+private fun PreviewPane(preview: LivePreview) {
+    Column(Modifier.width(PREVIEW_WIDTH).testTag("live_preview")) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .background(Color.Black, YallShapes.medium),
+            contentAlignment = Alignment.Center,
+        ) {
+            val player = preview.player
+            if (player != null && !preview.failed) {
+                AndroidView(
+                    factory = { context ->
+                        PlayerView(context).apply {
+                            useController = false
+                            setShutterBackgroundColor(android.graphics.Color.BLACK)
+                        }
+                    },
+                    update = { it.player = player },
+                    onRelease = { it.player = null },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            when {
+                preview.failed -> Text(
+                    stringResource(R.string.feature_live_preview_unavailable),
+                    style = YallTheme.typography.caption,
+                    color = Color.White.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(YallSpacing.md),
+                )
+                preview.loading -> LoadingIndicator()
+                player == null -> TvIcon(YallIcons.Live, Modifier.size(40.dp), tint = Color.White.copy(alpha = 0.4f))
+            }
+        }
+        Spacer(Modifier.height(YallSpacing.sm))
+        Text(stringResource(R.string.feature_live_preview_hint), style = YallTheme.typography.caption, color = YallTheme.colors.textTertiary)
+    }
+}
+
+private val PREVIEW_WIDTH = 440.dp
 
 @Composable
 private fun NoSource(onAddSource: () -> Unit) {

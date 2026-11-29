@@ -18,6 +18,8 @@ versioning: [SemVer](https://semver.org/).
 - **Live pause**: pausing a live channel keeps recording it to the device; play picks up where you paused, with
   how far behind live you are shown, and Back to live returns to the broadcast. Buffer size (up to 512 MB, 1 GB or
   2 GB, or off) in Settings › Live pause; it is skipped when the device lacks free space. HLS channels pause natively.
+- **Channel preview** (TV): staying on a channel in Live TV plays it in a preview window beside the list, and OK
+  continues it full screen without reconnecting. Off on low-memory devices.
 
 ## [0.6.0] — First public release
 

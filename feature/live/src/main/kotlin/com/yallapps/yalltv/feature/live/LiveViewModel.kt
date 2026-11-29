@@ -1,6 +1,15 @@
 package com.yallapps.yalltv.feature.live
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import com.yallapps.yalltv.core.player.YallPlayerFactory
+import com.yallapps.yalltv.core.player.preview.PlayerHandoff
+import com.yallapps.yalltv.core.player.preview.PreviewSupport
+import com.yallapps.yalltv.domain.model.PlaybackResolutionException
+import com.yallapps.yalltv.domain.model.PlaybackSource
+import com.yallapps.yalltv.domain.repository.PlaybackResolver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
@@ -21,7 +30,10 @@ import com.yallapps.yalltv.domain.repository.SourceRepository
 import com.yallapps.yalltv.domain.repository.SourceSyncManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -39,6 +51,14 @@ data class LiveUiState(
     val selected: ChannelFilter = ChannelFilter.All,
 )
 
+/** Video preview of the focused channel (TV); [player] is null while nothing is previewed. */
+data class LivePreview(
+    val channelId: Long? = null,
+    val player: ExoPlayer? = null,
+    val loading: Boolean = false,
+    val failed: Boolean = false,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class LiveViewModel @Inject constructor(
@@ -48,7 +68,102 @@ class LiveViewModel @Inject constructor(
     syncManager: SourceSyncManager,
     private val epgRepository: EpgRepository,
     clock: Clock,
+    private val playbackResolver: PlaybackResolver,
+    private val playerFactory: YallPlayerFactory,
+    private val handoff: PlayerHandoff,
+    previewSupport: PreviewSupport,
 ) : ViewModel() {
+
+    /** Previews are off on low-memory devices: a second stream and decoder would hurt playback. */
+    val previewEnabled: Boolean = previewSupport.enabled
+    private val previewTarget = MutableStateFlow<Long?>(null)
+    private val previewState = MutableStateFlow(LivePreview())
+    val preview: StateFlow<LivePreview> = previewState
+    private var previewActive = false
+    private var lastFocused: Long? = null
+    private var previewSource: PlaybackSource? = null
+
+    private val previewListener = object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_READY) previewState.value = previewState.value.copy(loading = false)
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            previewState.value = previewState.value.copy(loading = false, failed = true)
+        }
+    }
+
+    init {
+        if (previewEnabled) {
+            viewModelScope.launch {
+                previewTarget.collectLatest { id ->
+                    if (id == null) return@collectLatest
+                    delay(PREVIEW_DELAY_MILLIS) // only once the user settles on a channel
+                    startPreview(id)
+                }
+            }
+        }
+    }
+
+    /** A channel row got focus (TV). */
+    fun onChannelFocused(channelId: Long) {
+        lastFocused = channelId
+        if (previewEnabled && previewActive) previewTarget.value = channelId
+    }
+
+    /** The list is on screen (true) or hidden / in background (false, which stops the preview). */
+    fun setPreviewActive(active: Boolean) {
+        previewActive = active
+        if (active) {
+            previewTarget.value = lastFocused
+        } else {
+            previewTarget.value = null
+            releasePreview()
+        }
+    }
+
+    /** Hands the preview player to the full-screen player when it already plays [channelId]. */
+    fun handOff(channelId: Long) {
+        val current = previewState.value
+        val player = current.player ?: return
+        val source = previewSource ?: return
+        if (current.channelId != channelId || current.failed || player.playerError != null) return
+        player.removeListener(previewListener)
+        handoff.put(PlayerHandoff.Handed(channelId, player, source))
+        previewSource = null
+        previewTarget.value = null
+        previewState.value = LivePreview()
+    }
+
+    private suspend fun startPreview(channelId: Long) {
+        if (previewState.value.channelId == channelId && previewState.value.player != null) return
+        val player = previewState.value.player ?: playerFactory.create().also { it.addListener(previewListener) }
+        previewState.value = LivePreview(channelId, player, loading = true)
+        val source = try {
+            playbackResolver.resolve(channelId)
+        } catch (_: PlaybackResolutionException) {
+            // Parental lock, missing credentials…: no preview, the row still opens the player.
+            player.stop()
+            previewState.value = LivePreview(channelId, player, failed = true)
+            return
+        }
+        if (previewState.value.player !== player) return // released or replaced while resolving
+        previewSource = source
+        player.setMediaSource(playerFactory.mediaSource(source))
+        player.prepare()
+        player.playWhenReady = true
+    }
+
+    private fun releasePreview() {
+        previewState.value.player?.let {
+            it.removeListener(previewListener)
+            it.release()
+        }
+        previewSource = null
+        previewState.value = LivePreview()
+    }
+
+    override fun onCleared() = releasePreview()
 
     private val ticker = minuteTicker(clock).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
@@ -95,5 +210,6 @@ class LiveViewModel @Inject constructor(
     private companion object {
         const val KEY_FILTER = "filter"
         const val NOW_NEXT_WINDOW_MILLIS = 12L * 60 * 60 * 1000
+        const val PREVIEW_DELAY_MILLIS = 800L
     }
 }

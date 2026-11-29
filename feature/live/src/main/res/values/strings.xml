@@ -50,4 +50,6 @@
     <string name="feature_guide_reminder_title">Starting now</string>
     <string name="feature_guide_reminder_message">%1$s is starting on %2$s.</string>
     <string name="feature_guide_reminder_dismiss">Not now</string>
+    <string name="feature_live_preview_unavailable">No preview for this channel</string>
+    <string name="feature_live_preview_hint">Stay on a channel to preview it. OK watches it full screen.</string>
 </resources>

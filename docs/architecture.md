@@ -249,3 +249,11 @@ Playing again plays the recording through a blocking, sequential `DataSource` (a
 length), so playback stays behind live until Back to live, a channel change or leaving the player, which all delete the
 recording. HLS keeps using the server's live window. Seeking inside the buffer is not offered: TS has no index, and
 the chunk timestamps only give the delay shown to the user.
+
+### ADR-031 — Channel preview handed over to the full-screen player
+**Decision.** On TV, the Live TV list previews the focused channel (after 800 ms on it) with its own ExoPlayer, owned
+by `LiveViewModel` and released when the list leaves the screen or the app goes to the background. OK on the
+previewed channel puts that player, with its resolved source, in the singleton `PlayerHandoff`; the full-screen
+`PlayerViewModel` takes it instead of creating a player, so the stream keeps its connection (providers often allow one)
+and nothing reloads. A player that nobody takes is released at the next hand-off. Previews are off on low-RAM devices
+(`isLowRamDevice` or under 1.5 GB), where a second decoder and stream would hurt playback.

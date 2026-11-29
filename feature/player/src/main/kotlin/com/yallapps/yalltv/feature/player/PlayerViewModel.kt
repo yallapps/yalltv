@@ -17,6 +17,7 @@ import com.yallapps.yalltv.core.player.RetryPolicy
 import com.yallapps.yalltv.core.player.TrackOption
 import com.yallapps.yalltv.core.player.TrackSupport
 import com.yallapps.yalltv.core.player.YallPlayerFactory
+import com.yallapps.yalltv.core.player.preview.PlayerHandoff
 import com.yallapps.yalltv.core.player.timeshift.TimeshiftRecorder
 import com.yallapps.yalltv.core.player.timeshift.TimeshiftSession
 import com.yallapps.yalltv.domain.model.ChannelFilterCodec
@@ -105,12 +106,16 @@ class PlayerViewModel @Inject constructor(
     private val clock: Clock,
     private val timeshiftRecorder: TimeshiftRecorder,
     private val userPreferences: UserPreferencesRepository,
+    handoff: PlayerHandoff,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<PlayerRoute>()
     private val filter = ChannelFilterCodec.decode(route.filter)
 
-    val player: ExoPlayer = playerFactory.create()
+    /** The channel list's preview player, already playing this channel (OK on a previewed row). */
+    private var adopted: PlayerHandoff.Handed? = handoff.take(route.channelId)
+
+    val player: ExoPlayer = adopted?.player ?: playerFactory.create()
 
     private val pinPromptState = MutableStateFlow<PinPrompt?>(null)
 
@@ -389,6 +394,15 @@ class PlayerViewModel @Inject constructor(
 
     private fun load(channelId: Long) {
         status.value = PlaybackStatus.Loading
+        val handed = adopted
+        adopted = null
+        if (handed != null && handed.channelId == channelId) {
+            // Continues the preview full screen: same connection, no reload.
+            currentSource = handed.source
+            player.playWhenReady = true
+            updateStatus()
+            return
+        }
         loadJob = viewModelScope.launch {
             try {
                 val source = playbackResolver.resolve(channelId)

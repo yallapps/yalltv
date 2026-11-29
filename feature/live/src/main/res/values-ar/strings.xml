@@ -50,4 +50,6 @@
     <string name="feature_guide_reminder_title">يبدأ الآن</string>
     <string name="feature_guide_reminder_message">يبدأ %1$s على %2$s.</string>
     <string name="feature_guide_reminder_dismiss">ليس الآن</string>
+    <string name="feature_live_preview_unavailable">لا تتوفر معاينة لهذه القناة</string>
+    <string name="feature_live_preview_hint">ابقَ على قناة لمعاينتها. اضغط OK لمشاهدتها بملء الشاشة.</string>
 </resources>

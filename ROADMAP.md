@@ -22,7 +22,7 @@ Legend: 🟢 local only · 🟡 optional online service (opt-in) · 🔴 needs a
 | 6.2 | ✅ **Live pause (timeshift)**: circular disk buffer for MPEG-TS | 🟢 | Size and location in Settings; off on low-storage devices |
 | 6.3 | ✅ Number zapping, **last channel** key, 20 recent channels, Channel +/− keys | 🟢 | |
 | 6.4 | ✅ **Quality badges** (SD, HD, FHD, 4K, HEVC…) to tell apart same-name channels | 🟢 | Parsed from names and stream info |
-| 6.5 | Channel **video preview** in the list, OK goes full screen without reloading | 🟢 | Disabled on low-tier devices |
+| 6.5 | ✅ Channel **video preview** in the list, OK goes full screen without reloading | 🟢 | Disabled on low-tier devices |
 | 6.6 | ✅ **Sleep timer** (30 / 60 / 90 min, end of programme) | 🟢 | |
 | 6.7 | 🟡 **Reminders** ✅ and **scheduled recordings** from the guide | 🟢 | WorkManager; recordings to app storage |
 | 6.8 | **Second engine: LibVLC** (Auto / ExoPlayer / VLC), automatic fallback, per-channel memory; decoding Auto / HW / SW | 🟢 | LGPL; adds native libs → per-ABI APKs to keep size down |

@@ -50,4 +50,6 @@
     <string name="feature_guide_reminder_title">Ça commence</string>
     <string name="feature_guide_reminder_message">%1$s commence sur %2$s.</string>
     <string name="feature_guide_reminder_dismiss">Pas maintenant</string>
+    <string name="feature_live_preview_unavailable">Pas d’aperçu pour cette chaîne</string>
+    <string name="feature_live_preview_hint">Restez sur une chaîne pour la prévisualiser. OK la regarde en plein écran.</string>
 </resources>

@@ -31,14 +31,22 @@ fun NavGraphBuilder.liveScreen(
         val channels = viewModel.channels.collectAsLazyPagingItems()
         val callbacks = LiveCallbacks(
             onSelect = viewModel::select,
-            onPlay = { onPlay(it.id, state.selected) },
+            onPlay = {
+                viewModel.handOff(it.id)
+                onPlay(it.id, state.selected)
+            },
             onToggleFavorite = viewModel::toggleFavorite,
             onAddSource = onAddSource,
             onOpenGuide = onOpenGuide,
             onAir = viewModel::onAir,
+            onChannelFocused = viewModel::onChannelFocused,
         )
         when (formFactor) {
-            FormFactor.TV -> LiveTvScreen(state, channels, callbacks)
+            FormFactor.TV -> {
+                val preview by viewModel.preview.collectAsStateWithLifecycle()
+                if (viewModel.previewEnabled) PreviewLifecycle(viewModel::setPreviewActive)
+                LiveTvScreen(state, channels, callbacks, preview.takeIf { viewModel.previewEnabled })
+            }
             FormFactor.MOBILE -> LiveMobileScreen(state, channels, callbacks)
         }
     }
@@ -51,7 +59,28 @@ internal class LiveCallbacks(
     val onAddSource: () -> Unit,
     val onOpenGuide: () -> Unit,
     val onAir: (channelId: Long) -> kotlinx.coroutines.flow.Flow<OnAir>,
+    val onChannelFocused: (channelId: Long) -> Unit = {},
 )
+
+/** Previews run only while the list is on screen and the app in the foreground. */
+@Composable
+private fun PreviewLifecycle(setActive: (Boolean) -> Unit) {
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_START -> setActive(true)
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> setActive(false)
+                else -> Unit
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose {
+            owner.lifecycle.removeObserver(observer)
+            setActive(false)
+        }
+    }
+}
 
 /** Fixed entries shown before the provider's categories. */
 internal data class FilterEntry(val filter: ChannelFilter, val label: String, val count: Int?, val locked: Boolean = false)
