@@ -45,4 +45,9 @@
     <string name="feature_guide_yesterday">أمس</string>
     <string name="feature_guide_replay">إعادة العرض</string>
     <string name="feature_guide_replay_hint">إعادة العرض متاحة</string>
+    <string name="feature_guide_remind">ذكّرني</string>
+    <string name="feature_guide_reminder_set">تم ضبط التذكير</string>
+    <string name="feature_guide_reminder_title">يبدأ الآن</string>
+    <string name="feature_guide_reminder_message">يبدأ %1$s على %2$s.</string>
+    <string name="feature_guide_reminder_dismiss">ليس الآن</string>
 </resources>

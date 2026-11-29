@@ -51,6 +51,7 @@ import com.yallapps.yalltv.feature.settings.SettingsRoute
 import com.yallapps.yalltv.feature.settings.settingsScreen
 import com.yallapps.yalltv.feature.settings.supportScreen
 import com.yallapps.yalltv.feature.settings.updates.UpdatePrompt
+import com.yallapps.yalltv.feature.live.ReminderPrompt
 import com.yallapps.yalltv.feature.sources.AddSourceRoute
 import com.yallapps.yalltv.feature.sources.SendFromPhoneRoute
 import com.yallapps.yalltv.feature.sources.SourceDiagnosticsRoute
@@ -97,7 +98,7 @@ fun YallNavHost(
     LaunchedEffect(deepLink) {
         val (type, id) = deepLink ?: return@LaunchedEffect
         PendingDeepLink.consume()
-        playVod(type, id, false)
+        if (type == ContentType.LIVE) play(id, ChannelFilter.All) else playVod(type, id, false)
     }
     LaunchedEffect(askProfile) {
         if (askProfile) {
@@ -190,4 +191,7 @@ fun YallNavHost(
 
     // Daily update check and the "update available" prompt (sideloaded builds only).
     UpdatePrompt(formFactor)
+
+    // A programme with a reminder is starting while the app is open: offer to watch it.
+    ReminderPrompt(formFactor, onWatch = { channelId -> play(channelId, ChannelFilter.All) })
 }

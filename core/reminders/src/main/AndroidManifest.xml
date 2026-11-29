@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Programme reminders: a notification when a programme you asked about starts (phones and tablets). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Reminders survive a restart of the device. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application>
+        <receiver android:name="com.yallapps.yalltv.core.reminders.ReminderReceiver" android:exported="false" />
+        <!-- Exported for the system's BOOT_COMPLETED, a protected broadcast other apps cannot send. -->
+        <receiver android:name="com.yallapps.yalltv.core.reminders.ReminderBootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

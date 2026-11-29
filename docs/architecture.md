@@ -225,3 +225,10 @@ and removed once finished or gone. Each row opens `yalltv://play/<movie|episode>
 and played through the normal VOD route (parental rules apply in the resolver). It runs only on TV devices with
 Android 8+, and failures of the provider are ignored. Google is moving this row to the Engage SDK; Watch Next stays
 the dependency-free option until that is worth adopting.
+
+### ADR-028 — Programme reminders
+**Decision.** Reminders live in private SharedPreferences (`core:reminders`). Each one gets an inexact `AlarmManager`
+window (no exact-alarm permission) whose receiver posts a notification that opens `yalltv://play/live/<channel>`;
+alarms are set again after a reboot. Android TV hides most notifications, so while the app runs a 15-second ticker
+emits due reminders and an app-wide prompt offers to watch the channel. The notification permission (Android 13+)
+is asked when the first reminder is set.

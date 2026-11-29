@@ -25,7 +25,15 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Text
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.yallapps.yalltv.domain.model.Reminder
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -81,6 +89,18 @@ fun NavGraphBuilder.guideScreen(
         val state by viewModel.uiState.collectAsStateWithLifecycle()
         val channels = viewModel.channels.collectAsLazyPagingItems()
         val mapping by viewModel.mapping.collectAsStateWithLifecycle()
+        val reminders by viewModel.reminderKeys.collectAsStateWithLifecycle()
+        // Android 13+: reminders post a notification, which needs the user's permission (asked on the first one).
+        val context = LocalContext.current
+        val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        val toggleReminder: (LiveChannel, Programme) -> Unit = { channel, programme ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && programme.startMillis > state.now &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                runCatching { notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
+            }
+            viewModel.toggleReminder(channel, programme)
+        }
         GuideScreen(
             state = state,
             channels = channels,
@@ -94,7 +114,7 @@ fun NavGraphBuilder.guideScreen(
             onReplay = onReplay,
             mapping = mapping,
             mappingActions = GuideMappingActions(viewModel::openMapping, viewModel::closeMapping, viewModel::onMappingQuery, viewModel::chooseMapping),
-            grid = GuideGridActions(viewModel::gridRow, viewModel::moveWindow, viewModel::windowToNow),
+            grid = GuideGridActions(viewModel::gridRow, viewModel::moveWindow, viewModel::windowToNow, reminders, toggleReminder),
         )
     }
 }
@@ -163,7 +183,7 @@ internal fun GuideScreen(
                 Spacer(Modifier.height(YallSpacing.xs))
                 ChannelStrip(state, channels, onSelectChannel)
                 Spacer(Modifier.height(YallSpacing.sm))
-                SchedulePane(state, isTv = false, onSelectDay, onPlay, onReplay, Modifier.weight(1f), mappingActions?.open)
+                SchedulePane(state, isTv = false, onSelectDay, onPlay, onReplay, Modifier.weight(1f), mappingActions?.open, grid)
             }
         }
     }
@@ -249,6 +269,7 @@ private fun SchedulePane(
     onReplay: GuideReplay,
     modifier: Modifier,
     onChooseGuideChannel: (() -> Unit)?,
+    grid: GuideGridActions? = null,
 ) {
     val channel = state.channel
     // Past days are only offered for channels with replay, as far back as the provider keeps it.
@@ -291,7 +312,14 @@ private fun SchedulePane(
                     items(state.schedule, key = { it.id }) { programme ->
                         val replayable = Catchup.isAvailable(programme, channel.catchupDays, state.now)
                         val subtitle = "${channel.name} · ${dayLabel(state.now, dayIndexOf(state.now, programme.startMillis))} ${formatTimeRange(programme)}"
-                        ProgrammeRow(programme, state.now, onReplay = if (replayable) ({ onReplay(channel.id, programme, subtitle) }) else null)
+                        val upcoming = programme.startMillis > state.now
+                        ProgrammeRow(
+                            programme,
+                            state.now,
+                            onReplay = if (replayable) ({ onReplay(channel.id, programme, subtitle) }) else null,
+                            reminded = Reminder.keyOf(channel.id, programme.startMillis) in grid?.reminders.orEmpty(),
+                            onRemind = if (upcoming && grid != null) ({ grid.toggleReminder(channel, programme) }) else null,
+                        )
                     }
                 }
             }
@@ -300,16 +328,23 @@ private fun SchedulePane(
 }
 
 @Composable
-private fun ProgrammeRow(programme: Programme, now: Long, onReplay: (() -> Unit)?) {
+private fun ProgrammeRow(programme: Programme, now: Long, onReplay: (() -> Unit)?, reminded: Boolean = false, onRemind: (() -> Unit)? = null) {
     val onAir = programme.isOnAirAt(now)
     val past = programme.stopMillis <= now
     val replayLabel = stringResource(R.string.feature_guide_replay)
+    val remindLabel = stringResource(if (reminded) R.string.feature_guide_reminder_set else R.string.feature_guide_remind)
     Column(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .background(if (onAir) YallTheme.colors.accentMuted else YallTheme.colors.surfaceElevated, YallShapes.small)
-            .then(if (onReplay != null) Modifier.clickable(onClickLabel = replayLabel, onClick = onReplay) else Modifier)
+            .then(
+                when {
+                    onReplay != null -> Modifier.clickable(onClickLabel = replayLabel, onClick = onReplay)
+                    onRemind != null -> Modifier.clickable(onClickLabel = remindLabel, onClick = onRemind)
+                    else -> Modifier
+                },
+            )
             .padding(horizontal = YallSpacing.md, vertical = YallSpacing.xs)
             .testTag("guide_programme_${programme.id}"),
     ) {
@@ -335,6 +370,15 @@ private fun ProgrammeRow(programme: Programme, now: Long, onReplay: (() -> Unit)
             if (onReplay != null) {
                 Spacer(Modifier.width(YallSpacing.xs))
                 Icon(painterResource(YallIcons.History), contentDescription = replayLabel, tint = YallTheme.colors.accent, modifier = Modifier.size(20.dp))
+            }
+            if (onRemind != null) {
+                Spacer(Modifier.width(YallSpacing.xs))
+                Icon(
+                    painterResource(YallIcons.Bell),
+                    contentDescription = remindLabel,
+                    tint = if (reminded) YallTheme.colors.accent else YallTheme.colors.textTertiary,
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
         if (onAir) {

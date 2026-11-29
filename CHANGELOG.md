@@ -11,6 +11,8 @@ versioning: [SemVer](https://semver.org/).
   removed. The list is written to the TV's own provider on the device; nothing leaves it.
 - **Voice search**: a mic button in Search opens the system speech recognizer (Google TV, phones); on TV the
   remote's Search key opens YallTV search from any screen.
+- **Reminders** from the guide: OK (or a tap) on an upcoming programme sets a reminder, marked with a bell.
+  When it starts, YallTV offers to watch it if the app is open, and phones also get a notification.
 
 ## [0.6.0] — First public release
 

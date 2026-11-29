@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import com.yallapps.yalltv.domain.model.Reminder
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -68,6 +69,10 @@ internal class GuideGridActions(
     val row: (channelId: Long) -> Flow<List<Programme>>,
     val moveWindow: (start: Long) -> Unit,
     val toNow: () -> Unit,
+    /** Keys ([Reminder.key]) of the programmes with a reminder. */
+    val reminders: Set<String> = emptySet(),
+    /** OK on an upcoming programme sets or clears its reminder. */
+    val toggleReminder: (LiveChannel, Programme) -> Unit = { _, _ -> },
 )
 
 /** What the detail band at the top of the grid describes. */
@@ -156,6 +161,8 @@ internal fun GuideTvGrid(
                                 },
                                 onPlay = { onPlay(channel.id) },
                                 onReplay = { programme, subtitle -> onReplay(channel.id, programme, subtitle) },
+                                reminders = actions.reminders,
+                                onRemind = { programme -> actions.toggleReminder(channel, programme) },
                             )
                         }
                     }
@@ -265,6 +272,8 @@ private fun GridRow(
     onMove: (Programme) -> Unit,
     onPlay: () -> Unit,
     onReplay: (Programme, String) -> Unit,
+    reminders: Set<String> = emptySet(),
+    onRemind: (Programme) -> Unit = {},
 ) {
     val colors = YallTheme.colors
     var rowFocused by remember { mutableStateOf(false) }
@@ -324,6 +333,7 @@ private fun GridRow(
                         title = programme.title,
                         time = formatTime(programme.startMillis),
                         replay = replayable,
+                        reminder = Reminder.keyOf(channel.id, programme.startMillis) in reminders,
                         tone = when {
                             programme.isOnAirAt(state.now) -> CellTone.OnAir
                             programme.stopMillis <= state.now -> CellTone.Past
@@ -338,7 +348,12 @@ private fun GridRow(
                             if (target != null) onMove(target)
                             true
                         },
-                        onClick = if (replayable) ({ onReplay(programme, subtitle) }) else onPlay,
+                        onClick = when {
+                            replayable -> ({ onReplay(programme, subtitle) })
+                            // OK on an upcoming programme sets (or clears) a reminder.
+                            programme.startMillis > state.now -> ({ onRemind(programme) })
+                            else -> onPlay
+                        },
                         modifier = Modifier
                             .offset(x = x(start))
                             .width(x(end) - x(start))
@@ -364,6 +379,8 @@ private fun ProgrammeCell(
     tone: CellTone,
     /** Past programme that OK replays: marked with the replay icon, kept readable. */
     replay: Boolean = false,
+    /** Upcoming programme with a reminder: marked with the bell. */
+    reminder: Boolean = false,
     /** Elapsed part of the cell (on-air programme), drawn as a fill up to the current time. */
     progress: Float,
     requestFocus: Boolean,
@@ -421,6 +438,10 @@ private fun ProgrammeCell(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (replay) {
                         TvIcon(YallIcons.History, Modifier.size(16.dp))
+                        Spacer(Modifier.width(YallSpacing.xxs))
+                    }
+                    if (reminder) {
+                        TvIcon(YallIcons.Bell, Modifier.size(16.dp))
                         Spacer(Modifier.width(YallSpacing.xxs))
                     }
                     Text(title, style = YallTheme.typography.label, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -39,6 +39,7 @@ include(":core:network")
 include(":core:updates")
 include(":core:companion")
 include(":core:tvhome")
+include(":core:reminders")
 include(":core:player")
 
 include(":data:playlist")

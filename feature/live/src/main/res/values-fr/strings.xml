@@ -45,4 +45,9 @@
     <string name="feature_guide_yesterday">Hier</string>
     <string name="feature_guide_replay">Replay</string>
     <string name="feature_guide_replay_hint">Replay disponible</string>
+    <string name="feature_guide_remind">Me le rappeler</string>
+    <string name="feature_guide_reminder_set">Rappel programmé</string>
+    <string name="feature_guide_reminder_title">Ça commence</string>
+    <string name="feature_guide_reminder_message">%1$s commence sur %2$s.</string>
+    <string name="feature_guide_reminder_dismiss">Pas maintenant</string>
 </resources>

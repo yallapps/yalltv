@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.yallapps.yalltv.domain.model.Reminder
+import com.yallapps.yalltv.domain.repository.ReminderRepository
 
 data class GuideMappingUiState(val query: String, val candidates: List<GuideChannel>, val current: String?)
 
@@ -64,7 +66,18 @@ class GuideViewModel @Inject constructor(
     private val mappingRepository: GuideMappingRepository,
     sourceRepository: SourceRepository,
     clock: Clock,
+    private val reminderRepository: ReminderRepository,
 ) : ViewModel() {
+
+    /** Keys of the programmes with a reminder (bell in the guide). */
+    val reminderKeys: StateFlow<Set<String>> = reminderRepository.reminders
+        .map { list -> list.mapTo(mutableSetOf()) { it.key } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    fun toggleReminder(channel: LiveChannel, programme: Programme) {
+        if (programme.startMillis <= System.currentTimeMillis()) return
+        viewModelScope.launch { reminderRepository.toggle(Reminder(channel.id, channel.name, programme.title, programme.startMillis)) }
+    }
 
     private val ticker = minuteTicker(clock).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
     private val filter = savedStateHandle.getStateFlow(KEY_FILTER, ChannelFilterCodec.encode(ChannelFilter.All))

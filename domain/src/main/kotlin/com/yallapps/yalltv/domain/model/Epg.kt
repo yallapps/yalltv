@@ -42,3 +42,12 @@ sealed interface EpgSyncState {
 }
 
 enum class EpgOverrideError { INVALID_URL, UNSUPPORTED_URL }
+
+/** A "remind me" set from the guide on an upcoming programme. */
+data class Reminder(val channelId: Long, val channelName: String, val programmeTitle: String, val startMillis: Long) {
+    val key: String get() = keyOf(channelId, startMillis)
+
+    companion object {
+        fun keyOf(channelId: Long, startMillis: Long) = "$channelId:$startMillis"
+    }
+}

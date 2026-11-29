@@ -102,7 +102,7 @@ class WatchNextPublisher @Inject constructor(
     }
 }
 
-/** `yalltv://play/<movie|episode>/<id>` links used by the TV home screen. */
+/** `yalltv://play/<movie|episode|live>/<id>` links (TV home screen, reminder notifications). */
 object DeepLink {
     const val SCHEME = "yalltv"
     private const val HOST_PLAY = "play"
@@ -122,6 +122,7 @@ object DeepLink {
         val type = when (segments[0]) {
             "movie" -> ContentType.MOVIE
             "episode" -> ContentType.EPISODE
+            "live" -> ContentType.LIVE
             else -> return null
         }
         val id = segments[1].toLongOrNull()?.takeIf { it > 0 } ?: return null

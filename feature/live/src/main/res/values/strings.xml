@@ -45,4 +45,9 @@
     <string name="feature_guide_yesterday">Yesterday</string>
     <string name="feature_guide_replay">Replay</string>
     <string name="feature_guide_replay_hint">Replay available</string>
+    <string name="feature_guide_remind">Remind me</string>
+    <string name="feature_guide_reminder_set">Reminder set</string>
+    <string name="feature_guide_reminder_title">Starting now</string>
+    <string name="feature_guide_reminder_message">%1$s is starting on %2$s.</string>
+    <string name="feature_guide_reminder_dismiss">Not now</string>
 </resources>

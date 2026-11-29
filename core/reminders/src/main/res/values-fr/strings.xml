@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Rappels d’émissions</string>
+    <string name="reminders_starting">Commence maintenant sur %1$s</string>
+</resources>
