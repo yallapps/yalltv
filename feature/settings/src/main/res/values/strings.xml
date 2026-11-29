@@ -87,4 +87,6 @@
     <string name="appearance_text_default">Default</string>
     <string name="appearance_text_large">Large</string>
     <string name="appearance_text_extra_large">Extra large</string>
+    <string name="feature_settings_downloads">Downloads</string>
+    <string name="feature_settings_downloads_summary">Movies saved on this device to watch without a connection.</string>
 </resources>

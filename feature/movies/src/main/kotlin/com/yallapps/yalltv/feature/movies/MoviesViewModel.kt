@@ -24,6 +24,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.yallapps.yalltv.domain.model.DownloadItem
+import com.yallapps.yalltv.domain.model.DownloadStatus
+import com.yallapps.yalltv.domain.repository.DownloadRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 
 data class MoviesUiState(
     val loading: Boolean = true,
@@ -71,19 +76,39 @@ class MoviesViewModel @Inject constructor(
     }
 }
 
-data class MovieDetailsUiState(val loading: Boolean = true, val movie: Movie? = null)
+data class MovieDetailsUiState(val loading: Boolean = true, val movie: Movie? = null, val download: DownloadItem? = null, val downloadFailed: Boolean = false)
 
 @HiltViewModel
 class MovieDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val vodRepository: VodRepository,
+    private val downloads: DownloadRepository,
 ) : ViewModel() {
 
     private val movieId = savedStateHandle.toRoute<MovieDetailsRoute>().movieId
+    private val downloadFailed = MutableStateFlow(false)
 
-    val uiState: StateFlow<MovieDetailsUiState> = vodRepository.observeMovie(movieId)
-        .map { MovieDetailsUiState(loading = false, movie = it) }
+    val uiState: StateFlow<MovieDetailsUiState> = combine(
+        vodRepository.observeMovie(movieId),
+        downloads.downloads.map { list -> list.firstOrNull { it.type == ContentType.MOVIE && it.contentId == movieId } },
+        downloadFailed,
+    ) { movie, download, failed -> MovieDetailsUiState(loading = false, movie = movie, download = download, downloadFailed = failed) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MovieDetailsUiState())
+
+    /** Download / pause / resume / delete, depending on where the download stands. */
+    fun onDownload() {
+        val movie = uiState.value.movie ?: return
+        val current = uiState.value.download
+        when (current?.status) {
+            null, DownloadStatus.FAILED -> viewModelScope.launch {
+                if (current != null) downloads.remove(ContentType.MOVIE, movieId)
+                downloadFailed.value = !downloads.start(ContentType.MOVIE, movieId, movie.name, movie.year?.toString(), movie.posterUrl)
+            }
+            DownloadStatus.DOWNLOADING, DownloadStatus.QUEUED -> downloads.pause(ContentType.MOVIE, movieId)
+            DownloadStatus.PAUSED -> downloads.resume(ContentType.MOVIE, movieId)
+            DownloadStatus.COMPLETED -> downloads.remove(ContentType.MOVIE, movieId)
+        }
+    }
 
     init {
         // Plot and duration are fetched on demand from Xtream panels; best effort.

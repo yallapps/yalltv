@@ -53,6 +53,8 @@ import com.yallapps.yalltv.feature.settings.supportScreen
 import com.yallapps.yalltv.feature.settings.updates.UpdatePrompt
 import com.yallapps.yalltv.feature.live.ReminderPrompt
 import com.yallapps.yalltv.feature.sources.AddSourceRoute
+import com.yallapps.yalltv.feature.movies.DownloadsRoute
+import com.yallapps.yalltv.feature.movies.downloadsScreen
 import com.yallapps.yalltv.feature.sources.SendFromPhoneRoute
 import com.yallapps.yalltv.feature.sources.SourceDiagnosticsRoute
 import com.yallapps.yalltv.feature.sources.SourceGuideRoute
@@ -165,7 +167,9 @@ fun YallNavHost(
             onManageProfiles = { navController.navigate(ManageProfilesRoute) { launchSingleTop = true } },
             onOpenParental = { navController.navigate(ParentalRoute) { launchSingleTop = true } },
             onOpenPersonalization = { navController.navigate(PersonalizationRoute) { launchSingleTop = true } },
+            onOpenDownloads = { navController.navigate(DownloadsRoute) { launchSingleTop = true } },
         )
+        downloadsScreen(formFactor, onPlay = { type, id -> playVod(type, id, false) })
         profileScreens(
             formFactor = formFactor,
             onProfileChosen = {

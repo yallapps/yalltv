@@ -13,6 +13,8 @@ versioning: [SemVer](https://semver.org/).
   remote's Search key opens YallTV search from any screen.
 - **Reminders** from the guide: OK (or a tap) on an upcoming programme sets a reminder, marked with a bell.
   When it starts, YallTV offers to watch it if the app is open, and phones also get a notification.
+- **Downloads** of movies (Download on a movie, then Settings › Downloads): saved on the device over Wi-Fi or
+  Ethernet with a progress notification, paused, resumed or deleted, and played without a connection.
 
 ## [0.6.0] — First public release
 

@@ -87,4 +87,6 @@
     <string name="appearance_text_default">Normale</string>
     <string name="appearance_text_large">Grande</string>
     <string name="appearance_text_extra_large">Très grande</string>
+    <string name="feature_settings_downloads">Téléchargements</string>
+    <string name="feature_settings_downloads_summary">Films enregistrés sur cet appareil pour les regarder sans connexion.</string>
 </resources>

@@ -232,3 +232,11 @@ window (no exact-alarm permission) whose receiver posts a notification that open
 alarms are set again after a reboot. Android TV hides most notifications, so while the app runs a 15-second ticker
 emits due reminders and an app-wide prompt offers to watch the channel. The notification permission (Android 13+)
 is asked when the first reminder is set.
+
+### ADR-029 — Offline downloads with Media3
+**Decision.** Movies are downloaded with Media3's `DownloadManager` (progressive files and HLS) into one
+app-private `SimpleCache` that is never evicted, run by a `DownloadService` foreground service (dataSync) with
+Media3's progress notification, on unmetered networks only. Titles and posters travel in the request data so the
+Downloads screen works offline. The VOD player still resolves the content first (parental rules), then plays a
+completed download from the cache instead of the network. The resolved URL can embed Xtream credentials; it stays in
+Media3's app-private download index, like the credentials themselves stay in app storage.

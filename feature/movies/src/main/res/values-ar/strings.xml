@@ -15,4 +15,17 @@
     <string name="feature_movies_resume">استئناف</string>
     <string name="feature_movies_restart">البدء من جديد</string>
     <string name="feature_movies_progress">تمت مشاهدة %1$s من %2$s</string>
+    <string name="downloads_title">التنزيلات</string>
+    <string name="downloads_subtitle">أفلام محفوظة على هذا الجهاز لمشاهدتها دون اتصال. يتم التنزيل عبر Wi-Fi أو Ethernet فقط.</string>
+    <string name="downloads_empty_title">لا توجد تنزيلات بعد</string>
+    <string name="downloads_empty_message">افتح فيلمًا واختر تنزيل لمشاهدته لاحقًا دون اتصال.</string>
+    <string name="downloads_download">تنزيل</string>
+    <string name="downloads_unavailable">تعذّر التنزيل</string>
+    <string name="downloads_queued">بانتظار Wi-Fi…</string>
+    <string name="downloads_progress">جارٍ التنزيل… %1$d%%</string>
+    <string name="downloads_paused">متوقف مؤقتًا · استئناف</string>
+    <string name="downloads_delete">تم التنزيل · حذف</string>
+    <string name="downloads_retry">فشل · إعادة المحاولة</string>
+    <string name="downloads_play">تشغيل</string>
+    <string name="downloads_remove">حذف</string>
 </resources>

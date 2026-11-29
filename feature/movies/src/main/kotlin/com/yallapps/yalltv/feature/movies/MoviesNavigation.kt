@@ -49,6 +49,8 @@ import com.yallapps.yalltv.core.designsystem.icon.YallIcons
 import com.yallapps.yalltv.core.designsystem.theme.YallSpacing
 import com.yallapps.yalltv.core.designsystem.theme.YallTheme
 import com.yallapps.yalltv.domain.model.Movie
+import com.yallapps.yalltv.domain.model.DownloadItem
+import com.yallapps.yalltv.domain.model.DownloadStatus
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -102,7 +104,7 @@ fun NavGraphBuilder.moviesScreens(
     composable<MovieDetailsRoute> {
         val viewModel: MovieDetailsViewModel = hiltViewModel()
         val state by viewModel.uiState.collectAsStateWithLifecycle()
-        MovieDetailsScreen(state, isTv, onPlay = { fromStart -> state.movie?.let { onPlay(it.id, fromStart) } })
+        MovieDetailsScreen(state, isTv, onPlay = { fromStart -> state.movie?.let { onPlay(it.id, fromStart) } }, onDownload = viewModel::onDownload)
     }
 }
 
@@ -115,7 +117,7 @@ private fun Movie.toPosterItem() = PosterItem(
 )
 
 @Composable
-internal fun MovieDetailsScreen(state: MovieDetailsUiState, isTv: Boolean, onPlay: (fromStart: Boolean) -> Unit) {
+internal fun MovieDetailsScreen(state: MovieDetailsUiState, isTv: Boolean, onPlay: (fromStart: Boolean) -> Unit, onDownload: () -> Unit = {}) {
     val movie = state.movie
     val padding = if (isTv) Modifier.tvSafePadding() else Modifier.padding(YallSpacing.md)
     when {
@@ -167,9 +169,28 @@ internal fun MovieDetailsScreen(state: MovieDetailsUiState, isTv: Boolean, onPla
                         icon = YallIcons.Play,
                     )
                 }
+                AdaptiveButton(
+                    downloadLabel(state.download, state.downloadFailed),
+                    onDownload,
+                    isTv,
+                    Modifier.testTag("movie_download"),
+                    style = ActionStyle.Secondary,
+                    icon = YallIcons.Download,
+                )
             }
             LaunchedEffect(movie.id) { runCatching { focus.requestFocus() } }
             }
         }
     }
+}
+
+/** Label of the download button, which also says where the download stands. */
+@Composable
+internal fun downloadLabel(download: DownloadItem?, failed: Boolean = false): String = when (download?.status) {
+    null -> stringResource(if (failed) R.string.downloads_unavailable else R.string.downloads_download)
+    DownloadStatus.QUEUED -> stringResource(R.string.downloads_queued)
+    DownloadStatus.DOWNLOADING -> stringResource(R.string.downloads_progress, (download.progress * 100).toInt())
+    DownloadStatus.PAUSED -> stringResource(R.string.downloads_paused)
+    DownloadStatus.COMPLETED -> stringResource(R.string.downloads_delete)
+    DownloadStatus.FAILED -> stringResource(R.string.downloads_retry)
 }

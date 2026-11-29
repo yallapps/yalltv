@@ -101,6 +101,15 @@ internal fun SettingsMobileScreen(state: SettingsUiState, updates: UpdatesSectio
                 )
             }
         }
+        item {
+            YallCard(Modifier.fillMaxWidth().testTag("settings_downloads"), onClick = actions.onOpenDownloads) {
+                RowText(
+                    icon = YallIcons.Download,
+                    title = stringResource(R.string.feature_settings_downloads),
+                    subtitle = stringResource(R.string.feature_settings_downloads_summary),
+                )
+            }
+        }
 
         item { SectionLabel(stringResource(R.string.feature_settings_section_display), Modifier.padding(top = YallSpacing.md)) }
         item {

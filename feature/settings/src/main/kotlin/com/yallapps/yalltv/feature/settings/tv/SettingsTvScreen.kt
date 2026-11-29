@@ -88,6 +88,15 @@ internal fun SettingsTvScreen(state: SettingsUiState, updates: UpdatesSection, a
                 modifier = Modifier.widthIn(max = 880.dp),
             )
         }
+        item {
+            TvListRow(
+                title = stringResource(R.string.feature_settings_downloads),
+                subtitle = stringResource(R.string.feature_settings_downloads_summary),
+                icon = YallIcons.Download,
+                onClick = actions.onOpenDownloads,
+                modifier = Modifier.widthIn(max = 880.dp).testTag("settings_downloads"),
+            )
+        }
 
         item { SectionSpacer(stringResource(R.string.feature_settings_section_display)) }
         item {

@@ -41,6 +41,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
+import com.yallapps.yalltv.core.player.offline.OfflineMedia
 
 /**
  * Full-screen player for a movie, an episode or a replay. [type] is a [ContentType] name, or [REPLAY]:
@@ -98,6 +99,7 @@ class VodPlayerViewModel @Inject constructor(
     private val parentalRepository: ParentalRepository,
     private val personalization: PersonalizationRepository,
     @ApplicationScope private val applicationScope: CoroutineScope,
+    private val offline: OfflineMedia,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<VodPlayerRoute>()
@@ -245,7 +247,9 @@ class VodPlayerViewModel @Inject constructor(
                 }
                 val start = if (fromStart || replay) 0L else vodRepository.progress(type, contentId)?.takeIf { it.resumable }?.positionMillis ?: 0L
                 savedStateHandle[KEY_STARTED] = true
-                player.setMediaSource(playerFactory.mediaSource(source), start)
+                // A downloaded copy plays from the device (no network); parental rules were checked by the resolver.
+                val downloaded = if (replay) null else offline.completed(type, contentId)
+                player.setMediaSource(downloaded?.let(offline::mediaSource) ?: playerFactory.mediaSource(source), start)
                 player.prepare()
                 player.playWhenReady = true
             } catch (e: PlaybackResolutionException) {

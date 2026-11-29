@@ -36,4 +36,5 @@ object YallIcons {
     @DrawableRes val Lock = R.drawable.ic_yall_lock
     @DrawableRes val Mic = R.drawable.ic_yall_mic
     @DrawableRes val Bell = R.drawable.ic_yall_bell
+    @DrawableRes val Download = R.drawable.ic_yall_download
 }

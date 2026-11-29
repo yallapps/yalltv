@@ -66,6 +66,7 @@ dependencies {
     implementation(projects.core.companion)
     implementation(projects.core.tvhome)
     implementation(projects.core.reminders)
+    implementation(projects.core.player) // offline downloads (DownloadRepository binding)
     implementation(projects.domain)
 
     implementation(projects.feature.home)

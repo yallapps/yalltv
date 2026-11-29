@@ -87,4 +87,6 @@
     <string name="appearance_text_default">افتراضي</string>
     <string name="appearance_text_large">كبير</string>
     <string name="appearance_text_extra_large">كبير جدًا</string>
+    <string name="feature_settings_downloads">التنزيلات</string>
+    <string name="feature_settings_downloads_summary">أفلام محفوظة على هذا الجهاز لمشاهدتها دون اتصال.</string>
 </resources>
