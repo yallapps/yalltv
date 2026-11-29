@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yall_loading">جارٍ التحميل</string>
+    <string name="yall_state_on">مفعّل</string>
+    <string name="yall_state_off">متوقف</string>
+    <string name="yall_profile_default_name">الملف الشخصي الرئيسي</string>
+    <string name="yall_pin_cancel">إلغاء</string>
+    <string name="yall_pin_erase">مسح</string>
+    <string name="yall_pin_title">رمز PIN للرقابة الأبوية</string>
+    <string name="yall_pin_message">أدخل رمز PIN للرقابة الأبوية للمتابعة.</string>
+    <string name="yall_pin_wrong">رمز PIN غير صحيح (المحاولات المتبقية: %1$d).</string>
+    <string name="yall_pin_locked_out">محاولات كثيرة جدًا. أعد المحاولة بعد دقيقة.</string>
+</resources>

@@ -10,6 +10,8 @@ versioning: [SemVer](https://semver.org/).
   device); five **accent colours** (violet, blue, teal, amber, rose); four **text sizes**.
 - **Simple mode** per profile (Settings › Personalisation): Home shows six large tiles only (live TV, guide,
   movies, series, search, settings).
+- **Arabic** translation with a right-to-left layout. On Android 13 and later, Settings › Apps › YallTV › Language
+  lets you choose English, French or Arabic for YallTV alone.
 
 ## [0.6.0] — First public release
 

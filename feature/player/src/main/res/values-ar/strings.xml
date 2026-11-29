@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_play">تشغيل</string>
+    <string name="player_pause">إيقاف مؤقت</string>
+    <string name="player_previous">السابق</string>
+    <string name="player_next">التالي</string>
+    <string name="player_favorite">إضافة للمفضلة</string>
+    <string name="player_unfavorite">إزالة من المفضلة</string>
+    <string name="player_audio">الصوت</string>
+    <string name="player_subtitles">الترجمة</string>
+    <string name="player_subtitles_off">متوقفة</string>
+    <string name="player_aspect_fit">ملاءمة</string>
+    <string name="player_aspect_fill">تمديد</string>
+    <string name="player_aspect_zoom">تكبير</string>
+    <string name="player_position">القناة %1$d من %2$d</string>
+    <string name="player_live">مباشر</string>
+    <string name="player_on_next">التالي %1$s · %2$s</string>
+    <string name="player_remaining">−%1$s</string>
+    <string name="player_retrying">انقطع الاتصال، جارٍ إعادة المحاولة (%1$d/3)…</string>
+    <string name="player_retry">إعادة المحاولة</string>
+    <string name="player_back">رجوع</string>
+    <string name="player_error_title">تعذّر تشغيل هذه القناة</string>
+    <string name="player_error_network">تعذّر الوصول إلى البث. تحقّق من اتصالك وأعد المحاولة.</string>
+    <string name="player_error_access_denied">رفض مزوّدك الوصول إلى هذا البث (الحساب أو الاشتراك أو حد الاتصالات).</string>
+    <string name="player_error_not_found">لم يعد هذا البث متاحًا لدى مزوّدك. قد يفيد تحديث المصدر.</string>
+    <string name="player_error_server">أبلغ خادم مزوّدك عن خطأ. أعد المحاولة لاحقًا.</string>
+    <string name="player_error_unsupported">يستخدم هذا البث صيغة أو ترميزًا لا يستطيع هذا الجهاز تشغيله.</string>
+    <string name="player_error_credentials">بيانات الاعتماد المحفوظة لهذا المصدر مفقودة. أضف المصدر من جديد.</string>
+    <string name="player_error_parental_pin">هذا المحتوى محمي بالرقابة الأبوية. أدخل رمز PIN لمشاهدته.</string>
+    <string name="player_error_parental_blocked">هذا المحتوى غير متاح في ملف الأطفال.</string>
+    <string name="player_error_unknown">حدث خطأ غير متوقع في التشغيل.</string>
+    <string name="player_rewind">−10 ث</string>
+    <string name="player_forward">+10 ث</string>
+    <string name="player_next_episode">الحلقة التالية</string>
+    <string name="player_up_next">التالي</string>
+    <string name="player_episode_label">م%1$d ح%2$d · %3$s</string>
+    <string name="player_auto_next">يبدأ بعد %1$d ث</string>
+    <string name="player_play_next">شغّل الآن</string>
+    <string name="player_finished">لقد أنهيت مشاهدة هذا العمل.</string>
+    <string name="player_watch_again">شاهد مجددًا</string>
+    <string name="player_sleep_timer">مؤقّت النوم</string>
+    <string name="player_sleep_in">النوم بعد %1$d د</string>
+    <string name="player_sleep_ended">أوقف مؤقّت النوم التشغيل.</string>
+    <string name="player_resume">استئناف</string>
+</resources>

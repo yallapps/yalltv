@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_search_title">بحث</string>
+    <string name="feature_search_hint">قناة أو فيلم أو مسلسل أو برنامج</string>
+    <string name="feature_search_empty_title">لا شيء للبحث عنه بعد</string>
+    <string name="feature_search_empty_message">أضف مصدرًا أولًا: يشمل البحث قنواته وفئاته.</string>
+    <string name="feature_search_prompt_title">ابحث عن قناة</string>
+    <string name="feature_search_prompt_message">اكتب حرفين على الأقل. لا فرق بين الحروف الكبيرة والصغيرة أو علامات التشكيل.</string>
+    <string name="feature_search_no_result_title">لا توجد نتيجة لـ “%1$s”</string>
+    <string name="feature_search_no_result_message">جرّب اسمًا أقصر أو مختلفًا.</string>
+    <string name="feature_search_categories">الفئات</string>
+    <string name="feature_search_channels">القنوات</string>
+    <string name="feature_search_movies">الأفلام</string>
+    <string name="feature_search_series">المسلسلات</string>
+    <string name="feature_search_programmes">البرامج القادمة</string>
+    <plurals name="feature_search_category_count">
+        <item quantity="zero">%d قناة</item>
+        <item quantity="one">%d قناة</item>
+        <item quantity="two">%d قناتان</item>
+        <item quantity="few">%d قنوات</item>
+        <item quantity="many">%d قناة</item>
+        <item quantity="other">%d قناة</item>
+    </plurals>
+</resources>

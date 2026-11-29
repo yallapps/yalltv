@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_title">الإعدادات</string>
+    <string name="feature_settings_section_sources">المحتوى</string>
+    <string name="feature_settings_manage_sources">إدارة المصادر</string>
+    <string name="feature_settings_manage_sources_summary">أضف قوائم التشغيل والحسابات أو حدّثها أو احذفها.</string>
+    <string name="feature_settings_profiles">الملفات الشخصية</string>
+    <string name="feature_settings_parental">الرقابة الأبوية</string>
+    <string name="feature_settings_personalization">التخصيص</string>
+    <string name="feature_settings_personalization_summary">شاشة البدء ولغتا الصوت والترجمة وتنسيق الصورة وترتيب الفئات لهذا الملف الشخصي.</string>
+    <string name="feature_settings_parental_summary">رمز PIN وملفات الأطفال ومحتوى البالغين والفئات المقفلة.</string>
+    <string name="feature_settings_profiles_summary">أنشئ ملفات شخصية لكلٍّ منها مفضلته وسجلّه ونقاط استئناف المشاهدة.</string>
+    <string name="feature_settings_section_display">العرض</string>
+    <string name="feature_settings_section_support">الدعم</string>
+    <string name="feature_settings_support">ادعم YallTV</string>
+    <string name="feature_settings_support_summary">YallTV مجاني. التبرع يساعد على استمراره.</string>
+    <string name="feature_settings_section_privacy">الخصوصية</string>
+    <string name="feature_settings_section_about">حول</string>
+
+    <string name="feature_settings_reduce_motion">تقليل الحركة</string>
+    <string name="feature_settings_reduce_motion_summary">يوقف تكبير العنصر المحدّد والحركات الزخرفية.</string>
+
+
+    <string name="feature_settings_privacy_summary">لا يتطلب YallTV حسابًا ولا يعرض إعلانات ولا يجمع إحصاءات الاستخدام: لا يُرسل أي شيء إلى YallApps. تبقى قوائم التشغيل والقنوات وبيانات الاعتماد على هذا الجهاز (تُشفَّر بيانات الاعتماد باستخدام Android Keystore)، ولا يتصل التطبيق إلا بعناوين مصادرك وأدلتك، إضافةً إلى قراءة يومية اختيارية واحدة لملف عام على yallapps.github.io للبحث عن التحديثات.</string>
+
+    <string name="feature_settings_section_updates">التحديثات</string>
+    <string name="update_auto_check">البحث عن التحديثات تلقائيًا</string>
+    <string name="update_auto_check_summary">مرة في اليوم، يقرأ YallTV ملفًا عامًا على yallapps.github.io. لا يُرسل أي شيء عنك.</string>
+    <string name="update_row_title">البحث عن تحديثات</string>
+    <string name="update_row_idle">اختر للتحقق الآن.</string>
+    <string name="update_row_checking">جارٍ التحقق…</string>
+    <string name="update_row_up_to_date">YallTV محدّث.</string>
+    <string name="update_row_check_failed">تعذّر البحث عن التحديثات. يرجى المحاولة لاحقًا.</string>
+    <string name="update_row_available">الإصدار %1$s متاح. اختر لتثبيته.</string>
+    <string name="update_row_installing">مثبّت التطبيقات مفتوح. اختر لفتحه مجددًا.</string>
+    <string name="update_available_title">تحديث متاح</string>
+    <string name="update_available_message">YallTV %1$s متاح. يتم الاحتفاظ بمصادرك ومفضلتك وإعداداتك.</string>
+    <string name="update_downloading">جارٍ التنزيل… %1$d%%</string>
+    <string name="update_download_failed">فشل التنزيل. تحقّق من اتصالك وأعد المحاولة.</string>
+    <string name="update_checksum_failed">لم ينجح الملف الذي تم تنزيله في فحص الأمان وتم حذفه. يرجى المحاولة مرة أخرى.</string>
+    <string name="update_permission_title">السماح بالتحديثات</string>
+    <string name="update_permission_message">اسمح لـ YallTV بتثبيت التطبيقات في الشاشة التي فُتحت للتو، ثم عد واختر «تثبيت».</string>
+    <string name="update_install_failed">تعذّر فتح مثبّت النظام. يرجى المحاولة مرة أخرى.</string>
+    <string name="update_action_update">تحديث</string>
+    <string name="update_action_later">لاحقًا</string>
+    <string name="update_action_hide">إخفاء</string>
+    <string name="update_action_retry">إعادة المحاولة</string>
+    <string name="update_action_close">إغلاق</string>
+    <string name="update_action_install">تثبيت</string>
+    <string name="feature_settings_clear_data">حذف جميع البيانات المحلية</string>
+    <string name="feature_settings_clear_data_summary">يزيل المصادر وبيانات الاعتماد المحفوظة والتفضيلات من هذا الجهاز.</string>
+    <string name="feature_settings_clear_confirm_title">حذف جميع البيانات المحلية؟</string>
+    <string name="feature_settings_clear_confirm_message">ستتم إزالة جميع المصادر وبيانات الاعتماد المحفوظة والتفضيلات نهائيًا من هذا الجهاز. لا يمكن التراجع عن ذلك.</string>
+    <string name="feature_settings_clear_confirm_action">حذف</string>
+    <string name="feature_settings_clear_in_progress">جارٍ الحذف…</string>
+    <string name="feature_settings_clear_done">تم حذف جميع البيانات المحلية.</string>
+    <string name="feature_settings_clear_failed">تعذّر حذف بعض البيانات. يرجى المحاولة مرة أخرى.</string>
+
+    <string name="feature_settings_about">حول YallTV</string>
+    <string name="feature_settings_version">YallTV %1$s (الإصدار %2$d)</string>
+    <string name="feature_settings_about_message">YallTV من YallApps مشغّل وسائط. لا يوفّر ولا يستضيف ولا يبيع أي قناة أو اشتراك أو محتوى. أنت المسؤول عن إضافة المصادر التي يحق لك الوصول إليها فقط.</string>
+    <string name="feature_settings_cancel">إلغاء</string>
+    <string name="feature_settings_ok">موافق</string>
+    <string name="feature_settings_close">إغلاق</string>
+
+    <string name="support_title">ادعم YallTV</string>
+    <string name="support_subtitle">مجاني، بلا إعلانات وبلا اشتراك.</string>
+    <string name="support_message">يُطوَّر YallTV بشكل مستقل. إذا أعجبك، فإن تبرعك يساعد في تغطية وقت التطوير والميزات الجديدة. التبرعات طوعية ولا تفتح أي ميزة: تبقى جميع الميزات مجانية للجميع.</string>
+    <string name="support_scan">امسح الرمز بهاتفك للتبرع.</string>
+    <string name="support_qr">رمز QR لصفحة التبرع عبر %1$s</string>
+    <string name="support_donate_with">تبرّع عبر %1$s</string>
+    <string name="support_not_configured">روابط التبرع قادمة قريبًا. شكرًا لاستخدامك YallTV!</string>
+
+    <string name="appearance_theme">المظهر</string>
+    <string name="appearance_theme_dark">منتصف الليل (داكن)</string>
+    <string name="appearance_theme_black">أسود (OLED)</string>
+    <string name="appearance_theme_light">فاتح</string>
+    <string name="appearance_theme_system">تلقائي (حسب إعداد الجهاز)</string>
+    <string name="appearance_accent">لون التمييز</string>
+    <string name="appearance_accent_violet">بنفسجي</string>
+    <string name="appearance_accent_blue">أزرق</string>
+    <string name="appearance_accent_teal">أخضر مزرق</string>
+    <string name="appearance_accent_amber">كهرماني</string>
+    <string name="appearance_accent_rose">وردي</string>
+    <string name="appearance_text_size">حجم النص</string>
+    <string name="appearance_text_small">صغير</string>
+    <string name="appearance_text_default">افتراضي</string>
+    <string name="appearance_text_large">كبير</string>
+    <string name="appearance_text_extra_large">كبير جدًا</string>
+</resources>

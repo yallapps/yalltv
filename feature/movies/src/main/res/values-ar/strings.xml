@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_movies_title">الأفلام</string>
+    <string name="feature_movies_tv_hint">اختر فئة من اليسار، ثم اختر فيلمًا.</string>
+    <string name="feature_movies_empty_title">لا توجد أفلام بعد</string>
+    <string name="feature_movies_empty_message">أضف أحد مصادرك الخاصة: ستُعرض هنا الأفلام التي يوفّرها.</string>
+    <string name="feature_movies_add_source">إضافة مصدر</string>
+    <string name="feature_movies_all">كل الأفلام</string>
+    <string name="feature_movies_importing">جارٍ استيراد مصادرك…</string>
+    <string name="feature_movies_category_empty_title">لا توجد أفلام هنا</string>
+    <string name="feature_movies_category_empty_message">مصادرك لا توفّر أفلامًا في هذه الفئة.</string>
+    <string name="feature_movies_missing_title">الفيلم غير متاح</string>
+    <string name="feature_movies_missing_message">لم يعد مصدرك يوفّره. حدّث المصدر أو اختر فيلمًا آخر.</string>
+    <string name="feature_movies_play">تشغيل</string>
+    <string name="feature_movies_resume">استئناف</string>
+    <string name="feature_movies_restart">البدء من جديد</string>
+    <string name="feature_movies_progress">تمت مشاهدة %1$s من %2$s</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_series_title">المسلسلات</string>
+    <string name="feature_series_tv_hint">اختر فئة من اليسار، ثم اختر مسلسلًا.</string>
+    <string name="feature_series_empty_title">لا توجد مسلسلات بعد</string>
+    <string name="feature_series_empty_message">أضف أحد مصادرك الخاصة: ستُعرض هنا مسلسلاته وفصوله وحلقاته.</string>
+    <string name="feature_series_add_source">إضافة مصدر</string>
+    <string name="feature_series_all">كل المسلسلات</string>
+    <string name="feature_series_importing">جارٍ استيراد مصادرك…</string>
+    <string name="feature_series_category_empty_title">لا توجد مسلسلات هنا</string>
+    <string name="feature_series_category_empty_message">مصادرك لا توفّر مسلسلات في هذه الفئة.</string>
+    <string name="feature_series_missing_title">المسلسل غير متاح</string>
+    <string name="feature_series_missing_message">لم يعد مصدرك يوفّره. حدّث المصدر أو اختر مسلسلًا آخر.</string>
+    <string name="feature_series_season">الموسم %1$d</string>
+    <plurals name="feature_series_season_count">
+        <item quantity="zero">%1$d موسم</item>
+        <item quantity="one">%1$d موسم</item>
+        <item quantity="two">%1$d موسمان</item>
+        <item quantity="few">%1$d مواسم</item>
+        <item quantity="many">%1$d موسمًا</item>
+        <item quantity="other">%1$d موسم</item>
+    </plurals>
+    <string name="feature_series_play">تشغيل م%1$d ح%2$d</string>
+    <string name="feature_series_resume">استئناف م%1$d ح%2$d</string>
+    <string name="feature_series_loading_episodes">جارٍ تحميل الحلقات…</string>
+    <string name="feature_series_episodes_failed">تعذّر تحميل الحلقات من مصدرك. تحقّق من اتصالك وأعد المحاولة.</string>
+    <string name="feature_series_retry">إعادة المحاولة</string>
+    <string name="feature_series_no_episodes">لا يعرض مصدرك أي حلقة لهذا المسلسل.</string>
+    <string name="feature_series_watched">تمت المشاهدة</string>
+</resources>

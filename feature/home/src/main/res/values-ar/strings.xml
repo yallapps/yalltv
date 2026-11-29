@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_home_tagline">محتواك. شاشتك. تجربتك.</string>
+    <string name="feature_home_browse">تصفّح</string>
+    <string name="feature_home_shortcut_live">البث المباشر</string>
+    <string name="feature_home_shortcut_movies">الأفلام</string>
+    <string name="feature_home_shortcut_series">المسلسلات</string>
+    <string name="feature_home_shortcut_sources">المصادر</string>
+    <string name="feature_home_shortcut_support">ادعم YallTV</string>
+    <string name="feature_home_add_source">إضافة مصدر</string>
+    <string name="feature_home_recent">شوهد مؤخرًا</string>
+    <string name="feature_home_continue">متابعة المشاهدة</string>
+    <string name="feature_home_shortcut_guide">الدليل</string>
+    <string name="feature_home_shortcut_search">بحث</string>
+    <string name="feature_home_shortcut_settings">الإعدادات</string>
+    <string name="feature_home_overline_continue">متابعة المشاهدة</string>
+    <string name="feature_home_overline_welcome">أهلًا بك</string>
+    <string name="feature_home_resume">استئناف</string>
+    <string name="feature_home_watch_live">شاهد البث المباشر</string>
+    <string name="feature_home_live_badge">مباشر</string>
+    <plurals name="feature_home_remaining">
+        <item quantity="zero">متبقٍّ %d دقيقة</item>
+        <item quantity="one">متبقٍّ %d دقيقة</item>
+        <item quantity="two">متبقٍّ %d دقيقتان</item>
+        <item quantity="few">متبقٍّ %d دقائق</item>
+        <item quantity="many">متبقٍّ %d دقيقة</item>
+        <item quantity="other">متبقٍّ %d دقيقة</item>
+    </plurals>
+    <string name="feature_home_status_loading">جارٍ تحميل مكتبتك…</string>
+    <string name="feature_home_status_no_source">لم يتم إعداد أي مصدر بعد. يشغّل YallTV فقط المصادر المصرّح لك باستخدامها.</string>
+    <plurals name="feature_home_status_sources">
+        <item quantity="zero">%d مصدر مُعدّ</item>
+        <item quantity="one">%d مصدر مُعدّ</item>
+        <item quantity="two">%d مصدران مُعدّان</item>
+        <item quantity="few">%d مصادر مُعدّة</item>
+        <item quantity="many">%d مصدرًا مُعدًّا</item>
+        <item quantity="other">%d مصدر مُعدّ</item>
+    </plurals>
+</resources>
