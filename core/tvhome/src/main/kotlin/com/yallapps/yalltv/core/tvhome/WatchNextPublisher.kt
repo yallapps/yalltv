@@ -5,6 +5,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.BaseColumns
+import android.media.tv.TvContract
+import androidx.annotation.RequiresApi
 import androidx.tvprovider.media.tv.TvContractCompat
 import androidx.tvprovider.media.tv.WatchNextProgram
 import com.yallapps.yalltv.core.common.ApplicationScope
@@ -51,12 +53,13 @@ class WatchNextPublisher @Inject constructor(
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
 
+    @RequiresApi(Build.VERSION_CODES.O)
     private fun sync(items: List<ContinueWatchingItem>) {
         val resolver = context.contentResolver
         // The provider only returns this app's own rows.
         val existing = mutableMapOf<String, Long>()
         // Columns are read directly: WatchNextProgram's getter for the internal id is library-private.
-        val projection = arrayOf(BaseColumns._ID, TvContractCompat.WatchNextPrograms.COLUMN_INTERNAL_PROVIDER_ID)
+        val projection = arrayOf(BaseColumns._ID, TvContract.WatchNextPrograms.COLUMN_INTERNAL_PROVIDER_ID)
         resolver.query(TvContractCompat.WatchNextPrograms.CONTENT_URI, projection, null, null, null)?.use { cursor ->
             while (cursor.moveToNext()) {
                 val key = cursor.getString(1) ?: continue
