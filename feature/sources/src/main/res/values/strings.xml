@@ -183,4 +183,10 @@
     <string name="guide_settings_extra_current">In use: %1$s</string>
     <string name="guide_settings_extra_remove">Remove</string>
     <string name="guide_settings_extra_help">Only completes channels the main guide leaves empty; it never replaces programmes.</string>
+    <string name="sources_type_stalker">Stalker portal</string>
+    <string name="sources_field_portal">Portal address</string>
+    <string name="sources_field_portal_help">As given by your provider, e.g. http://portal.example:8080/c/</string>
+    <string name="sources_field_mac">MAC address</string>
+    <string name="sources_field_mac_help">The MAC address registered with your provider, e.g. 00:1A:79:12:34:56. Kept encrypted on this device.</string>
+    <string name="sources_error_invalid_mac">This is not a valid MAC address (six pairs of 0-9 and A-F).</string>
 </resources>

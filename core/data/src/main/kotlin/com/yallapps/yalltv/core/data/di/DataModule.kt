@@ -19,6 +19,7 @@ import com.yallapps.yalltv.core.data.repository.SecureParentalRepository
 import com.yallapps.yalltv.core.data.sync.AndroidPlaylistFetcher
 import com.yallapps.yalltv.core.data.sync.DefaultSourceSyncManager
 import com.yallapps.yalltv.core.data.sync.PlaylistFetcher
+import com.yallapps.yalltv.data.stalker.StalkerClient
 import com.yallapps.yalltv.data.xtream.XtreamClient
 import com.yallapps.yalltv.domain.repository.CredentialRepository
 import com.yallapps.yalltv.domain.repository.DiagnosticsRepository
@@ -124,4 +125,11 @@ object ApiModule {
         httpClient: OkHttpClient,
         @Dispatcher(YallDispatcher.IO) ioDispatcher: CoroutineDispatcher,
     ): XtreamClient = XtreamClient(httpClient, ioDispatcher)
+
+    @Provides
+    @Singleton
+    fun provideStalkerClient(
+        httpClient: OkHttpClient,
+        @Dispatcher(YallDispatcher.IO) ioDispatcher: CoroutineDispatcher,
+    ): StalkerClient = StalkerClient(httpClient, ioDispatcher)
 }

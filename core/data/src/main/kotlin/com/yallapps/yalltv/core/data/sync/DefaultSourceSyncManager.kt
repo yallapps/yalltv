@@ -21,6 +21,10 @@ import com.yallapps.yalltv.data.playlist.EpisodeNames
 import com.yallapps.yalltv.data.playlist.M3uContentKind
 import com.yallapps.yalltv.data.playlist.M3uEntry
 import com.yallapps.yalltv.data.playlist.M3uParser
+import com.yallapps.yalltv.data.stalker.StalkerClient
+import com.yallapps.yalltv.data.stalker.StalkerCredentials
+import com.yallapps.yalltv.data.stalker.StalkerErrorKind
+import com.yallapps.yalltv.data.stalker.StalkerException
 import com.yallapps.yalltv.data.xtream.XtreamClient
 import com.yallapps.yalltv.data.xtream.XtreamCredentials
 import com.yallapps.yalltv.data.xtream.XtreamErrorKind
@@ -79,6 +83,8 @@ class DefaultSourceSyncManager @Inject constructor(
     private val epgSync: Provider<DefaultEpgSyncManager>? = null,
     /** Categories hidden in every profile are skipped; null in tests that do not exercise it. */
     private val personalizationDao: PersonalizationDao? = null,
+    /** Null in tests that do not import Stalker portals. */
+    private val stalkerClient: StalkerClient? = null,
 ) : SourceSyncManager {
 
     private val states = MutableStateFlow<Map<Long, ImportState>>(emptyMap())
@@ -128,6 +134,7 @@ class DefaultSourceSyncManager @Inject constructor(
                 SourceType.M3U_URL -> importM3u(source, newGeneration) { playlistFetcher.openUrl(source.location) }
                 SourceType.M3U_FILE -> importM3u(source, newGeneration) { playlistFetcher.openFile(source.location) }
                 SourceType.XTREAM -> importXtream(source, newGeneration)
+                SourceType.STALKER -> importStalker(source, newGeneration)
                 null -> throw ImportFailure(ImportError.UNKNOWN)
             }
             setState(sourceId, ImportState.Running(ImportStage.SAVING, outcome.counters.processed, 0, null))
@@ -273,6 +280,51 @@ class DefaultSourceSyncManager @Inject constructor(
             if (counters.processed == 0) throw ImportFailure(ImportError.EMPTY_PLAYLIST)
             return Outcome(counters, epgUrl = null, accountExpiresAt = account.expiresAtEpochMillis)
         } catch (e: XtreamException) {
+            throw ImportFailure(e.kind.toImportError(), e)
+        }
+    }
+
+    /** Live channels of a Stalker portal; the play command is kept and exchanged for a URL at play time. */
+    private suspend fun importStalker(source: SourceEntity, generation: Int): Outcome {
+        val client = stalkerClient ?: throw ImportFailure(ImportError.UNKNOWN)
+        val ref = source.credentialRef ?: throw ImportFailure(ImportError.MISSING_CREDENTIALS)
+        val secret = credentialRepository.get(ref) ?: throw ImportFailure(ImportError.MISSING_CREDENTIALS)
+        val credentials = StalkerCredentials(source.location, secret.username)
+        val counters = Counters()
+        val writers = Writers(source.id, generation, counters, skippedKeys(source.id))
+        try {
+            val account = client.authenticate(credentials)
+            setState(source.id, ImportState.Running(ImportStage.DOWNLOADING, 0, 0, null))
+            val genres = writers.categories("LIVE", client.genres(credentials).map { it.id to it.title })
+            client.channels(credentials).forEach { channel ->
+                writers.addChannel(
+                    ChannelEntity(
+                        sourceId = source.id,
+                        generation = generation,
+                        categoryId = channel.genreId?.let(genres::get),
+                        stableKey = "stalker:${channel.id}",
+                        kind = M3uContentKind.LIVE.name,
+                        name = channel.name,
+                        normalizedName = SearchText.normalize(channel.name),
+                        matchKey = ChannelMatchKey.of(channel.name),
+                        logoUrl = channel.logoUrl,
+                        tvgId = channel.xmltvId,
+                        tvgName = null,
+                        number = channel.number,
+                        streamUrl = STALKER_CMD_PREFIX + channel.cmd,
+                        xtreamStreamId = null,
+                        containerExtension = null,
+                        userAgent = null,
+                        referrer = null,
+                        position = counters.processed,
+                    ),
+                )
+                progress(source.id, counters)
+            }
+            writers.flush()
+            if (counters.processed == 0) throw ImportFailure(ImportError.EMPTY_PLAYLIST)
+            return Outcome(counters, epgUrl = null, accountExpiresAt = account.expiresAtEpochMillis)
+        } catch (e: StalkerException) {
             throw ImportFailure(e.kind.toImportError(), e)
         }
     }
@@ -480,6 +532,18 @@ class DefaultSourceSyncManager @Inject constructor(
         const val BATCH_SIZE = 500
         const val PROGRESS_EVERY = 250
     }
+}
+
+/** Prefix of a Stalker channel's stored play command (exchanged for a URL by [com.yallapps.yalltv.data.stalker.StalkerClient.createLink]). */
+internal const val STALKER_CMD_PREFIX = "stalker-cmd:"
+
+internal fun StalkerErrorKind.toImportError(): ImportError = when (this) {
+    StalkerErrorKind.INVALID_PORTAL -> ImportError.NOT_FOUND
+    StalkerErrorKind.INVALID_MAC, StalkerErrorKind.AUTHENTICATION_FAILED -> ImportError.AUTHENTICATION_FAILED
+    StalkerErrorKind.NETWORK -> ImportError.NETWORK
+    StalkerErrorKind.TIMEOUT -> ImportError.TIMEOUT
+    StalkerErrorKind.HTTP_ERROR -> ImportError.SERVER_ERROR
+    StalkerErrorKind.INVALID_RESPONSE -> ImportError.INVALID_RESPONSE
 }
 
 internal fun XtreamErrorKind.toImportError(): ImportError = when (this) {

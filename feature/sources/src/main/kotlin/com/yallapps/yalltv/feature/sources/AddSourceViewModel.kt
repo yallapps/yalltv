@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class SourceKind { M3U_URL, M3U_FILE, XTREAM }
+enum class SourceKind { M3U_URL, M3U_FILE, XTREAM, STALKER }
 
 /** Form content. The password lives only in memory (never in SavedStateHandle or logs). */
 data class AddSourceForm(
@@ -25,6 +25,9 @@ data class AddSourceForm(
     val serverUrl: String = "",
     val username: String = "",
     val password: String = "",
+    val portalUrl: String = "",
+    /** Kept in memory only, like the password. */
+    val mac: String = "",
 ) {
     override fun toString() = "AddSourceForm(kind=$kind, name=$name)"
 }
@@ -67,6 +70,7 @@ class AddSourceViewModel @Inject constructor(
                 form.fileUri ?: return state.update { it.copy(fileMissing = true) },
             )
             SourceKind.XTREAM -> AddSourceRequest.Xtream(form.name, form.serverUrl, form.username, form.password)
+            SourceKind.STALKER -> AddSourceRequest.Stalker(form.name, form.portalUrl, form.mac)
         }
         state.update { it.copy(submitting = true, error = null) }
         viewModelScope.launch {

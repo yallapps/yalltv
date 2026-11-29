@@ -38,7 +38,7 @@ Legend: 🟢 local only · 🟡 optional online service (opt-in) · 🔴 needs a
 | 7.4 | ✅ **Home rows**: show / hide / reorder; rotating “Featured”; filters (sort, decade, rating); genres detected automatically | 🟢 | |
 | 7.5 | ✅ **Simple mode**: six large tiles, per profile | 🟢 | |
 | 7.6 | 🟡 **Languages**: Arabic (RTL) ✅, Spanish | 🟢 | Site already has `ar` |
-| 7.7 | **Stalker / Ministra portals** (MAC address) | 🟢 | |
+| 7.7 | ✅ **Stalker / Ministra portals** (MAC address): live TV · ⏳ portal VOD, series and guide | 🟢 | |
 | 7.8 | ✅ **Subscription info** (Xtream: status, expiry, connections) | 🟢 | |
 | 7.9 | ✅ **Hidden categories never loaded** (not stored, not indexed) · ⏳ categories by language | 🟢 | Faster import |
 | 7.10 | ✅ **Custom DNS** (Google, Cloudflare, Quad9, DoH) with fallback · ⏳ custom resolver | 🟢 | |

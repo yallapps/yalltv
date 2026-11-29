@@ -286,3 +286,12 @@ blocked resolver never takes the app offline. Custom DoH URLs are left for later
 refresh parses the main guide first, then the additional one into the same generation, keeping only channels whose id,
 normalized name and match key the main guide does not cover with programmes; main-guide channels without programmes are
 dropped so matching picks the additional entry. The additional guide is best effort: failures never fail the refresh.
+
+### ADR-036 — Stalker portals: live channels, links resolved at play time
+**Decision.** A new `data:stalker` module talks to Stalker / Ministra middleware like a MAG box: it tries
+`portal.php` then `stalker_portal/server/load.php`, handshakes for a token and checks the profile of the MAC
+address. The MAC is the subscriber's secret, so it goes to the encrypted credential store and never into logs or the
+database. Import stores genres as categories and each channel's opaque play command (prefixed `stalker-cmd:`) in
+`stream_url`; the playback resolver opens a fresh session and calls `create_link` for every playback, because portal
+links expire. Portal VOD, series and the portal's own guide are left for later; a custom XMLTV guide works as for any
+source.

@@ -9,6 +9,10 @@ import com.yallapps.yalltv.core.database.entity.SourceEntity
 import com.yallapps.yalltv.core.security.Redactor
 import com.yallapps.yalltv.core.security.UrlValidation
 import com.yallapps.yalltv.core.security.UrlValidator
+import com.yallapps.yalltv.data.stalker.StalkerClient
+import com.yallapps.yalltv.data.stalker.StalkerCredentials
+import com.yallapps.yalltv.data.stalker.StalkerErrorKind
+import com.yallapps.yalltv.data.stalker.StalkerException
 import com.yallapps.yalltv.data.xtream.XtreamClient
 import com.yallapps.yalltv.data.xtream.XtreamCredentials
 import com.yallapps.yalltv.data.xtream.XtreamErrorKind
@@ -35,6 +39,8 @@ class OfflineSourceRepository @Inject constructor(
     private val localFileAccess: LocalFileAccess,
     private val clock: Clock,
     private val epgSync: DefaultEpgSyncManager? = null,
+    /** Null in tests that do not add Stalker portals. */
+    private val stalkerClient: StalkerClient? = null,
 ) : SourceRepository {
 
     override fun observeSources(): Flow<List<Source>> =
@@ -73,6 +79,21 @@ class OfflineSourceRepository @Inject constructor(
                 val ref = UUID.randomUUID().toString()
                 credentialRepository.store(ref, SourceCredentials(username, request.password))
                 newEntity(name, SourceType.XTREAM, server, credentialRef = ref)
+            }
+
+            is AddSourceRequest.Stalker -> {
+                val portal = StalkerClient.normalizePortalUrl(request.portalUrl)
+                    ?: return AddSourceResult.Invalid(AddSourceError.INVALID_SERVER)
+                val mac = StalkerClient.normalizeMac(request.mac) ?: return AddSourceResult.Invalid(AddSourceError.INVALID_MAC)
+                val client = stalkerClient ?: return AddSourceResult.Invalid(AddSourceError.SERVER_UNREACHABLE)
+                try {
+                    client.authenticate(StalkerCredentials(portal, mac))
+                } catch (e: StalkerException) {
+                    return AddSourceResult.Invalid(e.kind.toAddSourceError())
+                }
+                val ref = UUID.randomUUID().toString()
+                credentialRepository.store(ref, SourceCredentials(mac, ""))
+                newEntity(name, SourceType.STALKER, portal, credentialRef = ref)
             }
         }
         val id = sourceDao.insert(entity)
@@ -138,4 +159,12 @@ internal fun XtreamErrorKind.toAddSourceError(): AddSourceError = when (this) {
     XtreamErrorKind.AUTHENTICATION_FAILED -> AddSourceError.AUTHENTICATION_FAILED
     XtreamErrorKind.ACCOUNT_EXPIRED -> AddSourceError.ACCOUNT_EXPIRED
     XtreamErrorKind.ACCOUNT_DISABLED -> AddSourceError.ACCOUNT_DISABLED
+}
+
+internal fun StalkerErrorKind.toAddSourceError(): AddSourceError = when (this) {
+    StalkerErrorKind.INVALID_PORTAL, StalkerErrorKind.HTTP_ERROR -> AddSourceError.INVALID_SERVER
+    StalkerErrorKind.INVALID_MAC -> AddSourceError.INVALID_MAC
+    StalkerErrorKind.NETWORK, StalkerErrorKind.TIMEOUT -> AddSourceError.SERVER_UNREACHABLE
+    StalkerErrorKind.AUTHENTICATION_FAILED -> AddSourceError.AUTHENTICATION_FAILED
+    StalkerErrorKind.INVALID_RESPONSE -> AddSourceError.INVALID_SERVER_RESPONSE
 }

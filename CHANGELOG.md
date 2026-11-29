@@ -33,6 +33,9 @@ versioning: [SemVer](https://semver.org/).
   clean-up buttons, and a memory-saving mode for modest boxes (no channel previews, shorter playback buffers).
 - **Additional guide** per source (Sources › Guide): a second XMLTV address fills the channels the main guide leaves
   without programmes, without replacing any.
+- **Stalker / Ministra portals**: add a portal with its address and the MAC address registered with your provider;
+  live channels and their genres are imported, and each playback asks the portal for a fresh link. The MAC address is
+  stored encrypted like a password.
 
 ## [0.6.0] — First public release
 

@@ -190,4 +190,10 @@
     <string name="guide_settings_extra_current">Utilisé : %1$s</string>
     <string name="guide_settings_extra_remove">Retirer</string>
     <string name="guide_settings_extra_help">Complète seulement les chaînes que le guide principal laisse vides ; il ne remplace jamais de programmes.</string>
+    <string name="sources_type_stalker">Portail Stalker</string>
+    <string name="sources_field_portal">Adresse du portail</string>
+    <string name="sources_field_portal_help">Telle que donnée par votre fournisseur, par ex. http://portail.exemple:8080/c/</string>
+    <string name="sources_field_mac">Adresse MAC</string>
+    <string name="sources_field_mac_help">L’adresse MAC enregistrée chez votre fournisseur, par ex. 00:1A:79:12:34:56. Conservée chiffrée sur cet appareil.</string>
+    <string name="sources_error_invalid_mac">Ce n’est pas une adresse MAC valide (six paires de 0-9 et A-F).</string>
 </resources>

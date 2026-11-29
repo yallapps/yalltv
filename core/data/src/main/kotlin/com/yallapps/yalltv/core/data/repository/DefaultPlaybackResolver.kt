@@ -1,5 +1,9 @@
 package com.yallapps.yalltv.core.data.repository
 
+import com.yallapps.yalltv.core.data.sync.STALKER_CMD_PREFIX
+import com.yallapps.yalltv.data.stalker.StalkerClient
+import com.yallapps.yalltv.data.stalker.StalkerCredentials
+import com.yallapps.yalltv.data.stalker.StalkerException
 import com.yallapps.yalltv.core.database.dao.LiveDao
 import com.yallapps.yalltv.core.database.dao.SourceDao
 import com.yallapps.yalltv.core.database.dao.VodDao
@@ -23,6 +27,8 @@ class DefaultPlaybackResolver @Inject constructor(
     private val xtreamClient: XtreamClient,
     private val vodDao: VodDao,
     private val parental: ParentalRepository,
+    /** Null in tests that do not play Stalker channels. */
+    private val stalkerClient: StalkerClient? = null,
 ) : PlaybackResolver {
 
     override suspend fun resolve(channelId: Long): PlaybackSource {
@@ -42,7 +48,22 @@ class DefaultPlaybackResolver @Inject constructor(
             )
         }
         val url = channel.streamUrl ?: throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+        if (url.startsWith(STALKER_CMD_PREFIX)) return stalkerSource(channel.sourceId, url.removePrefix(STALKER_CMD_PREFIX))
         return PlaybackSource(url = url, format = formatOf(url), userAgent = channel.userAgent, referrer = channel.referrer)
+    }
+
+    /** Stalker portals hand out short-lived links: one is requested for each playback. */
+    private suspend fun stalkerSource(sourceId: Long, cmd: String): PlaybackSource {
+        val client = stalkerClient ?: throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+        val source = sourceDao.get(sourceId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+        val secret = source.credentialRef?.let { credentialRepository.get(it) }
+            ?: throw PlaybackResolutionException(PlaybackResolutionError.MISSING_CREDENTIALS)
+        val link = try {
+            client.createLink(StalkerCredentials(source.location, secret.username), cmd)
+        } catch (_: StalkerException) {
+            throw PlaybackResolutionException(PlaybackResolutionError.CHANNEL_NOT_FOUND)
+        }
+        return PlaybackSource(url = link, format = formatOf(link), userAgent = null, referrer = null)
     }
 
     override suspend fun resolveCatchup(channelId: Long, startMillis: Long, stopMillis: Long): PlaybackSource {

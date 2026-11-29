@@ -12,6 +12,7 @@ dependencies {
     implementation(projects.core.network)
     implementation(projects.data.playlist)
     implementation(projects.data.xtream)
+    implementation(projects.data.stalker)
     implementation(projects.data.epg)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.paging.runtime)

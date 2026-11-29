@@ -10,6 +10,9 @@ enum class SourceType {
 
     /** Xtream Codes compatible server (URL + username + password). */
     XTREAM,
+
+    /** Stalker / Ministra portal identified by a MAC address (live TV). */
+    STALKER,
 }
 
 /**
@@ -58,6 +61,11 @@ sealed interface AddSourceRequest {
     class Xtream(override val name: String, val serverUrl: String, val username: String, val password: String) : AddSourceRequest {
         override fun toString() = "Xtream(name=$name, serverUrl=$serverUrl, username=***, password=***)"
     }
+
+    /** The MAC address is the subscriber's secret: never logged. */
+    class Stalker(override val name: String, val portalUrl: String, val mac: String) : AddSourceRequest {
+        override fun toString() = "Stalker(name=$name, portalUrl=$portalUrl, mac=***)"
+    }
 }
 
 sealed interface AddSourceResult {
@@ -76,4 +84,5 @@ enum class AddSourceError {
     ACCOUNT_DISABLED,
     SERVER_UNREACHABLE,
     INVALID_SERVER_RESPONSE,
+    INVALID_MAC,
 }

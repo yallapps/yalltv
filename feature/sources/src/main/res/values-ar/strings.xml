@@ -211,4 +211,10 @@
     <string name="guide_settings_extra_current">قيد الاستخدام: %1$s</string>
     <string name="guide_settings_extra_remove">إزالة</string>
     <string name="guide_settings_extra_help">يكمّل فقط القنوات التي يتركها الدليل الرئيسي فارغة؛ ولا يستبدل البرامج أبدًا.</string>
+    <string name="sources_type_stalker">بوابة Stalker</string>
+    <string name="sources_field_portal">عنوان البوابة</string>
+    <string name="sources_field_portal_help">كما أعطاك إياه المزوّد، مثل http://portal.example:8080/c/</string>
+    <string name="sources_field_mac">عنوان MAC</string>
+    <string name="sources_field_mac_help">عنوان MAC المسجّل لدى مزوّدك، مثل 00:1A:79:12:34:56. يُحفظ مشفّرًا على هذا الجهاز.</string>
+    <string name="sources_error_invalid_mac">هذا ليس عنوان MAC صالحًا (ستة أزواج من 0-9 وA-F).</string>
 </resources>

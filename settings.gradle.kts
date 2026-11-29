@@ -44,6 +44,7 @@ include(":core:player")
 
 include(":data:playlist")
 include(":data:xtream")
+include(":data:stalker")
 include(":data:epg")
 
 

@@ -27,6 +27,7 @@ internal fun AddSourceError.message(): String = stringResource(
         AddSourceError.ACCOUNT_DISABLED -> R.string.sources_error_account_disabled
         AddSourceError.SERVER_UNREACHABLE -> R.string.sources_error_server_unreachable
         AddSourceError.INVALID_SERVER_RESPONSE -> R.string.sources_error_invalid_response
+        AddSourceError.INVALID_MAC -> R.string.sources_error_invalid_mac
     },
 )
 
@@ -59,6 +60,7 @@ internal fun SourceType.label(): String = stringResource(
         SourceType.M3U_URL -> R.string.sources_type_m3u_url
         SourceType.M3U_FILE -> R.string.sources_type_m3u_file
         SourceType.XTREAM -> R.string.sources_type_xtream
+        SourceType.STALKER -> R.string.sources_type_stalker
     },
 )
 
@@ -68,6 +70,7 @@ internal fun SourceKind.label(): String = stringResource(
         SourceKind.M3U_URL -> R.string.sources_type_m3u_url
         SourceKind.M3U_FILE -> R.string.sources_type_m3u_file
         SourceKind.XTREAM -> R.string.sources_type_xtream
+        SourceKind.STALKER -> R.string.sources_type_stalker
     },
 )
 

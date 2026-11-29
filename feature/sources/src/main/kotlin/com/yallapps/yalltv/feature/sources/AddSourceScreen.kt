@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -86,7 +87,7 @@ internal fun AddSourceScreen(
             Spacer(Modifier.height(YallSpacing.lg))
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(YallSpacing.sm)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(YallSpacing.sm), verticalArrangement = Arrangement.spacedBy(YallSpacing.sm)) {
             SourceKind.entries.forEach { kind ->
                 AdaptiveButton(
                     text = kind.label(),
@@ -166,6 +167,24 @@ internal fun AddSourceScreen(
                         modifier = Modifier.fillMaxWidth().testTag("field_password"),
                     )
                 }
+                SourceKind.STALKER -> {
+                    YallTextField(
+                        value = form.portalUrl,
+                        onValueChange = { v -> onFormChange { it.copy(portalUrl = v.trim()) } },
+                        label = stringResource(R.string.sources_field_portal),
+                        supportingText = stringResource(R.string.sources_field_portal_help),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+                        modifier = Modifier.fillMaxWidth().testTag("field_portal"),
+                    )
+                    YallTextField(
+                        value = form.mac,
+                        onValueChange = { v -> onFormChange { it.copy(mac = v.trim().take(MAC_INPUT_LENGTH)) } },
+                        label = stringResource(R.string.sources_field_mac),
+                        supportingText = stringResource(R.string.sources_field_mac_help),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        modifier = Modifier.fillMaxWidth().testTag("field_mac"),
+                    )
+                }
             }
 
             state.error?.let { Text(it.message(), style = YallTheme.typography.body, color = YallTheme.colors.error, modifier = Modifier.testTag("add_error")) }
@@ -182,6 +201,8 @@ internal fun AddSourceScreen(
         }
     }
 }
+
+private const val MAC_INPUT_LENGTH = 17
 
 private fun displayName(context: android.content.Context, uri: Uri): String? = runCatching {
     context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
