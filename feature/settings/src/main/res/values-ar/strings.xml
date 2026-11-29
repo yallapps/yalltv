@@ -100,4 +100,19 @@
     <string name="dns_cloudflare">Cloudflare (مشفّر)</string>
     <string name="dns_google">Google (مشفّر)</string>
     <string name="dns_quad9">Quad9 (مشفّر)</string>
+    <string name="storage_title">الذاكرة والتخزين</string>
+    <string name="storage_summary">المساحة التي يستخدمها YallTV، تنظيف ذاكرة التخزين المؤقت، وضع توفير الذاكرة</string>
+    <string name="storage_subtitle">ما يحتفظ به YallTV على هذا الجهاز.</string>
+    <string name="storage_section_space">المساحة المستخدمة</string>
+    <string name="storage_library">المكتبة (القوائم، الدليل، السجل)</string>
+    <string name="storage_images">الشعارات والملصقات</string>
+    <string name="storage_downloads">التنزيلات</string>
+    <string name="storage_temporary">الملفات المؤقتة</string>
+    <string name="storage_free">المساحة الحرة على هذا الجهاز</string>
+    <string name="storage_clear_images">مسح الشعارات والملصقات</string>
+    <string name="storage_clear_temporary">مسح الملفات المؤقتة</string>
+    <string name="storage_downloads_hint">تُدار التنزيلات من الإعدادات › التنزيلات. تُجلب الشعارات والملصقات من جديد عند الحاجة.</string>
+    <string name="storage_section_memory">الذاكرة</string>
+    <string name="storage_memory_saver">وضع توفير الذاكرة</string>
+    <string name="storage_memory_saver_help">للأجهزة المتواضعة: بلا معاينة للقنوات ومخازن تشغيل أقصر. يُطبَّق على القناة أو العنوان التالي الذي تفتحه.</string>
 </resources>

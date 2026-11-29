@@ -13,6 +13,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import com.yallapps.yalltv.core.common.AppBuildInfo
+import com.yallapps.yalltv.core.common.RuntimeSettings
 import com.yallapps.yalltv.domain.model.PlaybackSource
 import com.yallapps.yalltv.domain.model.StreamFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -29,6 +30,7 @@ class YallPlayerFactory @Inject constructor(
     @ApplicationContext private val context: Context,
     private val httpClient: OkHttpClient,
     private val buildInfo: AppBuildInfo,
+    private val runtime: RuntimeSettings,
 ) {
     fun create(): ExoPlayer {
         val renderers = DefaultRenderersFactory(context)
@@ -41,6 +43,16 @@ class YallPlayerFactory @Inject constructor(
             )
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
+            .apply {
+                // Memory-saving mode: a shorter buffer (default holds up to 50 s of media in memory).
+                if (runtime.memorySaver) {
+                    setLoadControl(
+                        androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                            .setBufferDurationsMs(SAVER_MIN_BUFFER_MS, SAVER_MAX_BUFFER_MS, SAVER_PLAYBACK_MS, SAVER_REBUFFER_MS)
+                            .build(),
+                    )
+                }
+            }
             .build()
     }
 
@@ -54,5 +66,12 @@ class YallPlayerFactory @Inject constructor(
             .setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setMaxPlaybackSpeed(1.02f).build())
             .build()
         return DefaultMediaSourceFactory(dataSourceFactory).createMediaSource(item)
+    }
+
+    private companion object {
+        const val SAVER_MIN_BUFFER_MS = 10_000
+        const val SAVER_MAX_BUFFER_MS = 20_000
+        const val SAVER_PLAYBACK_MS = 1_500
+        const val SAVER_REBUFFER_MS = 3_000
     }
 }

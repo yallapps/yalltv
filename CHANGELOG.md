@@ -29,6 +29,8 @@ versioning: [SemVer](https://semver.org/).
   at the next import, so large playlists import faster and take less space. Showing it again reloads the source.
 - **DNS** (Settings): resolve names with Cloudflare, Google or Quad9 over encrypted DNS-over-HTTPS when your internet
   provider blocks a source; the device DNS takes over if the chosen resolver fails.
+- **Memory & storage** (Settings): space used by the library, logos and posters, downloads and temporary files, with
+  clean-up buttons, and a memory-saving mode for modest boxes (no channel previews, shorter playback buffers).
 
 ## [0.6.0] — First public release
 

@@ -100,4 +100,19 @@
     <string name="dns_cloudflare">Cloudflare (encrypted)</string>
     <string name="dns_google">Google (encrypted)</string>
     <string name="dns_quad9">Quad9 (encrypted)</string>
+    <string name="storage_title">Memory & storage</string>
+    <string name="storage_summary">Space used by YallTV, cache clean-up, memory-saving mode</string>
+    <string name="storage_subtitle">What YallTV keeps on this device.</string>
+    <string name="storage_section_space">Space used</string>
+    <string name="storage_library">Library (playlists, guide, history)</string>
+    <string name="storage_images">Logos and posters</string>
+    <string name="storage_downloads">Downloads</string>
+    <string name="storage_temporary">Temporary files</string>
+    <string name="storage_free">Free on this device</string>
+    <string name="storage_clear_images">Clear logos and posters</string>
+    <string name="storage_clear_temporary">Clear temporary files</string>
+    <string name="storage_downloads_hint">Downloads are managed in Settings › Downloads. Logos and posters are fetched again when needed.</string>
+    <string name="storage_section_memory">Memory</string>
+    <string name="storage_memory_saver">Memory-saving mode</string>
+    <string name="storage_memory_saver_help">For modest boxes: no channel previews and shorter playback buffers. Applies to the next channel or title you open.</string>
 </resources>

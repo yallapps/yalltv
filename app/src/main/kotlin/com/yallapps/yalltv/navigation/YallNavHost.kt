@@ -49,6 +49,8 @@ import com.yallapps.yalltv.feature.series.seriesScreens
 import com.yallapps.yalltv.feature.settings.SupportRoute
 import com.yallapps.yalltv.feature.settings.SettingsRoute
 import com.yallapps.yalltv.feature.settings.settingsScreen
+import com.yallapps.yalltv.feature.settings.StorageRoute
+import com.yallapps.yalltv.feature.settings.storageScreen
 import com.yallapps.yalltv.feature.settings.supportScreen
 import com.yallapps.yalltv.feature.settings.updates.UpdatePrompt
 import com.yallapps.yalltv.feature.live.ReminderPrompt
@@ -170,7 +172,9 @@ fun YallNavHost(
             onOpenParental = { navController.navigate(ParentalRoute) { launchSingleTop = true } },
             onOpenPersonalization = { navController.navigate(PersonalizationRoute) { launchSingleTop = true } },
             onOpenDownloads = { navController.navigate(DownloadsRoute) { launchSingleTop = true } },
+            onOpenStorage = { navController.navigate(StorageRoute) { launchSingleTop = true } },
         )
+        storageScreen(formFactor)
         downloadsScreen(formFactor, onPlay = { type, id -> playVod(type, id, false) })
         profileScreens(
             formFactor = formFactor,

@@ -100,4 +100,19 @@
     <string name="dns_cloudflare">Cloudflare (chiffré)</string>
     <string name="dns_google">Google (chiffré)</string>
     <string name="dns_quad9">Quad9 (chiffré)</string>
+    <string name="storage_title">Mémoire et stockage</string>
+    <string name="storage_summary">Espace utilisé par YallTV, nettoyage du cache, mode économie de mémoire</string>
+    <string name="storage_subtitle">Ce que YallTV conserve sur cet appareil.</string>
+    <string name="storage_section_space">Espace utilisé</string>
+    <string name="storage_library">Bibliothèque (listes, guide, historique)</string>
+    <string name="storage_images">Logos et affiches</string>
+    <string name="storage_downloads">Téléchargements</string>
+    <string name="storage_temporary">Fichiers temporaires</string>
+    <string name="storage_free">Libre sur cet appareil</string>
+    <string name="storage_clear_images">Vider logos et affiches</string>
+    <string name="storage_clear_temporary">Vider les fichiers temporaires</string>
+    <string name="storage_downloads_hint">Les téléchargements se gèrent dans Réglages › Téléchargements. Les logos et affiches sont rechargés au besoin.</string>
+    <string name="storage_section_memory">Mémoire</string>
+    <string name="storage_memory_saver">Mode économie de mémoire</string>
+    <string name="storage_memory_saver_help">Pour les boîtiers modestes : pas d’aperçu des chaînes et des tampons de lecture plus courts. S’applique à la prochaine chaîne ou au prochain titre ouvert.</string>
 </resources>

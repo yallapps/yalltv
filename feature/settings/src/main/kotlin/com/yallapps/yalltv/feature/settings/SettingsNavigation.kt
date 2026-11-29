@@ -31,8 +31,11 @@ fun NavGraphBuilder.settingsScreen(
     onOpenParental: () -> Unit,
     onOpenPersonalization: () -> Unit,
     onOpenDownloads: () -> Unit = {},
+    onOpenStorage: () -> Unit = {},
 ) {
-    composable<SettingsRoute> { SettingsEntry(formFactor, onManageSources, onOpenSupport, onManageProfiles, onOpenParental, onOpenPersonalization, onOpenDownloads) }
+    composable<SettingsRoute> {
+        SettingsEntry(formFactor, onManageSources, onOpenSupport, onManageProfiles, onOpenParental, onOpenPersonalization, onOpenDownloads, onOpenStorage)
+    }
 }
 
 /** Callbacks shared by both presentations. */
@@ -46,6 +49,7 @@ internal class SettingsActions(
     val onOpenParental: () -> Unit,
     val onOpenPersonalization: () -> Unit,
     val onOpenDownloads: () -> Unit,
+    val onOpenStorage: () -> Unit,
     val onThemeMode: (ThemeMode) -> Unit,
     val onAccent: (AccentColor) -> Unit,
     val onTextSize: (TextSize) -> Unit,
@@ -67,6 +71,7 @@ internal fun SettingsEntry(
     onOpenParental: () -> Unit,
     onOpenPersonalization: () -> Unit,
     onOpenDownloads: () -> Unit,
+    onOpenStorage: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
     updateViewModel: UpdateViewModel = hiltViewModel(),
 ) {
@@ -84,6 +89,7 @@ internal fun SettingsEntry(
         onOpenParental = onOpenParental,
         onOpenPersonalization = onOpenPersonalization,
         onOpenDownloads = onOpenDownloads,
+        onOpenStorage = onOpenStorage,
         onThemeMode = viewModel::setThemeMode,
         onAccent = viewModel::setAccent,
         onTextSize = viewModel::setTextSize,

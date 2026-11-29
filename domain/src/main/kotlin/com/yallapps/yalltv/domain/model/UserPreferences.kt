@@ -15,6 +15,8 @@ data class UserPreferences(
     val homeLayouts: Map<Long, HomeLayout> = emptyMap(),
     /** How host names are resolved; public resolvers use DNS-over-HTTPS and fall back to the device DNS. */
     val dns: DnsProvider = DnsProvider.SYSTEM,
+    /** For modest boxes: no channel previews, smaller playback buffers. */
+    val memorySaver: Boolean = false,
 ) {
     fun homeLayout(profileId: Long): HomeLayout = homeLayouts[profileId] ?: HomeLayout()
 }

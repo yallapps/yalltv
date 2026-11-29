@@ -107,7 +107,17 @@ interface UserPreferencesRepository {
     suspend fun setLivePause(buffer: com.yallapps.yalltv.domain.model.LivePauseBuffer)
     suspend fun setHomeLayout(profileId: Long, layout: com.yallapps.yalltv.domain.model.HomeLayout)
     suspend fun setDns(provider: com.yallapps.yalltv.domain.model.DnsProvider)
+    suspend fun setMemorySaver(enabled: Boolean)
     suspend fun clear()
+}
+
+/** Disk space used by the app and cache clean-up. */
+interface StorageRepository {
+    suspend fun usage(): com.yallapps.yalltv.domain.model.StorageUsage
+    suspend fun clearImages()
+
+    /** Update packages and other temporary files; never downloads, the library or a live pause in use. */
+    suspend fun clearTemporary()
 }
 
 /** Encrypted at rest (Android Keystore). Values must never be logged. */

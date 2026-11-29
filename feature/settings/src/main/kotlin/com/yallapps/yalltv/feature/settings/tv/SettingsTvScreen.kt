@@ -99,6 +99,15 @@ internal fun SettingsTvScreen(state: SettingsUiState, updates: UpdatesSection, a
         }
         item {
             TvListRow(
+                title = stringResource(R.string.storage_title),
+                subtitle = stringResource(R.string.storage_summary),
+                icon = YallIcons.File,
+                onClick = actions.onOpenStorage,
+                modifier = Modifier.widthIn(max = 880.dp).testTag("settings_storage"),
+            )
+        }
+        item {
+            TvListRow(
                 title = stringResource(R.string.live_pause_title),
                 subtitle = stringResource(R.string.live_pause_summary, state.livePause.label()),
                 icon = YallIcons.Pause,

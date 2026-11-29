@@ -45,6 +45,7 @@ class FakeUserPreferencesRepository(initial: UserPreferences = UserPreferences()
     override suspend fun setHomeLayout(profileId: Long, layout: com.yallapps.yalltv.domain.model.HomeLayout) =
         state.update { it.copy(homeLayouts = it.homeLayouts + (profileId to layout)) }
     override suspend fun setDns(provider: com.yallapps.yalltv.domain.model.DnsProvider) = state.update { it.copy(dns = provider) }
+    override suspend fun setMemorySaver(enabled: Boolean) = state.update { it.copy(memorySaver = enabled) }
     override suspend fun clear() = state.update { UserPreferences() }
 }
 

@@ -111,6 +111,15 @@ internal fun SettingsMobileScreen(state: SettingsUiState, updates: UpdatesSectio
             }
         }
         item {
+            YallCard(Modifier.fillMaxWidth().testTag("settings_storage"), onClick = actions.onOpenStorage) {
+                RowText(
+                    icon = YallIcons.File,
+                    title = stringResource(R.string.storage_title),
+                    subtitle = stringResource(R.string.storage_summary),
+                )
+            }
+        }
+        item {
             YallCard(Modifier.fillMaxWidth().testTag("settings_live_pause"), onClick = { picker = AppearancePicker.LIVE_PAUSE }) {
                 RowText(
                     icon = YallIcons.Pause,

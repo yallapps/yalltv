@@ -2,6 +2,7 @@ package com.yallapps.yalltv.core.player.preview
 
 import android.app.ActivityManager
 import android.content.Context
+import com.yallapps.yalltv.core.common.RuntimeSettings
 import androidx.media3.exoplayer.ExoPlayer
 import com.yallapps.yalltv.domain.model.PlaybackSource
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -37,8 +38,11 @@ class PlayerHandoff @Inject constructor() {
 }
 
 /** Whether the device can afford a second decoder and stream for list previews. */
-class PreviewSupport @Inject constructor(@ApplicationContext context: Context) {
-    val enabled: Boolean = run {
+class PreviewSupport @Inject constructor(@ApplicationContext context: Context, private val runtime: RuntimeSettings) {
+    /** Off in memory-saving mode too. */
+    val enabled: Boolean get() = capable && !runtime.memorySaver
+
+    private val capable: Boolean = run {
         val manager = context.getSystemService(ActivityManager::class.java) ?: return@run false
         val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
         !manager.isLowRamDevice && memory.totalMem >= MIN_TOTAL_MEMORY

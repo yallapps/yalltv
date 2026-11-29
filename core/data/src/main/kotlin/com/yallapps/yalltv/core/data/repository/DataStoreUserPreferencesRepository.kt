@@ -31,6 +31,7 @@ class DataStoreUserPreferencesRepository @Inject constructor(
                     entry.substringBefore('|').toLongOrNull()?.let { it to HomeLayout.decode(entry.substringAfter('|')) }
                 }.toMap(),
                 dns = DnsProvider.entries.firstOrNull { it.name == snapshot.dns } ?: DnsProvider.SYSTEM,
+                memorySaver = snapshot.memorySaver,
             )
         }
         .distinctUntilChanged()
@@ -50,6 +51,8 @@ class DataStoreUserPreferencesRepository @Inject constructor(
     override suspend fun setHomeLayout(profileId: Long, layout: HomeLayout) = dataSource.setHomeLayout(profileId, layout.encode())
 
     override suspend fun setDns(provider: DnsProvider) = dataSource.setDns(provider.name)
+
+    override suspend fun setMemorySaver(enabled: Boolean) = dataSource.setMemorySaver(enabled)
 
     override suspend fun clear() = dataSource.clear()
 }

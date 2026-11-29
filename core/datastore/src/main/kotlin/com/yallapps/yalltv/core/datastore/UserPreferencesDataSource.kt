@@ -26,6 +26,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         /** "profileId|layout" entries. */
         val homeLayouts: Set<String> = emptySet(),
         val dns: String? = null,
+        val memorySaver: Boolean = false,
     )
 
     val preferences: Flow<Snapshot> = dataStore.data
@@ -40,6 +41,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
                 livePause = prefs[Keys.LIVE_PAUSE],
                 homeLayouts = prefs[Keys.HOME_LAYOUTS].orEmpty(),
                 dns = prefs[Keys.DNS],
+                memorySaver = prefs[Keys.MEMORY_SAVER] ?: false,
             )
         }
 
@@ -77,6 +79,10 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    suspend fun setMemorySaver(enabled: Boolean) {
+        dataStore.edit { it[Keys.MEMORY_SAVER] = enabled }
+    }
+
     suspend fun setDns(value: String) {
         dataStore.edit { it[Keys.DNS] = value }
     }
@@ -94,5 +100,6 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val LIVE_PAUSE = stringPreferencesKey("live_pause")
         val HOME_LAYOUTS = stringSetPreferencesKey("home_layouts")
         val DNS = stringPreferencesKey("dns")
+        val MEMORY_SAVER = booleanPreferencesKey("memory_saver")
     }
 }
