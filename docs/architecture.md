@@ -266,3 +266,10 @@ hidden categories, even for profiles that may open them: Home is often seen by t
 give genres, so `GenreDetector` reads them from category names (whole-word keywords in several languages, Arabic with
 or without the article); the three genres with the most movies get a row. On TV the stage rotates through the title to
 resume and the featured titles every 8 s with a single layout, so the focused button keeps D-pad focus.
+
+### ADR-033 — Categories hidden in every profile are not imported
+**Decision.** At import, `DefaultSourceSyncManager` reads the categories of the source hidden by every profile
+(`category_prefs`, keyed by remote key so the choice survives re-imports) and stores the category row but none of its
+channels, movies or series. Keeping the row lets the layout editor show it as "not loaded"; showing it again triggers a
+refresh of its source. A category that any profile still shows is imported as usual, so hiding never takes content
+away from another profile.

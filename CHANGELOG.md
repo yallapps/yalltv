@@ -25,6 +25,8 @@ versioning: [SemVer](https://semver.org/).
   in Personalization › Home rows. Locked, adult and hidden categories are never suggested.
 - **Sort and filters** in Movies and Series: provider order, name, newest or best rated first; years by decade;
   minimum rating. The choice stays when you change category.
+- **Hidden categories are not loaded**: a category hidden in every profile (Personalization › Categories) is skipped
+  at the next import, so large playlists import faster and take less space. Showing it again reloads the source.
 
 ## [0.6.0] — First public release
 

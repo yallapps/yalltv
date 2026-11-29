@@ -9,6 +9,7 @@ import com.yallapps.yalltv.core.database.TransactionRunner
 import com.yallapps.yalltv.core.database.dao.EpgDao
 import com.yallapps.yalltv.core.database.dao.LiveDao
 import com.yallapps.yalltv.core.database.dao.SourceDao
+import com.yallapps.yalltv.core.database.dao.PersonalizationDao
 import com.yallapps.yalltv.core.database.dao.VodDao
 import com.yallapps.yalltv.core.database.entity.ChannelEntity
 import com.yallapps.yalltv.core.database.entity.EpisodeEntity
@@ -76,6 +77,8 @@ class DefaultSourceSyncManager @Inject constructor(
     private val clock: Clock,
     /** Lazy to keep construction acyclic; null in tests that do not exercise the guide. */
     private val epgSync: Provider<DefaultEpgSyncManager>? = null,
+    /** Categories hidden in every profile are skipped; null in tests that do not exercise it. */
+    private val personalizationDao: PersonalizationDao? = null,
 ) : SourceSyncManager {
 
     private val states = MutableStateFlow<Map<Long, ImportState>>(emptyMap())
@@ -177,7 +180,7 @@ class DefaultSourceSyncManager @Inject constructor(
 
     private suspend fun importM3u(source: SourceEntity, generation: Int, open: suspend () -> PlaylistStream): Outcome {
         val counters = Counters()
-        val writers = Writers(source.id, generation, counters)
+        val writers = Writers(source.id, generation, counters, skippedKeys(source.id))
         open().use { stream ->
             setState(source.id, ImportState.Running(ImportStage.DOWNLOADING, 0, 0, stream.totalBytes))
             val summary = parser.parse(stream.reader, onIssue = { counters.warnings++ }) { entry ->
@@ -203,7 +206,7 @@ class DefaultSourceSyncManager @Inject constructor(
         val secret = credentialRepository.get(ref) ?: throw ImportFailure(ImportError.MISSING_CREDENTIALS)
         val credentials = XtreamCredentials(source.location, secret.username, secret.password)
         val counters = Counters()
-        val writers = Writers(source.id, generation, counters)
+        val writers = Writers(source.id, generation, counters, skippedKeys(source.id))
         try {
             val account = xtreamClient.authenticate(credentials)
             setState(source.id, ImportState.Running(ImportStage.DOWNLOADING, 0, 0, null))
@@ -283,6 +286,8 @@ class DefaultSourceSyncManager @Inject constructor(
         }
     }
 
+    private suspend fun skippedKeys(sourceId: Long): Set<String> = personalizationDao?.keysHiddenEverywhere(sourceId).orEmpty().toSet()
+
     private fun progress(sourceId: Long, counters: Counters) {
         if (counters.processed % PROGRESS_EVERY == 0) {
             setState(sourceId, ImportState.Running(ImportStage.DOWNLOADING, counters.processed, 0, null))
@@ -314,7 +319,14 @@ class DefaultSourceSyncManager @Inject constructor(
     private class Outcome(val counters: Counters, val epgUrl: String?, val accountExpiresAt: Long?)
 
     /** Batched writers for one import generation. */
-    private inner class Writers(private val sourceId: Long, private val generation: Int, private val counters: Counters) {
+    private inner class Writers(
+        private val sourceId: Long,
+        private val generation: Int,
+        private val counters: Counters,
+        /** "CONTENT_TYPE|remoteKey" of categories whose items are not imported. */
+        private val skippedKeys: Set<String> = emptySet(),
+    ) {
+        private val skippedCategoryIds = HashSet<Long>()
         private val channels = ArrayList<ChannelEntity>(BATCH_SIZE)
         private val movies = ArrayList<MovieEntity>(BATCH_SIZE)
         private val series = ArrayList<SeriesEntity>(BATCH_SIZE)
@@ -331,6 +343,7 @@ class DefaultSourceSyncManager @Inject constructor(
         private suspend fun category(contentType: String, remoteKey: String, name: String, position: Int = categoryIds.size): Long =
             categoryIds.getOrPut("$contentType|$remoteKey") {
                 counters.categories++
+                // The category itself stays (to be shown again later); only its items are skipped.
                 liveDao.insertCategory(
                     LiveCategoryEntity(
                         sourceId = sourceId,
@@ -341,8 +354,15 @@ class DefaultSourceSyncManager @Inject constructor(
                         contentType = contentType,
                         isAdult = AdultContent.looksAdult(name),
                     ),
-                )
+                ).also { id -> if ("$contentType|$remoteKey" in skippedKeys) skippedCategoryIds += id }
             }
+
+        /** Counts an entry of a skipped category as processed without storing it. */
+        private fun skipped(categoryId: Long?): Boolean {
+            if (categoryId == null || categoryId !in skippedCategoryIds) return false
+            counters.processed++
+            return true
+        }
 
         suspend fun addM3u(entry: M3uEntry) {
             val group = entry.groupTitle
@@ -388,6 +408,7 @@ class DefaultSourceSyncManager @Inject constructor(
         )
 
         private suspend fun addM3uEpisode(entry: M3uEntry, group: String?, parsed: com.yallapps.yalltv.data.playlist.EpisodeName) {
+            if (skipped(group?.let { category("SERIES", it, it) })) return
             val key = "m3u-series:" + SearchText.normalize(parsed.seriesName)
             val seriesId = m3uSeriesIds.getOrPut(key) {
                 flush() // series rows must exist before their episodes
@@ -411,18 +432,21 @@ class DefaultSourceSyncManager @Inject constructor(
         }
 
         suspend fun addChannel(channel: ChannelEntity) {
+            if (skipped(channel.categoryId)) return
             channels += channel
             counters.processed++
             if (channels.size >= BATCH_SIZE) flush()
         }
 
         suspend fun addMovie(movie: MovieEntity) {
+            if (skipped(movie.categoryId)) return
             movies += movie
             counters.processed++
             if (movies.size >= BATCH_SIZE) flush()
         }
 
         suspend fun addSeries(item: SeriesEntity) {
+            if (skipped(item.categoryId)) return
             series += item
             counters.processed++
             if (series.size >= BATCH_SIZE) flush()

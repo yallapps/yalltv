@@ -95,4 +95,5 @@
     <string name="personal_row_top_series">المسلسلات الأعلى تقييمًا</string>
     <string name="personal_row_genres">الأنواع</string>
     <string name="personal_row_browse">اختصارات التصفح</string>
+    <string name="personal_not_loaded">%1$s · غير محمّلة: مخفية في كل الملفات الشخصية. إظهارها يعيد تحميل المصدر.</string>
 </resources>

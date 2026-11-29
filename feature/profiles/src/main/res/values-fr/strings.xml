@@ -95,4 +95,5 @@
     <string name="personal_row_top_series">Séries les mieux notées</string>
     <string name="personal_row_genres">Genres</string>
     <string name="personal_row_browse">Raccourcis</string>
+    <string name="personal_not_loaded">%1$s · non chargée : masquée dans tous les profils. L’afficher recharge la source.</string>
 </resources>

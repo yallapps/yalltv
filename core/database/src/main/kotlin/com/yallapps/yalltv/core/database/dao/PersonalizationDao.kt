@@ -18,13 +18,20 @@ data class ManagedCategoryRow(
     @ColumnInfo(name = "source_name") val sourceName: String,
     val name: String,
     val hidden: Boolean,
+    /** False when the import skipped its items (hidden in every profile). */
+    val loaded: Boolean,
 )
+
+/** Source of a category and whether its items were imported. */
+data class CategoryLoadRow(@ColumnInfo(name = "source_id") val sourceId: Long, val loaded: Boolean)
 
 @Dao
 interface PersonalizationDao {
 
     @Query(
-        """SELECT lc.id, s.name AS source_name, lc.name, COALESCE(cp.hidden, 0) AS hidden
+        """SELECT lc.id, s.name AS source_name, lc.name, COALESCE(cp.hidden, 0) AS hidden,
+                  (EXISTS (SELECT 1 FROM channels c WHERE c.category_id = lc.id) OR EXISTS (SELECT 1 FROM movies m WHERE m.category_id = lc.id)
+                   OR EXISTS (SELECT 1 FROM series se WHERE se.category_id = lc.id)) AS loaded
            FROM live_categories lc
            JOIN sources s ON s.id = lc.source_id AND lc.generation = s.active_generation
            $LC_PREF_JOIN
@@ -41,6 +48,19 @@ interface PersonalizationDao {
            ORDER BY $LC_ORDER""",
     )
     suspend fun orderedCategoryIds(contentType: String): List<Long>
+
+    @Query("SELECT lc.source_id, (EXISTS (SELECT 1 FROM channels c WHERE c.category_id = lc.id) OR EXISTS (SELECT 1 FROM movies m WHERE m.category_id = lc.id) OR EXISTS (SELECT 1 FROM series se WHERE se.category_id = lc.id)) AS loaded FROM live_categories lc WHERE lc.id = :categoryId")
+    suspend fun categoryLoad(categoryId: Long): CategoryLoadRow?
+
+    /**
+     * "CONTENT_TYPE|remoteKey" of the categories of [sourceId] hidden in every profile: the import skips their items
+     * (not stored, not indexed). Profiles that still show a category keep it loaded.
+     */
+    @Query(
+        """SELECT content_type || '|' || remote_key FROM category_prefs WHERE source_id = :sourceId AND hidden = 1
+           GROUP BY content_type, remote_key HAVING COUNT(DISTINCT profile_id) >= (SELECT COUNT(*) FROM profiles)""",
+    )
+    suspend fun keysHiddenEverywhere(sourceId: Long): List<String>
 
     /** Creates the pref row of a category for the active profile, keeping existing values. */
     @Query(

@@ -20,7 +20,14 @@ data class ProfilePreferences(
 }
 
 /** A category in the per-profile layout editor. */
-data class ManagedCategory(val id: Long, val sourceName: String, val name: String, val hidden: Boolean)
+data class ManagedCategory(
+    val id: Long,
+    val sourceName: String,
+    val name: String,
+    val hidden: Boolean,
+    /** False when the last import skipped its items because every profile hides it. */
+    val loaded: Boolean = true,
+)
 
 /** Category kinds that have their own list. */
 enum class CatalogueKind(val storedType: String) { LIVE("LIVE"), MOVIES("MOVIE"), SERIES("SERIES") }

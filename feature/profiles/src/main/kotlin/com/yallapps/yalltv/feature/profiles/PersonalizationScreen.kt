@@ -183,7 +183,12 @@ internal fun PersonalizationScreen(state: PersonalizationUiState, isTv: Boolean,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(category.sourceName, style = YallTheme.typography.caption, color = YallTheme.colors.textTertiary, maxLines = 1)
+                    Text(
+                        if (category.loaded) category.sourceName else stringResource(R.string.personal_not_loaded, category.sourceName),
+                        style = YallTheme.typography.caption,
+                        color = YallTheme.colors.textTertiary,
+                        maxLines = 2,
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(YallSpacing.xs)) {
                     AdaptiveButton(

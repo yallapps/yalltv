@@ -95,4 +95,5 @@
     <string name="personal_row_top_series">Top rated series</string>
     <string name="personal_row_genres">Genres</string>
     <string name="personal_row_browse">Browse shortcuts</string>
+    <string name="personal_not_loaded">%1$s · not loaded: hidden in every profile. Showing it reloads the source.</string>
 </resources>

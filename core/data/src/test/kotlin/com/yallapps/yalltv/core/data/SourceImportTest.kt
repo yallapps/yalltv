@@ -102,6 +102,7 @@ class SourceImportTest {
             xtreamClient = xtream,
             credentialRepository = credentials,
             clock = clock,
+            personalizationDao = database.personalizationDao(),
         )
         val sources = OfflineSourceRepository(
             sourceDao = database.sourceDao(),
@@ -187,6 +188,33 @@ class SourceImportTest {
         assertTrue(favorites.single().isFavorite)
         assertEquals(listOf("B"), env.live.observeRecent(10).first().map { it.name })
         assertEquals(listOf("G2"), env.live.observeCategories().first().map { it.name })
+    }
+
+    @Test
+    fun categoriesHiddenEverywhereAreNotImportedUntilShownAgain() = runTest {
+        val env = env()
+        val personalization = com.yallapps.yalltv.core.data.repository.OfflinePersonalizationRepository(
+            database.personalizationDao(),
+            TransactionRunner(database),
+            syncManager = { env.sync },
+        )
+        playlists[URL] = playlist("A" to "Keep", "B" to "Skip", "C" to "Skip")
+        val id = (env.sources.add(AddSourceRequest.M3uUrl("P", URL)) as AddSourceResult.Added).sourceId
+        env.awaitEnd(id)
+        val skip = personalization.observeCategories(com.yallapps.yalltv.domain.model.CatalogueKind.LIVE).first().first { it.name == "Skip" }
+        personalization.setCategoryHidden(skip.id, true)
+
+        env.sync.refresh(id)
+        env.awaitEnd(id)
+        assertEquals(listOf("A"), env.live.pagedChannels(ChannelFilter.All).asSnapshot().map { it.name })
+        // The category stays in the editor, marked as not loaded, so it can be shown again.
+        val hidden = personalization.observeCategories(com.yallapps.yalltv.domain.model.CatalogueKind.LIVE).first().first { it.name == "Skip" }
+        assertTrue(hidden.hidden)
+        assertFalse(hidden.loaded)
+
+        personalization.setCategoryHidden(hidden.id, false) // reloads the source
+        env.awaitEnd(id)
+        assertEquals(listOf("A", "B", "C"), env.live.pagedChannels(ChannelFilter.All).asSnapshot().map { it.name })
     }
 
     @Test
