@@ -1,6 +1,14 @@
 package com.yallapps.yalltv.feature.search
 
+import android.content.Intent
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.yallapps.yalltv.core.designsystem.component.ActionStyle
+import com.yallapps.yalltv.core.designsystem.component.AdaptiveButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,12 +85,15 @@ internal fun SearchScreen(
     Column(Modifier.fillMaxSize().then(padding)) {
         ScreenHeader(title = stringResource(R.string.feature_search_title))
         Spacer(Modifier.heightIn(min = YallSpacing.md))
-        YallTextField(
-            value = state.query,
-            onValueChange = onQueryChange,
-            label = stringResource(R.string.feature_search_hint),
-            modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp).testTag("search_field"),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            YallTextField(
+                value = state.query,
+                onValueChange = onQueryChange,
+                label = stringResource(R.string.feature_search_hint),
+                modifier = Modifier.weight(1f, fill = false).widthIn(max = 720.dp).testTag("search_field"),
+            )
+            VoiceSearchButton(isTv = isTv, onResult = onQueryChange)
+        }
         Spacer(Modifier.heightIn(min = YallSpacing.md))
         val results = state.results
         when {
@@ -191,4 +202,32 @@ private fun ProgrammeContent(match: ProgrammeMatch) {
             maxLines = 1,
         )
     }
+}
+
+/**
+ * Mic button: opens the system speech recognizer (Google TV / phone) and fills the search with what was said.
+ * Hidden when the device has no recognizer. Audio is handled by the system, never by YallTV.
+ */
+@Composable
+private fun VoiceSearchButton(isTv: Boolean, onResult: (String) -> Unit) {
+    val context = LocalContext.current
+    val intent = remember {
+        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+    }
+    val available = remember { intent.resolveActivity(context.packageManager) != null }
+    if (!available) return
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let(onResult)
+    }
+    Spacer(Modifier.width(YallSpacing.sm))
+    AdaptiveButton(
+        text = stringResource(R.string.feature_search_voice),
+        onClick = { runCatching { launcher.launch(intent) } },
+        isTv = isTv,
+        style = ActionStyle.Secondary,
+        icon = YallIcons.Mic,
+        modifier = Modifier.testTag("search_voice"),
+    )
 }

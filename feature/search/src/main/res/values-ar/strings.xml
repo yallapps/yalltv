@@ -21,4 +21,5 @@
         <item quantity="many">%d قناة</item>
         <item quantity="other">%d قناة</item>
     </plurals>
+    <string name="feature_search_voice">بحث صوتي</string>
 </resources>

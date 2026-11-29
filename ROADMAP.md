@@ -33,7 +33,7 @@ Legend: 🟢 local only · 🟡 optional online service (opt-in) · 🔴 needs a
 | Lot | Feature | Type | Notes |
 |---|---|---|---|
 | 7.1 | 🟡 **Google TV / Android TV home** (Watch Next ✅; Favourites / New releases channels to do): “Continue watching” (Watch Next), Favourites and New releases channels, `yalltv://` deep links | 🟢 | TV provider API |
-| 7.2 | **Voice and global search** (Search / mic keys, system search) | 🟢 | |
+| 7.2 | 🟡 **Voice and global search** (voice + Search key ✅; system-wide search to do) (Search / mic keys, system search) | 🟢 | |
 | 7.3 | ✅ **Themes**: Light, Dark, **Black (OLED)**, Automatic; **accent colour**, **text size**, 12 / 24 h clock, time zone | 🟢 | |
 | 7.4 | **Home rows**: show / hide / reorder; rotating “Featured”; filters (sort, decade, rating); genres detected automatically | 🟢 | |
 | 7.5 | ✅ **Simple mode**: six large tiles, per profile | 🟢 | |

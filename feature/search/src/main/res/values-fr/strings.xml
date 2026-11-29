@@ -18,4 +18,5 @@
         <item quantity="many">%d chaînes</item>
         <item quantity="other">%d chaînes</item>
     </plurals>
+    <string name="feature_search_voice">Voix</string>
 </resources>

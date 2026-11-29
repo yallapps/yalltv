@@ -17,4 +17,5 @@
         <item quantity="one">%d channel</item>
         <item quantity="other">%d channels</item>
     </plurals>
+    <string name="feature_search_voice">Voice</string>
 </resources>

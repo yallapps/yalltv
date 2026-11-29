@@ -9,6 +9,8 @@ versioning: [SemVer](https://semver.org/).
 - **TV home screen integration** (Android TV / Google TV, Android 8+): movies and episodes you are watching appear
   in the home screen's Continue watching / Play next row and open straight in the player. Finished titles are
   removed. The list is written to the TV's own provider on the device; nothing leaves it.
+- **Voice search**: a mic button in Search opens the system speech recognizer (Google TV, phones); on TV the
+  remote's Search key opens YallTV search from any screen.
 
 ## [0.6.0] — First public release
 

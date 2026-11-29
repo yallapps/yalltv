@@ -1,5 +1,10 @@
 package com.yallapps.yalltv.ui.tv
 
+import androidx.compose.ui.input.key.nativeKeyCode
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -104,7 +109,16 @@ fun TvApp(navController: NavHostController = rememberNavController()) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(colors.background),
+            .background(colors.background)
+            // The remote's Search key opens YallTV search from anywhere (the player keeps its own keys).
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.key.nativeKeyCode == android.view.KeyEvent.KEYCODE_SEARCH && !fullScreen) {
+                    navController.navigateToTopLevel(TopLevelDestination.SEARCH)
+                    true
+                } else {
+                    false
+                }
+            },
     ) {
         if (!fullScreen) {
             TopBar(
