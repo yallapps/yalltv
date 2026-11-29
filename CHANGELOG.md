@@ -5,14 +5,6 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- **Themes** in Settings › Display: Midnight (dark), Black for OLED screens, Light, or Automatic (follows the
-  device); five **accent colours** (violet, blue, teal, amber, rose); four **text sizes**.
-- **Simple mode** per profile (Settings › Personalisation): Home shows six large tiles only (live TV, guide,
-  movies, series, search, settings).
-- **Arabic** translation with a right-to-left layout. On Android 13 and later, Settings › Apps › YallTV › Language
-  lets you choose English, French or Arabic for YallTV alone.
-
 ## [0.6.0] — First public release
 
 ### Changed
@@ -46,6 +38,12 @@ versioning: [SemVer](https://semver.org/).
 - **Sleep timer** in the live player: 30, 60 or 90 minutes, then playback pauses.
 - **Subscription details** for Xtream accounts in Sources › Diagnostics: status, expiry date, connections in use
   and trial flag, asked live from the provider (nothing stored).
+- **Themes** in Settings › Display: Midnight (dark), Black for OLED screens, Light, or Automatic (follows the
+  device); five **accent colours** (violet, blue, teal, amber, rose); four **text sizes**.
+- **Simple mode** per profile (Settings › Personalisation): Home shows six large tiles only (live TV, guide,
+  movies, series, search, settings).
+- **Arabic** translation with a right-to-left layout. On Android 13 and later, Settings › Apps › YallTV › Language
+  lets you choose English, French or Arabic for YallTV alone.
 
 ### Fixed
 - TV: focus no longer jumps to the Home tab after "Refresh" on a source.
