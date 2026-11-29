@@ -37,6 +37,7 @@ import com.yallapps.yalltv.core.designsystem.theme.YallSpacing
 import com.yallapps.yalltv.core.designsystem.theme.YallTheme
 import com.yallapps.yalltv.domain.model.AspectPreference
 import com.yallapps.yalltv.domain.model.CatalogueKind
+import com.yallapps.yalltv.domain.model.HomeRow
 import com.yallapps.yalltv.domain.model.ProfilePreferences
 import com.yallapps.yalltv.domain.model.StartScreen
 import java.util.Locale
@@ -67,6 +68,51 @@ internal fun PersonalizationScreen(state: PersonalizationUiState, isTv: Boolean,
                 onCheckedChange = viewModel::setSimpleMode,
                 isTv = isTv,
             )
+        }
+
+        if (!state.simpleMode) {
+            item { SectionLabel(stringResource(R.string.personal_home_rows)) }
+            item { Text(stringResource(R.string.personal_home_rows_help), style = YallTheme.typography.caption, color = YallTheme.colors.textTertiary) }
+            val order = state.homeLayout.order
+            itemsIndexed(order, key = { _, row -> "home_row_${row.name}" }) { index, row ->
+                val visible = state.homeLayout.isVisible(row)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 1000.dp)
+                        .padding(vertical = YallSpacing.xxs)
+                        .testTag("personal_home_row_${row.name}"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        homeRowLabel(row),
+                        style = YallTheme.typography.body,
+                        color = if (visible) YallTheme.colors.textPrimary else YallTheme.colors.textTertiary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(YallSpacing.xs)) {
+                        AdaptiveButton(
+                            stringResource(if (visible) R.string.personal_hide else R.string.personal_show),
+                            { viewModel.toggleHomeRow(row) },
+                            isTv,
+                            Modifier.testTag("personal_home_toggle_${row.name}"),
+                            style = ActionStyle.Secondary,
+                        )
+                        AdaptiveButton(stringResource(R.string.personal_up), { viewModel.moveHomeRow(row, -1) }, isTv, style = ActionStyle.Secondary, enabled = index > 0, icon = YallIcons.ChevronUp)
+                        AdaptiveButton(
+                            stringResource(R.string.personal_down),
+                            { viewModel.moveHomeRow(row, +1) },
+                            isTv,
+                            style = ActionStyle.Secondary,
+                            enabled = index < order.lastIndex,
+                            icon = YallIcons.ChevronDown,
+                        )
+                    }
+                }
+            }
+            item { AdaptiveButton(stringResource(R.string.personal_home_reset), viewModel::resetHomeRows, isTv, style = ActionStyle.Secondary, icon = YallIcons.Refresh) }
         }
 
         item { SectionLabel(stringResource(R.string.personal_start_screen)) }
@@ -204,6 +250,20 @@ private fun startLabel(screen: StartScreen): String = stringResource(
         StartScreen.GUIDE -> R.string.personal_start_guide
         StartScreen.MOVIES -> R.string.personal_start_movies
         StartScreen.SERIES -> R.string.personal_start_series
+    },
+)
+
+@Composable
+private fun homeRowLabel(row: HomeRow): String = stringResource(
+    when (row) {
+        HomeRow.FEATURED -> R.string.personal_row_featured
+        HomeRow.CONTINUE -> R.string.personal_row_continue
+        HomeRow.RECENT_CHANNELS -> R.string.personal_row_recent
+        HomeRow.NEW_MOVIES -> R.string.personal_row_new_movies
+        HomeRow.TOP_MOVIES -> R.string.personal_row_top_movies
+        HomeRow.TOP_SERIES -> R.string.personal_row_top_series
+        HomeRow.GENRES -> R.string.personal_row_genres
+        HomeRow.BROWSE -> R.string.personal_row_browse
     },
 )
 

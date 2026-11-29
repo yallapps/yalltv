@@ -35,6 +35,8 @@ import com.yallapps.yalltv.core.designsystem.theme.YallShapes
 import com.yallapps.yalltv.core.designsystem.theme.YallSpacing
 import com.yallapps.yalltv.core.designsystem.theme.YallTheme
 import com.yallapps.yalltv.domain.model.ContinueWatchingItem
+import com.yallapps.yalltv.domain.model.Genre
+import com.yallapps.yalltv.domain.model.HomeRow
 
 /** Presentation data shared by the TV and mobile Home screens. */
 internal data class ShortcutItem(val shortcut: HomeShortcut, @StringRes val label: Int, @DrawableRes val icon: Int)
@@ -107,6 +109,93 @@ internal fun ContinueWatchingRow(
         }
     }
 }
+
+/** A row of movie or series posters (new, top rated, a genre); a click opens the title's details. */
+@Composable
+internal fun TitleRow(
+    titles: List<HomeTitle>,
+    isTv: Boolean,
+    onOpen: (HomeTitle) -> Unit,
+    tag: String,
+    contentPadding: PaddingValues = PaddingValues(vertical = YallSpacing.xs),
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(if (isTv) YallSpacing.md else YallSpacing.sm),
+        contentPadding = contentPadding,
+        modifier = Modifier.testTag(tag),
+    ) {
+        items(titles.size, key = { "${titles[it].isSeries}_${titles[it].id}" }) { index ->
+            val title = titles[index]
+            val modifier = Modifier.width(if (isTv) 150.dp else 112.dp).testTag("${tag}_${title.id}")
+            val content: @Composable () -> Unit = {
+                Column {
+                    Poster(title.name, title.posterUrl, Modifier.fillMaxWidth())
+                    Text(
+                        title.name,
+                        style = YallTheme.typography.label,
+                        color = YallTheme.colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = YallSpacing.xs, vertical = YallSpacing.xxs),
+                    )
+                    Text(
+                        title.meta(),
+                        style = YallTheme.typography.caption,
+                        color = YallTheme.colors.textTertiary,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = YallSpacing.xs, end = YallSpacing.xs, bottom = YallSpacing.xs),
+                    )
+                }
+            }
+            if (isTv) {
+                TvFocusCard(onClick = { onOpen(title) }, shape = YallShapes.medium, modifier = modifier) { content() }
+            } else {
+                Box(modifier.clip(YallShapes.medium).clickable { onOpen(title) }) { content() }
+            }
+        }
+    }
+}
+
+/** "2024 · ★ 7.8", or what is known of it. */
+internal fun HomeTitle.meta(): String = listOfNotNull(
+    year?.toString(),
+    rating?.takeIf { it > 0 }?.let { "★ " + String.format(java.util.Locale.getDefault(), "%.1f", it) },
+).joinToString(" · ")
+
+/** Title of a Home row (genre rows use [Genre.label]). */
+@Composable
+internal fun HomeRow.label(): String = stringResource(
+    when (this) {
+        HomeRow.FEATURED -> R.string.feature_home_row_featured
+        HomeRow.CONTINUE -> R.string.feature_home_continue
+        HomeRow.RECENT_CHANNELS -> R.string.feature_home_recent
+        HomeRow.NEW_MOVIES -> R.string.feature_home_row_new_movies
+        HomeRow.TOP_MOVIES -> R.string.feature_home_row_top_movies
+        HomeRow.TOP_SERIES -> R.string.feature_home_row_top_series
+        HomeRow.GENRES -> R.string.feature_home_row_genres
+        HomeRow.BROWSE -> R.string.feature_home_browse
+    },
+)
+
+@Composable
+internal fun Genre.label(): String = stringResource(
+    when (this) {
+        Genre.ACTION -> R.string.feature_home_genre_action
+        Genre.COMEDY -> R.string.feature_home_genre_comedy
+        Genre.DRAMA -> R.string.feature_home_genre_drama
+        Genre.HORROR -> R.string.feature_home_genre_horror
+        Genre.THRILLER -> R.string.feature_home_genre_thriller
+        Genre.CRIME -> R.string.feature_home_genre_crime
+        Genre.SCIFI -> R.string.feature_home_genre_scifi
+        Genre.ANIMATION -> R.string.feature_home_genre_animation
+        Genre.DOCUMENTARY -> R.string.feature_home_genre_documentary
+        Genre.FAMILY -> R.string.feature_home_genre_family
+        Genre.ROMANCE -> R.string.feature_home_genre_romance
+        Genre.ADVENTURE -> R.string.feature_home_genre_adventure
+        Genre.WAR -> R.string.feature_home_genre_war
+        Genre.WESTERN -> R.string.feature_home_genre_western
+    },
+)
 
 /** Active profile with a "switch" action (opens the profile picker). */
 @Composable

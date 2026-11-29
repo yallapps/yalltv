@@ -105,6 +105,7 @@ interface UserPreferencesRepository {
     suspend fun setTextSize(size: com.yallapps.yalltv.domain.model.TextSize)
     suspend fun setSimpleMode(profileId: Long, enabled: Boolean)
     suspend fun setLivePause(buffer: com.yallapps.yalltv.domain.model.LivePauseBuffer)
+    suspend fun setHomeLayout(profileId: Long, layout: com.yallapps.yalltv.domain.model.HomeLayout)
     suspend fun clear()
 }
 
@@ -134,6 +135,16 @@ interface VodRepository {
     suspend fun nextEpisode(episodeId: Long): Episode?
     suspend fun playableInfo(type: ContentType, contentId: Long): PlayableInfo?
     fun observeContinueWatching(limit: Int): Flow<List<ContinueWatchingItem>>
+
+    // Home discovery rows: never items of locked, adult or hidden categories, whatever the profile.
+
+    /** Most recent releases (by year), best rated first within a year; only titles with a poster. */
+    fun observeNewMovies(limit: Int): Flow<List<Movie>>
+    fun observeTopMovies(limit: Int): Flow<List<Movie>>
+    fun observeTopSeries(limit: Int): Flow<List<Series>>
+
+    /** Best rated movies of the given categories (a genre detected in their names). */
+    fun observeMoviesIn(categoryIds: List<Long>, limit: Int): Flow<List<Movie>>
     suspend fun saveProgress(type: ContentType, contentId: Long, positionMillis: Long, durationMillis: Long)
     suspend fun progress(type: ContentType, contentId: Long): WatchProgress?
     suspend fun clearProgress(type: ContentType, contentId: Long)

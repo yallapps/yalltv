@@ -12,6 +12,7 @@ import com.yallapps.yalltv.core.database.entity.LC_PREF_JOIN
 import com.yallapps.yalltv.core.database.entity.LC_RESTRICTED
 import com.yallapps.yalltv.core.database.entity.LC_VISIBLE
 import com.yallapps.yalltv.core.database.entity.M_VISIBLE
+import com.yallapps.yalltv.core.database.entity.RC_RESTRICTED
 import com.yallapps.yalltv.core.database.entity.SE_VISIBLE
 import com.yallapps.yalltv.core.database.entity.CategoryRow
 import com.yallapps.yalltv.core.database.entity.ContinueWatchingRow
@@ -99,6 +100,43 @@ interface VodDao {
            WHERE m.normalized_name LIKE :pattern ESCAPE '\' AND $M_VISIBLE ORDER BY m.name LIMIT :limit""",
     )
     fun searchMovies(pattern: String, limit: Int): Flow<List<MovieRow>>
+
+    // ---- Home discovery (never locked, adult or hidden categories) ----------------------------
+
+    @Query(
+        """SELECT $MOVIE_COLUMNS FROM movies m
+           JOIN sources s ON s.id = m.source_id AND m.generation = s.active_generation
+           $MOVIE_PROGRESS_JOIN
+           WHERE m.year IS NOT NULL AND m.poster_url IS NOT NULL AND $M_DISCOVERABLE
+           ORDER BY m.year DESC, COALESCE(m.rating, 0) DESC, m.id DESC LIMIT :limit""",
+    )
+    fun newMovies(limit: Int): Flow<List<MovieRow>>
+
+    @Query(
+        """SELECT $MOVIE_COLUMNS FROM movies m
+           JOIN sources s ON s.id = m.source_id AND m.generation = s.active_generation
+           $MOVIE_PROGRESS_JOIN
+           WHERE m.rating IS NOT NULL AND m.rating <= 10 AND m.poster_url IS NOT NULL AND $M_DISCOVERABLE
+           ORDER BY m.rating DESC, COALESCE(m.year, 0) DESC, m.id DESC LIMIT :limit""",
+    )
+    fun topMovies(limit: Int): Flow<List<MovieRow>>
+
+    @Query(
+        """SELECT $MOVIE_COLUMNS FROM movies m
+           JOIN sources s ON s.id = m.source_id AND m.generation = s.active_generation
+           $MOVIE_PROGRESS_JOIN
+           WHERE m.category_id IN (:categoryIds) AND m.poster_url IS NOT NULL AND $M_DISCOVERABLE
+           ORDER BY COALESCE(m.rating, 0) DESC, COALESCE(m.year, 0) DESC, m.id DESC LIMIT :limit""",
+    )
+    fun moviesIn(categoryIds: List<Long>, limit: Int): Flow<List<MovieRow>>
+
+    @Query(
+        """SELECT $SERIES_COLUMNS FROM series se
+           JOIN sources s ON s.id = se.source_id AND se.generation = s.active_generation
+           WHERE se.rating IS NOT NULL AND se.rating <= 10 AND se.poster_url IS NOT NULL AND $SE_DISCOVERABLE
+           ORDER BY se.rating DESC, COALESCE(se.year, 0) DESC, se.id DESC LIMIT :limit""",
+    )
+    fun topSeries(limit: Int): Flow<List<SeriesRow>>
 
     // ---- Series & episodes --------------------------------------------------------------------
 
@@ -188,6 +226,13 @@ private const val MOVIE_COLUMNS = """m.id, m.source_id, m.category_id, m.name, m
 
 private const val MOVIE_PROGRESS_JOIN =
     "LEFT JOIN playback_progress p ON p.profile_id = $ACTIVE_PROFILE AND p.source_id = m.source_id AND p.content_type = 'MOVIE' AND p.stable_key = m.stable_key"
+
+/** Not in a locked, adult or (for the active profile) hidden category: safe to suggest on Home. */
+private const val DISCOVERABLE_START = "NOT EXISTS (SELECT 1 FROM live_categories rc LEFT JOIN category_prefs dp ON dp.profile_id = $ACTIVE_PROFILE " +
+    "AND dp.source_id = rc.source_id AND dp.content_type = rc.content_type AND dp.remote_key = rc.remote_key WHERE rc.id = "
+private const val DISCOVERABLE_END = " AND ($RC_RESTRICTED OR rc.is_adult = 1 OR COALESCE(dp.hidden, 0) = 1))"
+private const val M_DISCOVERABLE = "${DISCOVERABLE_START}m.category_id$DISCOVERABLE_END"
+private const val SE_DISCOVERABLE = "${DISCOVERABLE_START}se.category_id$DISCOVERABLE_END"
 
 private const val SERIES_COLUMNS = "se.id, se.source_id, se.category_id, se.name, se.poster_url, se.plot, se.year, se.rating"
 

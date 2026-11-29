@@ -84,4 +84,15 @@
     <string name="personal_reset">Restore the source order</string>
     <string name="personal_simple_mode">Simple mode</string>
     <string name="personal_simple_mode_help">Home shows six large tiles only: live TV, guide, movies, series, search and settings. Handy for children or anyone who prefers it plain.</string>
+    <string name="personal_home_rows">Home rows</string>
+    <string name="personal_home_rows_help">Choose the rows Home shows for this profile and their order. Genres are detected in your category names.</string>
+    <string name="personal_home_reset">Default rows</string>
+    <string name="personal_row_featured">Featured (rotating)</string>
+    <string name="personal_row_continue">Continue watching</string>
+    <string name="personal_row_recent">Recently watched channels</string>
+    <string name="personal_row_new_movies">New movies</string>
+    <string name="personal_row_top_movies">Top rated movies</string>
+    <string name="personal_row_top_series">Top rated series</string>
+    <string name="personal_row_genres">Genres</string>
+    <string name="personal_row_browse">Browse shortcuts</string>
 </resources>

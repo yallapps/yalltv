@@ -11,7 +11,11 @@ data class UserPreferences(
     val simpleModeProfiles: Set<Long> = emptySet(),
     /** Disk space for pausing live channels (recorded to the app cache while paused). */
     val livePause: LivePauseBuffer = LivePauseBuffer.GB_1,
-)
+    /** Home rows chosen by each profile; profiles without an entry use the default layout. */
+    val homeLayouts: Map<Long, HomeLayout> = emptyMap(),
+) {
+    fun homeLayout(profileId: Long): HomeLayout = homeLayouts[profileId] ?: HomeLayout()
+}
 
 /** Size of the live pause buffer; OFF disables live pause. */
 enum class LivePauseBuffer(val megabytes: Int) { OFF(0), MB_512(512), GB_1(1024), GB_2(2048) }

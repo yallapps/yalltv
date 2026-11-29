@@ -257,3 +257,12 @@ previewed channel puts that player, with its resolved source, in the singleton `
 `PlayerViewModel` takes it instead of creating a player, so the stream keeps its connection (providers often allow one)
 and nothing reloads. A player that nobody takes is released at the next hand-off. Previews are off on low-RAM devices
 (`isLowRamDevice` or under 1.5 GB), where a second decoder and stream would hurt playback.
+
+### ADR-032 — Home rows per profile, genres from category names
+**Decision.** The Home layout (which rows, in what order) is a per-profile `HomeLayout` stored in DataStore as
+"profileId|ROW,-HIDDEN_ROW,…", so no database migration is needed and rows added later appear at the end. Discovery
+rows (new, top rated, genres, Featured) query only rows the profile shows, and never suggest items of locked, adult or
+hidden categories, even for profiles that may open them: Home is often seen by the whole household. Providers rarely
+give genres, so `GenreDetector` reads them from category names (whole-word keywords in several languages, Arabic with
+or without the article); the three genres with the most movies get a row. On TV the stage rotates through the title to
+resume and the featured titles every 8 s with a single layout, so the focused button keeps D-pad focus.

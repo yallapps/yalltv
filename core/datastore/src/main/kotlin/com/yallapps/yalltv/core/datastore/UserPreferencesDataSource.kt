@@ -23,6 +23,8 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val textSize: String? = null,
         val simpleModeProfiles: Set<String> = emptySet(),
         val livePause: String? = null,
+        /** "profileId|layout" entries. */
+        val homeLayouts: Set<String> = emptySet(),
     )
 
     val preferences: Flow<Snapshot> = dataStore.data
@@ -35,6 +37,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
                 textSize = prefs[Keys.TEXT_SIZE],
                 simpleModeProfiles = prefs[Keys.SIMPLE_MODE].orEmpty(),
                 livePause = prefs[Keys.LIVE_PAUSE],
+                homeLayouts = prefs[Keys.HOME_LAYOUTS].orEmpty(),
             )
         }
 
@@ -65,6 +68,13 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.LIVE_PAUSE] = value }
     }
 
+    suspend fun setHomeLayout(profileId: Long, encoded: String) {
+        dataStore.edit { prefs ->
+            val others = prefs[Keys.HOME_LAYOUTS].orEmpty().filterNot { it.substringBefore('|') == profileId.toString() }
+            prefs[Keys.HOME_LAYOUTS] = others.toSet() + "$profileId|$encoded"
+        }
+    }
+
     suspend fun clear() {
         dataStore.edit { it.clear() }
     }
@@ -76,5 +86,6 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val TEXT_SIZE = stringPreferencesKey("text_size")
         val SIMPLE_MODE = stringSetPreferencesKey("simple_mode_profiles")
         val LIVE_PAUSE = stringPreferencesKey("live_pause")
+        val HOME_LAYOUTS = stringSetPreferencesKey("home_layouts")
     }
 }

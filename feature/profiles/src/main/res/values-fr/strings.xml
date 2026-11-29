@@ -84,4 +84,15 @@
     <string name="personal_reset">Rétablir l’ordre de la source</string>
     <string name="personal_simple_mode">Mode simple</string>
     <string name="personal_simple_mode_help">L’accueil n’affiche que six grandes tuiles : TV en direct, guide, films, séries, recherche et réglages. Pratique pour les enfants ou pour qui préfère la simplicité.</string>
+    <string name="personal_home_rows">Rangées de l’accueil</string>
+    <string name="personal_home_rows_help">Choisissez les rangées affichées sur l’accueil de ce profil et leur ordre. Les genres sont détectés dans les noms de vos catégories.</string>
+    <string name="personal_home_reset">Rangées par défaut</string>
+    <string name="personal_row_featured">À la une (défilant)</string>
+    <string name="personal_row_continue">Continuer à regarder</string>
+    <string name="personal_row_recent">Chaînes regardées récemment</string>
+    <string name="personal_row_new_movies">Nouveaux films</string>
+    <string name="personal_row_top_movies">Films les mieux notés</string>
+    <string name="personal_row_top_series">Séries les mieux notées</string>
+    <string name="personal_row_genres">Genres</string>
+    <string name="personal_row_browse">Raccourcis</string>
 </resources>

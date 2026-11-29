@@ -130,6 +130,8 @@ fun YallNavHost(
             },
             onPlayRecent = { id -> play(id, ChannelFilter.Recent) },
             onResume = { item -> playVod(item.type, item.contentId, false) },
+            onOpenMovie = openMovie,
+            onOpenSeries = openSeries,
         )
         liveScreen(formFactor, onPlay = play, onAddSource = openSources, onOpenGuide = { navController.navigateToTopLevel(TopLevelDestination.GUIDE) })
         guideScreen(

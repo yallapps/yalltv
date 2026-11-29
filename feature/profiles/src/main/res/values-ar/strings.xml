@@ -84,4 +84,15 @@
     <string name="personal_reset">استعادة ترتيب المصدر</string>
     <string name="personal_simple_mode">الوضع المبسّط</string>
     <string name="personal_simple_mode_help">تعرض الرئيسية ستة مربعات كبيرة فقط: البث المباشر والدليل والأفلام والمسلسلات والبحث والإعدادات. مناسب للأطفال أو لمن يفضّل البساطة.</string>
+    <string name="personal_home_rows">صفوف الصفحة الرئيسية</string>
+    <string name="personal_home_rows_help">اختر الصفوف التي تظهر في الصفحة الرئيسية لهذا الملف الشخصي وترتيبها. تُكتشف الأنواع من أسماء الفئات.</string>
+    <string name="personal_home_reset">الصفوف الافتراضية</string>
+    <string name="personal_row_featured">مختارات (متناوبة)</string>
+    <string name="personal_row_continue">متابعة المشاهدة</string>
+    <string name="personal_row_recent">القنوات التي شوهدت مؤخرًا</string>
+    <string name="personal_row_new_movies">أفلام جديدة</string>
+    <string name="personal_row_top_movies">الأفلام الأعلى تقييمًا</string>
+    <string name="personal_row_top_series">المسلسلات الأعلى تقييمًا</string>
+    <string name="personal_row_genres">الأنواع</string>
+    <string name="personal_row_browse">اختصارات التصفح</string>
 </resources>

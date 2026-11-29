@@ -20,6 +20,9 @@ versioning: [SemVer](https://semver.org/).
   2 GB, or off) in Settings › Live pause; it is skipped when the device lacks free space. HLS channels pause natively.
 - **Channel preview** (TV): staying on a channel in Live TV plays it in a preview window beside the list, and OK
   continues it full screen without reconnecting. Off on low-memory devices.
+- **Home rows**: Home now suggests new movies, top rated movies and series, and rows for the genres found in your
+  category names; on TV a rotating "Featured" stage presents titles. Each profile shows, hides and reorders its rows
+  in Personalization › Home rows. Locked, adult and hidden categories are never suggested.
 
 ## [0.6.0] — First public release
 

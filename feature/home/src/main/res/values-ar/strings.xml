@@ -36,4 +36,25 @@
         <item quantity="many">%d مصدرًا مُعدًّا</item>
         <item quantity="other">%d مصدر مُعدّ</item>
     </plurals>
+    <string name="feature_home_overline_featured">مختارات</string>
+    <string name="feature_home_details">التفاصيل</string>
+    <string name="feature_home_row_featured">مختارات</string>
+    <string name="feature_home_row_new_movies">أفلام جديدة</string>
+    <string name="feature_home_row_top_movies">الأفلام الأعلى تقييمًا</string>
+    <string name="feature_home_row_top_series">المسلسلات الأعلى تقييمًا</string>
+    <string name="feature_home_row_genres">الأنواع</string>
+    <string name="feature_home_genre_action">أكشن</string>
+    <string name="feature_home_genre_comedy">كوميديا</string>
+    <string name="feature_home_genre_drama">دراما</string>
+    <string name="feature_home_genre_horror">رعب</string>
+    <string name="feature_home_genre_thriller">إثارة</string>
+    <string name="feature_home_genre_crime">جريمة</string>
+    <string name="feature_home_genre_scifi">خيال علمي</string>
+    <string name="feature_home_genre_animation">رسوم متحركة</string>
+    <string name="feature_home_genre_documentary">وثائقيات</string>
+    <string name="feature_home_genre_family">عائلي</string>
+    <string name="feature_home_genre_romance">رومانسي</string>
+    <string name="feature_home_genre_adventure">مغامرة</string>
+    <string name="feature_home_genre_war">حرب</string>
+    <string name="feature_home_genre_western">ويسترن</string>
 </resources>

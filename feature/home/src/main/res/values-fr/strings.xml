@@ -30,4 +30,25 @@
         <item quantity="many">%d sources configurées</item>
         <item quantity="other">%d sources configurées</item>
     </plurals>
+    <string name="feature_home_overline_featured">À LA UNE</string>
+    <string name="feature_home_details">Détails</string>
+    <string name="feature_home_row_featured">À la une</string>
+    <string name="feature_home_row_new_movies">Nouveaux films</string>
+    <string name="feature_home_row_top_movies">Films les mieux notés</string>
+    <string name="feature_home_row_top_series">Séries les mieux notées</string>
+    <string name="feature_home_row_genres">Genres</string>
+    <string name="feature_home_genre_action">Action</string>
+    <string name="feature_home_genre_comedy">Comédie</string>
+    <string name="feature_home_genre_drama">Drame</string>
+    <string name="feature_home_genre_horror">Horreur</string>
+    <string name="feature_home_genre_thriller">Thriller</string>
+    <string name="feature_home_genre_crime">Policier</string>
+    <string name="feature_home_genre_scifi">Science-fiction</string>
+    <string name="feature_home_genre_animation">Animation</string>
+    <string name="feature_home_genre_documentary">Documentaires</string>
+    <string name="feature_home_genre_family">Famille</string>
+    <string name="feature_home_genre_romance">Romance</string>
+    <string name="feature_home_genre_adventure">Aventure</string>
+    <string name="feature_home_genre_war">Guerre</string>
+    <string name="feature_home_genre_western">Westerns</string>
 </resources>

@@ -2,6 +2,7 @@ package com.yallapps.yalltv.core.data.repository
 
 import com.yallapps.yalltv.core.datastore.UserPreferencesDataSource
 import com.yallapps.yalltv.domain.model.AccentColor
+import com.yallapps.yalltv.domain.model.HomeLayout
 import com.yallapps.yalltv.domain.model.LivePauseBuffer
 import com.yallapps.yalltv.domain.model.TextSize
 import com.yallapps.yalltv.domain.model.ThemeMode
@@ -25,6 +26,9 @@ class DataStoreUserPreferencesRepository @Inject constructor(
                 textSize = TextSize.entries.firstOrNull { it.name == snapshot.textSize } ?: TextSize.DEFAULT,
                 simpleModeProfiles = snapshot.simpleModeProfiles.mapNotNull { it.toLongOrNull() }.toSet(),
                 livePause = LivePauseBuffer.entries.firstOrNull { it.name == snapshot.livePause } ?: LivePauseBuffer.GB_1,
+                homeLayouts = snapshot.homeLayouts.mapNotNull { entry ->
+                    entry.substringBefore('|').toLongOrNull()?.let { it to HomeLayout.decode(entry.substringAfter('|')) }
+                }.toMap(),
             )
         }
         .distinctUntilChanged()
@@ -40,6 +44,8 @@ class DataStoreUserPreferencesRepository @Inject constructor(
     override suspend fun setSimpleMode(profileId: Long, enabled: Boolean) = dataSource.setSimpleMode(profileId, enabled)
 
     override suspend fun setLivePause(buffer: LivePauseBuffer) = dataSource.setLivePause(buffer.name)
+
+    override suspend fun setHomeLayout(profileId: Long, layout: HomeLayout) = dataSource.setHomeLayout(profileId, layout.encode())
 
     override suspend fun clear() = dataSource.clear()
 }

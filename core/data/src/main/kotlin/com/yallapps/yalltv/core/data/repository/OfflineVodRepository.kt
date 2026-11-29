@@ -154,6 +154,15 @@ class OfflineVodRepository @Inject constructor(
     override fun observeContinueWatching(limit: Int): Flow<List<ContinueWatchingItem>> =
         vodDao.observeContinueWatching(limit).map { rows -> rows.mapNotNull(ContinueWatchingRow::toDomain) }
 
+    override fun observeNewMovies(limit: Int): Flow<List<Movie>> = vodDao.newMovies(limit).map { it.map(MovieRow::toDomain) }
+
+    override fun observeTopMovies(limit: Int): Flow<List<Movie>> = vodDao.topMovies(limit).map { it.map(MovieRow::toDomain) }
+
+    override fun observeTopSeries(limit: Int): Flow<List<Series>> = vodDao.topSeries(limit).map { it.map(SeriesRow::toDomain) }
+
+    override fun observeMoviesIn(categoryIds: List<Long>, limit: Int): Flow<List<Movie>> =
+        if (categoryIds.isEmpty()) flowOf(emptyList()) else vodDao.moviesIn(categoryIds, limit).map { it.map(MovieRow::toDomain) }
+
     override suspend fun saveProgress(type: ContentType, contentId: Long, positionMillis: Long, durationMillis: Long) {
         val (sourceId, stableKey) = keyOf(type, contentId) ?: return
         val progress = WatchProgress.of(positionMillis, durationMillis)

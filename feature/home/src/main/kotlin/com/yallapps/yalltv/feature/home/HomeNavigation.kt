@@ -21,8 +21,18 @@ fun NavGraphBuilder.homeScreen(
     onShortcut: (HomeShortcut) -> Unit,
     onPlayRecent: (channelId: Long) -> Unit,
     onResume: (ContinueWatchingItem) -> Unit,
+    onOpenMovie: (movieId: Long) -> Unit = {},
+    onOpenSeries: (seriesId: Long) -> Unit = {},
 ) {
-    composable<HomeRoute> { HomeEntry(formFactor = formFactor, onShortcut = onShortcut, onPlayRecent = onPlayRecent, onResume = onResume) }
+    composable<HomeRoute> {
+        HomeEntry(
+            formFactor = formFactor,
+            onShortcut = onShortcut,
+            onPlayRecent = onPlayRecent,
+            onResume = onResume,
+            onOpenTitle = { title -> if (title.isSeries) onOpenSeries(title.id) else onOpenMovie(title.id) },
+        )
+    }
 }
 
 @Composable
@@ -31,6 +41,7 @@ internal fun HomeEntry(
     onShortcut: (HomeShortcut) -> Unit,
     onPlayRecent: (Long) -> Unit,
     onResume: (ContinueWatchingItem) -> Unit,
+    onOpenTitle: (HomeTitle) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -39,7 +50,7 @@ internal fun HomeEntry(
         return
     }
     when (formFactor) {
-        FormFactor.TV -> HomeTvScreen(state = state, onShortcut = onShortcut, onPlayRecent = onPlayRecent, onResume = onResume)
-        FormFactor.MOBILE -> HomeMobileScreen(state = state, onShortcut = onShortcut, onPlayRecent = onPlayRecent, onResume = onResume)
+        FormFactor.TV -> HomeTvScreen(state = state, onShortcut = onShortcut, onPlayRecent = onPlayRecent, onResume = onResume, onOpenTitle = onOpenTitle)
+        FormFactor.MOBILE -> HomeMobileScreen(state = state, onShortcut = onShortcut, onPlayRecent = onPlayRecent, onResume = onResume, onOpenTitle = onOpenTitle)
     }
 }

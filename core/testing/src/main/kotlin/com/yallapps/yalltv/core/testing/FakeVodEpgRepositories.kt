@@ -86,6 +86,14 @@ class FakeVodRepository(
             ContinueWatchingItem(key.first, key.second, "${key.first} ${key.second}", null, null, value)
         }.take(limit)
     }
+    override fun observeNewMovies(limit: Int): Flow<List<Movie>> =
+        movies.map { list -> list.filter { it.year != null && it.posterUrl != null }.sortedByDescending { it.year }.take(limit) }
+    override fun observeTopMovies(limit: Int): Flow<List<Movie>> =
+        movies.map { list -> list.filter { it.rating != null && it.posterUrl != null }.sortedByDescending { it.rating }.take(limit) }
+    override fun observeTopSeries(limit: Int): Flow<List<Series>> =
+        series.map { list -> list.filter { it.rating != null && it.posterUrl != null }.sortedByDescending { it.rating }.take(limit) }
+    override fun observeMoviesIn(categoryIds: List<Long>, limit: Int): Flow<List<Movie>> =
+        movies.map { list -> list.filter { it.categoryId in categoryIds }.sortedByDescending { it.rating ?: 0.0 }.take(limit) }
     override suspend fun saveProgress(type: ContentType, contentId: Long, positionMillis: Long, durationMillis: Long) {
         if (type == ContentType.LIVE) return
         progress.update { it + ((type to contentId) to WatchProgress.of(positionMillis, durationMillis)) }

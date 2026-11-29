@@ -28,4 +28,25 @@
         <item quantity="one">%d source configured</item>
         <item quantity="other">%d sources configured</item>
     </plurals>
+    <string name="feature_home_overline_featured">FEATURED</string>
+    <string name="feature_home_details">Details</string>
+    <string name="feature_home_row_featured">Featured</string>
+    <string name="feature_home_row_new_movies">New movies</string>
+    <string name="feature_home_row_top_movies">Top rated movies</string>
+    <string name="feature_home_row_top_series">Top rated series</string>
+    <string name="feature_home_row_genres">Genres</string>
+    <string name="feature_home_genre_action">Action</string>
+    <string name="feature_home_genre_comedy">Comedy</string>
+    <string name="feature_home_genre_drama">Drama</string>
+    <string name="feature_home_genre_horror">Horror</string>
+    <string name="feature_home_genre_thriller">Thriller</string>
+    <string name="feature_home_genre_crime">Crime</string>
+    <string name="feature_home_genre_scifi">Science fiction</string>
+    <string name="feature_home_genre_animation">Animation</string>
+    <string name="feature_home_genre_documentary">Documentaries</string>
+    <string name="feature_home_genre_family">Family</string>
+    <string name="feature_home_genre_romance">Romance</string>
+    <string name="feature_home_genre_adventure">Adventure</string>
+    <string name="feature_home_genre_war">War</string>
+    <string name="feature_home_genre_western">Westerns</string>
 </resources>
