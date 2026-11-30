@@ -35,6 +35,7 @@
     <string name="update_row_installing">L’installateur est ouvert. Sélectionnez pour le rouvrir.</string>
     <string name="update_available_title">Mise à jour disponible</string>
     <string name="update_available_message">YallTV %1$s est disponible. Vos sources, favoris et réglages sont conservés.</string>
+    <string name="update_required_message">Cette version de YallTV n’est plus prise en charge : installez la mise à jour.</string>
     <string name="update_downloading">Téléchargement… %1$d %%</string>
     <string name="update_download_failed">Le téléchargement a échoué. Vérifiez votre connexion et réessayez.</string>
     <string name="update_checksum_failed">Le fichier téléchargé n’a pas passé le contrôle de sécurité et a été supprimé. Réessayez.</string>

@@ -129,13 +129,13 @@ fun YallTextField(
     )
 }
 
-/** Confirmation dialog for destructive or important actions. */
+/** Confirmation dialog for destructive or important actions. A null [dismissLabel] shows the confirm button only. */
 @Composable
 fun YallConfirmDialog(
     title: String,
     message: String,
     confirmLabel: String,
-    dismissLabel: String,
+    dismissLabel: String?,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     destructive: Boolean = false,
@@ -153,8 +153,8 @@ fun YallConfirmDialog(
                 Text(confirmLabel, color = if (destructive) colors.error else colors.accent)
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(dismissLabel, color = colors.textSecondary) }
+        dismissButton = dismissLabel?.let { label ->
+            { TextButton(onClick = onDismiss) { Text(label, color = colors.textSecondary) } }
         },
     )
 }

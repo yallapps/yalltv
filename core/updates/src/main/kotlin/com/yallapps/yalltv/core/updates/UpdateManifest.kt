@@ -41,8 +41,13 @@ internal object UpdateManifestParser {
             notes = manifest.notes.trim(),
             apkUrl = asset.url,
             sha256 = sha,
+            minSupportedVersionCode = manifest.minSupportedVersionCode.coerceAtLeast(0),
         )
     }
+
+    /** Marks [update] as required when the installed build is below the manifest's minimum supported versionCode. */
+    fun forInstalled(update: AppUpdate, installedVersionCode: Int): AppUpdate =
+        update.copy(required = installedVersionCode < update.minSupportedVersionCode)
 
     fun isTrustedDownload(url: String): Boolean {
         val uri = runCatching { URI(url) }.getOrNull() ?: return false

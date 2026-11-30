@@ -35,6 +35,7 @@
     <string name="update_row_installing">مثبّت التطبيقات مفتوح. اختر لفتحه مجددًا.</string>
     <string name="update_available_title">تحديث متاح</string>
     <string name="update_available_message">YallTV %1$s متاح. يتم الاحتفاظ بمصادرك ومفضلتك وإعداداتك.</string>
+    <string name="update_required_message">لم يعد هذا الإصدار من YallTV مدعومًا: يُرجى تثبيت التحديث.</string>
     <string name="update_downloading">جارٍ التنزيل… %1$d%%</string>
     <string name="update_download_failed">فشل التنزيل. تحقّق من اتصالك وأعد المحاولة.</string>
     <string name="update_checksum_failed">لم ينجح الملف الذي تم تنزيله في فحص الأمان وتم حذفه. يرجى المحاولة مرة أخرى.</string>

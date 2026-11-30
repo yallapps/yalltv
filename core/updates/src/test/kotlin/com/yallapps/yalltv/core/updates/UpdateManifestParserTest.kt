@@ -15,10 +15,11 @@ class UpdateManifestParserTest {
         url: String = "https://github.com/yallapps/yalltv/releases/download/v0.7.0/yalltv-0.7.0.apk",
         hash: String = sha,
         code: Int = 70099,
+        min: Int = 0,
     ) = """
         {
           "app": "$app", "name": "YallTV", "channel": "stable", "version": "0.7.0", "versionCode": $code,
-          "minSupportedVersionCode": 0, "published": "2026-12-01T10:00:00Z",
+          "minSupportedVersionCode": $min, "published": "2026-12-01T10:00:00Z",
           "assets": { "universal": { "name": "yalltv-0.7.0.apk", "url": "$url", "sha256": "$hash" } },
           "notes": "  - Faster guide\n"
         }
@@ -31,6 +32,25 @@ class UpdateManifestParserTest {
         assertEquals(70099, update.versionCode)
         assertEquals(sha, update.sha256)
         assertEquals("- Faster guide", update.notes)
+    }
+
+    @Test
+    fun minimumSupportedVersionMakesTheUpdateRequiredForOlderBuilds() {
+        val update = UpdateManifestParser.parse(manifest(min = 60099))!!
+        assertEquals(60099, update.minSupportedVersionCode)
+        assertFalse(update.required)
+        assertTrue(UpdateManifestParser.forInstalled(update, installedVersionCode = 60004).required)
+        assertFalse(UpdateManifestParser.forInstalled(update, installedVersionCode = 60099).required)
+        assertFalse(UpdateManifestParser.forInstalled(update, installedVersionCode = 70000).required)
+    }
+
+    @Test
+    fun missingOrNegativeMinimumMeansNoMinimum() {
+        assertEquals(0, UpdateManifestParser.parse(manifest(min = -5))!!.minSupportedVersionCode)
+        val withoutField = manifest().replace("\"minSupportedVersionCode\": 0,", "")
+        val update = UpdateManifestParser.parse(withoutField)!!
+        assertEquals(0, update.minSupportedVersionCode)
+        assertFalse(UpdateManifestParser.forInstalled(update, installedVersionCode = 1).required)
     }
 
     @Test

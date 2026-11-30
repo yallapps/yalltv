@@ -8,6 +8,10 @@ data class AppUpdate(
     val apkUrl: String,
     /** Lower-case hex SHA-256 of the APK, checked before the installer is opened. */
     val sha256: String,
+    /** Builds below this versionCode are no longer supported (`minSupportedVersionCode` of the manifest). */
+    val minSupportedVersionCode: Int = 0,
+    /** The installed build is below [minSupportedVersionCode]: the update cannot be postponed. */
+    val required: Boolean = false,
 )
 
 sealed interface UpdateCheckResult {

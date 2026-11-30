@@ -72,7 +72,11 @@ class SiteUpdateRepository @Inject constructor(
             }
             prefs.edit { putLong(KEY_LAST_CHECK, clock.nowEpochMillis()) }
             val update = UpdateManifestParser.parse(body) ?: return@withContext UpdateCheckResult.Failed
-            if (update.versionCode > buildInfo.versionCode) UpdateCheckResult.Available(update) else UpdateCheckResult.UpToDate
+            if (update.versionCode > buildInfo.versionCode) {
+                UpdateCheckResult.Available(UpdateManifestParser.forInstalled(update, buildInfo.versionCode))
+            } else {
+                UpdateCheckResult.UpToDate
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: IOException) {
