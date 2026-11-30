@@ -46,6 +46,11 @@ versioning: [SemVer](https://semver.org/).
 - **Network shares (SMB)**: add a shared folder of a NAS or computer (SMB 2/3, user or guest); its video files appear
   as movies, and "Show S01E02" files as series, each folder as a category, and play straight from the share.
 
+### Fixed
+- **Required updates are enforced.** When the YallApps site marks the installed build as no longer supported
+  (`minSupportedVersionCode`), the update prompt says so, has no *Later* button, and is shown again even if an
+  earlier prompt for the same version was postponed. Previously this field was ignored.
+
 ## [0.6.0] — First public release
 
 ### Changed

@@ -54,7 +54,10 @@ class UpdateCoordinator @Inject constructor(
     private var job: Job? = null
     private val busy get() = job?.isActive == true
 
-    /** Daily silent check; offers the update once per version (until the user says "Later"). */
+    /**
+     * Daily silent check; offers the update once per version (until the user says "Later"). A required update
+     * (installed build below the minimum supported version) is offered even if it was postponed before.
+     */
     fun checkOnStartup() {
         if (busy || mutableState.value != UpdateState.Idle) return
         job = scope.launch {
@@ -62,7 +65,8 @@ class UpdateCoordinator @Inject constructor(
             val result = repository.check()
             if (result is UpdateCheckResult.Available) {
                 mutableState.value = UpdateState.Available(result.update)
-                if (result.update.versionCode != repository.dismissedVersionCode()) mutablePrompt.value = result.update
+                val update = result.update
+                if (update.required || update.versionCode != repository.dismissedVersionCode()) mutablePrompt.value = update
             }
         }
     }
@@ -107,8 +111,10 @@ class UpdateCoordinator @Inject constructor(
         if (current is UpdateState.NeedsPermission && installer.canInstall()) install(current.update, current.path)
     }
 
+    /** "Later". Ignored for a required update, which cannot be postponed. */
     fun dismissPrompt() {
         val update = mutablePrompt.value ?: return
+        if (update.required) return
         mutablePrompt.value = null
         scope.launch { repository.dismiss(update.versionCode) }
     }

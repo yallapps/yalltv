@@ -191,18 +191,21 @@ fun TvToggleRow(
     )
 }
 
-/** Confirmation dialog. Initial focus goes to the safe (dismiss) action. */
+/**
+ * Confirmation dialog. Initial focus goes to the safe (dismiss) action; a null [dismissLabel] shows the confirm
+ * button only, which then takes the focus.
+ */
 @Composable
 fun TvConfirmDialog(
     title: String,
     message: String,
     confirmLabel: String,
-    dismissLabel: String,
+    dismissLabel: String?,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     destructive: Boolean = false,
 ) {
-    val dismissFocus = remember { FocusRequester() }
+    val initialFocus = remember { FocusRequester() }
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -215,21 +218,24 @@ fun TvConfirmDialog(
             Text(message, style = YallTheme.typography.body, color = YallTheme.colors.textSecondary)
             Spacer(Modifier.height(YallSpacing.xl))
             Row(horizontalArrangement = Arrangement.spacedBy(YallSpacing.md)) {
-                TvButton(
-                    text = dismissLabel,
-                    onClick = onDismiss,
-                    style = TvButtonStyle.Secondary,
-                    modifier = Modifier.focusRequester(dismissFocus),
-                )
+                if (dismissLabel != null) {
+                    TvButton(
+                        text = dismissLabel,
+                        onClick = onDismiss,
+                        style = TvButtonStyle.Secondary,
+                        modifier = Modifier.focusRequester(initialFocus),
+                    )
+                }
                 TvButton(
                     text = confirmLabel,
                     onClick = onConfirm,
                     style = if (destructive) TvButtonStyle.Destructive else TvButtonStyle.Primary,
+                    modifier = if (dismissLabel == null) Modifier.focusRequester(initialFocus) else Modifier,
                 )
             }
         }
     }
-    LaunchedEffect(Unit) { runCatching { dismissFocus.requestFocus() } }
+    LaunchedEffect(Unit) { runCatching { initialFocus.requestFocus() } }
 }
 
 /** Horizontal section title used above TV rows. */

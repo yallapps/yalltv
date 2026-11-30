@@ -35,14 +35,16 @@ fun UpdatePrompt(formFactor: FormFactor, viewModel: UpdateViewModel = hiltViewMo
         update != null -> DialogContent(
             title = stringResource(R.string.update_available_title),
             message = stringResource(R.string.update_available_message, update.versionName) +
+                (if (update.required) "\n\n" + stringResource(R.string.update_required_message) else "") +
                 update.notes.take(NOTES_MAX).let { if (it.isBlank()) "" else "\n\n$it" },
             confirm = stringResource(R.string.update_action_update),
-            dismiss = stringResource(R.string.update_action_later),
+            // A required update has no "Later" button, and Back does not close it.
+            dismiss = if (update.required) null else stringResource(R.string.update_action_later),
             onConfirm = {
                 following = true
                 viewModel.update(update)
             },
-            onDismiss = viewModel::dismissPrompt,
+            onDismiss = if (update.required) ({}) else viewModel::dismissPrompt,
         )
         !following -> null
         else -> when (val current = state) {
@@ -122,7 +124,8 @@ private class DialogContent(
     val title: String,
     val message: String,
     val confirm: String,
-    val dismiss: String,
+    /** null = no dismiss button. */
+    val dismiss: String?,
     val onConfirm: () -> Unit,
     val onDismiss: () -> Unit,
 )
