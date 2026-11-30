@@ -1,6 +1,7 @@
 // Updates yallapps.github.io after a release (called by .github/workflows/release.yml).
 //   node .github/scripts/site-update.mjs <site-folder>
-// Env: APP, APP_NAME, RELEASES_REPO, TAG, V (version), CODE (versionCode), CHANNEL (stable | beta).
+// Env: APP, APP_NAME, RELEASES_REPO, TAG, V (version), CODE (versionCode), CHANNEL (stable | beta),
+//      STATS_ENDPOINT (optional GoatCounter /count URL: short links count each download, without cookies or IP address).
 // Writes into <site>/<APP>/:
 //   beta.json     always (test channel: the newest build, stable or rc)
 //   latest.json   stable builds only (read by the app and by the download page)
@@ -61,19 +62,33 @@ const manifest = {
 const write = (path, data) => writeFileSync(path, typeof data === "string" ? data : JSON.stringify(data, null, 2) + "\n");
 write(join(dir, "beta.json"), manifest);
 
-// Short links for TVs (typed in the Downloader app): a page that redirects to an APK.
+// Short links for TVs (typed in the Downloader app): a page that redirects to an APK. With STATS_ENDPOINT set, the
+// page first counts the download (path, country, system; no cookie, no IP address), skipped with Do Not Track / GPC.
+const STATS = (process.env.STATS_ENDPOINT || "").trim();
 const redirect = (path, url, label) => {
   mkdirSync(join(dir, path), { recursive: true });
+  const go = STATS
+    ? `(function () {
+  var url = ${JSON.stringify(url)}, done = false;
+  function go() { if (!done) { done = true; location.replace(url); } }
+  if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true) return go();
+  var img = new Image();
+  img.onload = img.onerror = go;
+  img.src = ${JSON.stringify(STATS)} + "?p=" + encodeURIComponent(${JSON.stringify(`/${APP}/${path}/download`)}) +
+    "&t=" + encodeURIComponent(${JSON.stringify(`${label} download`)}) + "&e=true&rnd=" + Math.random().toString(36).slice(2);
+  setTimeout(go, 800);
+})();`
+    : `location.replace(${JSON.stringify(url)})`;
   write(join(dir, path, "index.html"), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${label} — Download</title>
-<meta http-equiv="refresh" content="0; url=${url}">
+<meta http-equiv="refresh" content="${STATS ? 2 : 0}; url=${url}">
 <link rel="canonical" href="${url}">
 </head><body>
 <p>Downloading ${label}… <a href="${url}">Click here if it doesn't start</a>.</p>
-<script>location.replace(${JSON.stringify(url)})</script>
+<script>${go}</script>
 </body></html>
 `);
 };

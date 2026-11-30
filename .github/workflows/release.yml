@@ -156,6 +156,8 @@ jobs:
           V: ${{ steps.v.outputs.version }}
           CODE: ${{ steps.v.outputs.code }}
           CHANNEL: ${{ steps.v.outputs.channel }}
+          # GoatCounter endpoint (https://<code>.goatcounter.com/count); empty = short links are not counted.
+          STATS_ENDPOINT: ${{ vars.YALLAPPS_STATS_ENDPOINT }}
         run: |
           set -euo pipefail
           git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${SITE_REPO}.git" site
