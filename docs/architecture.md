@@ -295,3 +295,11 @@ database. Import stores genres as categories and each channel's opaque play comm
 `stream_url`; the playback resolver opens a fresh session and calls `create_link` for every playback, because portal
 links expire. Portal VOD, series and the portal's own guide are left for later; a custom XMLTV guide works as for any
 source.
+
+### ADR-037 — Phone remote over the local network
+**Decision.** `LanPhoneRemoteService` reuses the companion HTTP code: bound to the private IPv4 address only, on port
+8765 when free (so a bookmark keeps working), behind a random 128-bit key kept in the encrypted credential store until
+the user renews it; 20 wrong keys stop it until the next start. It runs only while the activity is started and the
+setting (off by default) is on. Buttons arrive as `RemoteKey` values that `MainActivity` replays as key presses in its
+own window, so focus, back and player shortcuts behave exactly as with the TV remote and nothing reaches other apps;
+search text waits in the service until the Search screen takes it. Plain HTTP on the LAN, stated on the setting.

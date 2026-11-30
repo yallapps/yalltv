@@ -50,6 +50,8 @@ import com.yallapps.yalltv.feature.settings.SupportRoute
 import com.yallapps.yalltv.feature.settings.SettingsRoute
 import com.yallapps.yalltv.feature.settings.settingsScreen
 import com.yallapps.yalltv.feature.settings.StorageRoute
+import com.yallapps.yalltv.feature.settings.PhoneRemoteRoute
+import com.yallapps.yalltv.feature.settings.phoneRemoteScreen
 import com.yallapps.yalltv.feature.settings.storageScreen
 import com.yallapps.yalltv.feature.settings.supportScreen
 import com.yallapps.yalltv.feature.settings.updates.UpdatePrompt
@@ -98,6 +100,15 @@ fun YallNavHost(
         navController.navigateToTopLevel(screen.toDestination())
     }
     // Opened from the TV home screen ("Continue watching"): play that title.
+    // The phone remote sent a search: open Search, which takes the text from the remote.
+    val remoteSearch by PendingRemoteSearch.value.collectAsStateWithLifecycle()
+    val handledRemoteSearch = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(PendingRemoteSearch.value.value) }
+    LaunchedEffect(remoteSearch) {
+        if (remoteSearch != handledRemoteSearch.intValue) {
+            handledRemoteSearch.intValue = remoteSearch
+            navController.navigate(SearchRoute) { launchSingleTop = true }
+        }
+    }
     val deepLink by PendingDeepLink.value.collectAsStateWithLifecycle()
     LaunchedEffect(deepLink) {
         val (type, id) = deepLink ?: return@LaunchedEffect
@@ -173,8 +184,10 @@ fun YallNavHost(
             onOpenPersonalization = { navController.navigate(PersonalizationRoute) { launchSingleTop = true } },
             onOpenDownloads = { navController.navigate(DownloadsRoute) { launchSingleTop = true } },
             onOpenStorage = { navController.navigate(StorageRoute) { launchSingleTop = true } },
+            onOpenPhoneRemote = { navController.navigate(PhoneRemoteRoute) { launchSingleTop = true } },
         )
         storageScreen(formFactor)
+        phoneRemoteScreen(formFactor)
         downloadsScreen(formFactor, onPlay = { type, id -> playVod(type, id, false) })
         profileScreens(
             formFactor = formFactor,

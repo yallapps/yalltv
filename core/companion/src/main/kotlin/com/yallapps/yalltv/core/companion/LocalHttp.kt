@@ -52,6 +52,7 @@ internal object LocalHttp {
         val bytes = body.toByteArray(Charsets.UTF_8)
         val reason = when (status) {
             200 -> "OK"
+            204 -> "No Content"
             400 -> "Bad Request"
             403 -> "Forbidden"
             404 -> "Not Found"
@@ -65,7 +66,7 @@ internal object LocalHttp {
             append("Cache-Control: no-store\r\n")
             append("Referrer-Policy: no-referrer\r\n")
             append("X-Content-Type-Options: nosniff\r\n")
-            append("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'\r\n")
+            append("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'\r\n")
             append("Connection: close\r\n\r\n")
         }
         output.write(head.toByteArray(Charsets.US_ASCII))

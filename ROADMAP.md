@@ -59,7 +59,7 @@ Legend: 🟢 local only · 🟡 optional online service (opt-in) · 🔴 needs a
 | Lot | Feature | Type | Notes |
 |---|---|---|---|
 | 9.1 | ✅ **Send a playlist from the phone**: TV shows a QR code, a local page receives M3U links and Xtream accounts (Stalker with 7.7) | 🟢 | Done (ADR-024); LAN only, one-time key |
-| 9.2 | **Phone remote and search** over the LAN, off by default, protected by a key | 🟢 | |
+| 9.2 | ✅ **Phone remote and search** over the LAN, off by default, protected by a key | 🟢 | |
 
 ## Phase 10 — Optional online services (all opt-in)
 

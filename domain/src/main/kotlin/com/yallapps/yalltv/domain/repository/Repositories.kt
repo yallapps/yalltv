@@ -109,6 +109,7 @@ interface UserPreferencesRepository {
     suspend fun setDns(provider: com.yallapps.yalltv.domain.model.DnsProvider)
     suspend fun setMemorySaver(enabled: Boolean)
     suspend fun setExtraGuide(sourceId: Long, location: String?)
+    suspend fun setPhoneRemote(enabled: Boolean)
     suspend fun clear()
 }
 

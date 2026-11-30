@@ -115,4 +115,14 @@
     <string name="storage_section_memory">Memory</string>
     <string name="storage_memory_saver">Memory-saving mode</string>
     <string name="storage_memory_saver_help">For modest boxes: no channel previews and shorter playback buffers. Applies to the next channel or title you open.</string>
+    <string name="remote_title">Phone remote</string>
+    <string name="remote_summary">Use a phone on the same Wi-Fi as a remote and keyboard</string>
+    <string name="remote_subtitle">Arrows, OK, back, play and channel buttons, and a search box on your phone.</string>
+    <string name="remote_enable">Phone remote</string>
+    <string name="remote_enable_help">Off by default. Works only while YallTV is open on this device, on your local network.</string>
+    <string name="remote_no_network">No local network found. Connect this device to Wi-Fi or Ethernet.</string>
+    <string name="remote_scan">Scan this code with a phone on the same network, then keep the page as a bookmark.</string>
+    <string name="remote_qr_description">QR code of the phone remote page</string>
+    <string name="remote_renew">New code (unlinks phones)</string>
+    <string name="remote_privacy">The page is protected by a secret key in the code. Nothing goes through the internet; the connection is not encrypted, so use a trusted Wi-Fi.</string>
 </resources>

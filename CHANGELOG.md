@@ -36,6 +36,8 @@ versioning: [SemVer](https://semver.org/).
 - **Stalker / Ministra portals**: add a portal with its address and the MAC address registered with your provider;
   live channels and their genres are imported, and each playback asks the portal for a fresh link. The MAC address is
   stored encrypted like a password.
+- **Phone remote** (Settings, off by default): scan a code to use a phone on the same Wi-Fi as a remote (arrows, OK,
+  back, play / pause, channels) and as a keyboard for Search, while YallTV is open.
 
 ## [0.6.0] — First public release
 

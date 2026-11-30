@@ -115,4 +115,14 @@
     <string name="storage_section_memory">Mémoire</string>
     <string name="storage_memory_saver">Mode économie de mémoire</string>
     <string name="storage_memory_saver_help">Pour les boîtiers modestes : pas d’aperçu des chaînes et des tampons de lecture plus courts. S’applique à la prochaine chaîne ou au prochain titre ouvert.</string>
+    <string name="remote_title">Télécommande sur téléphone</string>
+    <string name="remote_summary">Utilisez un téléphone sur le même Wi-Fi comme télécommande et clavier</string>
+    <string name="remote_subtitle">Flèches, OK, retour, lecture, chaînes et une zone de recherche sur votre téléphone.</string>
+    <string name="remote_enable">Télécommande sur téléphone</string>
+    <string name="remote_enable_help">Désactivée par défaut. Ne fonctionne que si YallTV est ouvert sur cet appareil, sur votre réseau local.</string>
+    <string name="remote_no_network">Aucun réseau local trouvé. Connectez cet appareil au Wi-Fi ou à l’Ethernet.</string>
+    <string name="remote_scan">Scannez ce code avec un téléphone sur le même réseau, puis gardez la page en favori.</string>
+    <string name="remote_qr_description">Code QR de la page de télécommande</string>
+    <string name="remote_renew">Nouveau code (dissocie les téléphones)</string>
+    <string name="remote_privacy">La page est protégée par une clé secrète contenue dans le code. Rien ne passe par internet ; la connexion n’est pas chiffrée, utilisez donc un Wi-Fi de confiance.</string>
 </resources>

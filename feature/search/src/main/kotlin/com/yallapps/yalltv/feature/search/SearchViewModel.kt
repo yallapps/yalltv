@@ -1,5 +1,8 @@
 package com.yallapps.yalltv.feature.search
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filterNotNull
+import com.yallapps.yalltv.domain.repository.PhoneRemoteService
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -53,7 +56,20 @@ class SearchViewModel @Inject constructor(
     epgRepository: EpgRepository,
     sourceRepository: SourceRepository,
     clock: Clock,
+    /** Searches typed on the phone remote; null in tests. */
+    private val remote: PhoneRemoteService? = null,
 ) : ViewModel() {
+
+    init {
+        remote?.let { service ->
+            viewModelScope.launch {
+                service.pendingSearch.filterNotNull().collect { text ->
+                    onQueryChange(text)
+                    service.consumeSearch()
+                }
+            }
+        }
+    }
 
     private val query: StateFlow<String> = savedStateHandle.getStateFlow(KEY_QUERY, "")
 

@@ -29,6 +29,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val memorySaver: Boolean = false,
         /** "sourceId|location" entries. */
         val extraGuides: Set<String> = emptySet(),
+        val phoneRemote: Boolean = false,
     )
 
     val preferences: Flow<Snapshot> = dataStore.data
@@ -45,6 +46,7 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
                 dns = prefs[Keys.DNS],
                 memorySaver = prefs[Keys.MEMORY_SAVER] ?: false,
                 extraGuides = prefs[Keys.EXTRA_GUIDES].orEmpty(),
+                phoneRemote = prefs[Keys.PHONE_REMOTE] ?: false,
             )
         }
 
@@ -89,6 +91,10 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    suspend fun setPhoneRemote(enabled: Boolean) {
+        dataStore.edit { it[Keys.PHONE_REMOTE] = enabled }
+    }
+
     suspend fun setMemorySaver(enabled: Boolean) {
         dataStore.edit { it[Keys.MEMORY_SAVER] = enabled }
     }
@@ -112,5 +118,6 @@ class UserPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val DNS = stringPreferencesKey("dns")
         val MEMORY_SAVER = booleanPreferencesKey("memory_saver")
         val EXTRA_GUIDES = stringSetPreferencesKey("extra_guides")
+        val PHONE_REMOTE = booleanPreferencesKey("phone_remote")
     }
 }

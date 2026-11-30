@@ -111,6 +111,15 @@ internal fun SettingsMobileScreen(state: SettingsUiState, updates: UpdatesSectio
             }
         }
         item {
+            YallCard(Modifier.fillMaxWidth().testTag("settings_phone_remote"), onClick = actions.onOpenPhoneRemote) {
+                RowText(
+                    icon = YallIcons.Search,
+                    title = stringResource(R.string.remote_title),
+                    subtitle = stringResource(R.string.remote_summary),
+                )
+            }
+        }
+        item {
             YallCard(Modifier.fillMaxWidth().testTag("settings_storage"), onClick = actions.onOpenStorage) {
                 RowText(
                     icon = YallIcons.File,

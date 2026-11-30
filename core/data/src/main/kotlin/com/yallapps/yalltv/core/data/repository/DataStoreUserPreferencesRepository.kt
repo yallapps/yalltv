@@ -30,6 +30,7 @@ class DataStoreUserPreferencesRepository @Inject constructor(
                 homeLayouts = snapshot.homeLayouts.mapNotNull { entry ->
                     entry.substringBefore('|').toLongOrNull()?.let { it to HomeLayout.decode(entry.substringAfter('|')) }
                 }.toMap(),
+                phoneRemote = snapshot.phoneRemote,
                 dns = DnsProvider.entries.firstOrNull { it.name == snapshot.dns } ?: DnsProvider.SYSTEM,
                 memorySaver = snapshot.memorySaver,
                 extraGuides = snapshot.extraGuides.mapNotNull { entry ->
@@ -58,6 +59,8 @@ class DataStoreUserPreferencesRepository @Inject constructor(
     override suspend fun setMemorySaver(enabled: Boolean) = dataSource.setMemorySaver(enabled)
 
     override suspend fun setExtraGuide(sourceId: Long, location: String?) = dataSource.setExtraGuide(sourceId, location)
+
+    override suspend fun setPhoneRemote(enabled: Boolean) = dataSource.setPhoneRemote(enabled)
 
     override suspend fun clear() = dataSource.clear()
 }

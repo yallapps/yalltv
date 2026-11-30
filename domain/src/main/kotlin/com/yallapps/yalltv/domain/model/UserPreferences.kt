@@ -19,6 +19,8 @@ data class UserPreferences(
     val memorySaver: Boolean = false,
     /** Additional XMLTV guide per source id, completing channels its main guide leaves empty. */
     val extraGuides: Map<Long, String> = emptyMap(),
+    /** Phone remote over the local network; off by default. */
+    val phoneRemote: Boolean = false,
 ) {
     fun homeLayout(profileId: Long): HomeLayout = homeLayouts[profileId] ?: HomeLayout()
 }

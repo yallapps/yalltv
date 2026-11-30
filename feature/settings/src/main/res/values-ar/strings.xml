@@ -115,4 +115,14 @@
     <string name="storage_section_memory">الذاكرة</string>
     <string name="storage_memory_saver">وضع توفير الذاكرة</string>
     <string name="storage_memory_saver_help">للأجهزة المتواضعة: بلا معاينة للقنوات ومخازن تشغيل أقصر. يُطبَّق على القناة أو العنوان التالي الذي تفتحه.</string>
+    <string name="remote_title">التحكم بالهاتف</string>
+    <string name="remote_summary">استخدم هاتفًا على نفس شبكة Wi-Fi كجهاز تحكم ولوحة مفاتيح</string>
+    <string name="remote_subtitle">أسهم وزر OK والرجوع والتشغيل والقنوات وخانة بحث على هاتفك.</string>
+    <string name="remote_enable">التحكم بالهاتف</string>
+    <string name="remote_enable_help">معطّل افتراضيًا. يعمل فقط عندما يكون YallTV مفتوحًا على هذا الجهاز، على شبكتك المحلية.</string>
+    <string name="remote_no_network">لم يتم العثور على شبكة محلية. صِل هذا الجهاز بشبكة Wi-Fi أو Ethernet.</string>
+    <string name="remote_scan">امسح هذا الرمز بهاتف على نفس الشبكة، ثم احفظ الصفحة في المفضلة.</string>
+    <string name="remote_qr_description">رمز QR لصفحة جهاز التحكم</string>
+    <string name="remote_renew">رمز جديد (يفصل الهواتف)</string>
+    <string name="remote_privacy">الصفحة محمية بمفتاح سري موجود في الرمز. لا يمر شيء عبر الإنترنت؛ الاتصال غير مشفّر، لذا استخدم شبكة Wi-Fi موثوقة.</string>
 </resources>

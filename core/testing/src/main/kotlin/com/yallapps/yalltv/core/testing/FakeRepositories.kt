@@ -46,6 +46,7 @@ class FakeUserPreferencesRepository(initial: UserPreferences = UserPreferences()
         state.update { it.copy(homeLayouts = it.homeLayouts + (profileId to layout)) }
     override suspend fun setDns(provider: com.yallapps.yalltv.domain.model.DnsProvider) = state.update { it.copy(dns = provider) }
     override suspend fun setMemorySaver(enabled: Boolean) = state.update { it.copy(memorySaver = enabled) }
+    override suspend fun setPhoneRemote(enabled: Boolean) = state.update { it.copy(phoneRemote = enabled) }
     override suspend fun setExtraGuide(sourceId: Long, location: String?) = state.update {
         it.copy(extraGuides = if (location == null) it.extraGuides - sourceId else it.extraGuides + (sourceId to location))
     }
