@@ -12,6 +12,9 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import com.yallapps.yalltv.data.smb.SmbBrowser
+import com.yallapps.yalltv.data.smb.SmbCredentialStore
 import com.yallapps.yalltv.core.common.AppBuildInfo
 import com.yallapps.yalltv.core.common.RuntimeSettings
 import com.yallapps.yalltv.domain.model.PlaybackSource
@@ -32,6 +35,8 @@ class YallPlayerFactory @Inject constructor(
     private val buildInfo: AppBuildInfo,
     private val runtime: RuntimeSettings,
     private val profile: DeviceProfile,
+    private val smbBrowser: SmbBrowser,
+    private val smbCredentials: SmbCredentialStore,
 ) {
     fun create(): ExoPlayer {
         val renderers = DefaultRenderersFactory(context)
@@ -63,6 +68,10 @@ class YallPlayerFactory @Inject constructor(
     }
 
     fun mediaSource(source: PlaybackSource): MediaSource {
+        if (source.url.startsWith("smb://")) {
+            // Files of an SMB share: read with seeking by the SMB data source (credentials looked up by source id).
+            return ProgressiveMediaSource.Factory(SmbDataSource.Factory(smbBrowser, smbCredentials)).createMediaSource(MediaItem.fromUri(source.url))
+        }
         val dataSourceFactory = OkHttpDataSource.Factory(httpClient)
             .setUserAgent(source.userAgent ?: "YallTV/${buildInfo.versionName} (Android)")
             .apply { source.referrer?.let { setDefaultRequestProperties(mapOf("Referer" to it)) } }

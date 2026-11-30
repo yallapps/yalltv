@@ -1,5 +1,7 @@
 package com.yallapps.yalltv.core.data.repository
 
+import com.yallapps.yalltv.core.data.sync.smbPlaybackUrl
+import com.yallapps.yalltv.core.data.sync.SMB_FILE_PREFIX
 import com.yallapps.yalltv.core.data.sync.toJellyfinSession
 import com.yallapps.yalltv.core.data.sync.JELLYFIN_ITEM_PREFIX
 import com.yallapps.yalltv.core.data.sync.STALKER_CMD_PREFIX
@@ -146,6 +148,10 @@ class DefaultPlaybackResolver @Inject constructor(
             return PlaybackSource(url = url, format = formatOf(url), userAgent = null, referrer = null)
         }
         val url = streamUrl ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)
+        if (url.startsWith(SMB_FILE_PREFIX)) {
+            val source = sourceDao.get(sourceId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)
+            return PlaybackSource(url = smbPlaybackUrl(sourceId, source.location, url.removePrefix(SMB_FILE_PREFIX)), format = StreamFormat.OTHER, userAgent = null, referrer = null)
+        }
         if (url.startsWith(JELLYFIN_ITEM_PREFIX)) {
             val client = jellyfinClient ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)
             val source = sourceDao.get(sourceId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)

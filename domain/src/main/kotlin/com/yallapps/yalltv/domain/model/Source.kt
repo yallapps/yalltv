@@ -16,6 +16,9 @@ enum class SourceType {
 
     /** The user's own Jellyfin or Emby server (movies and series, resume points synced). */
     JELLYFIN,
+
+    /** A shared folder on the local network (SMB: NAS, Windows share): its video files. */
+    SMB,
 }
 
 /**
@@ -73,6 +76,11 @@ sealed interface AddSourceRequest {
     /** Jellyfin or Emby: the password is used once to get a token and is not stored. */
     class MediaServer(override val name: String, val serverUrl: String, val username: String, val password: String) : AddSourceRequest {
         override fun toString() = "MediaServer(name=$name, serverUrl=$serverUrl, username=***, password=***)"
+    }
+
+    /** SMB share; an empty username signs in as guest. */
+    class Share(override val name: String, val shareUrl: String, val username: String, val password: String) : AddSourceRequest {
+        override fun toString() = "Share(name=$name, shareUrl=$shareUrl, username=***, password=***)"
     }
 }
 

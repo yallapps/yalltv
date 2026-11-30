@@ -22,6 +22,9 @@ import com.yallapps.yalltv.data.playlist.M3uContentKind
 import com.yallapps.yalltv.data.playlist.M3uEntry
 import com.yallapps.yalltv.data.playlist.M3uParser
 import com.yallapps.yalltv.data.jellyfin.JellyfinClient
+import com.yallapps.yalltv.data.smb.SmbBrowser
+import com.yallapps.yalltv.data.smb.SmbCredentials
+import com.yallapps.yalltv.data.smb.SmbException
 import com.yallapps.yalltv.data.jellyfin.JellyfinException
 import com.yallapps.yalltv.data.jellyfin.JellyfinItem
 import com.yallapps.yalltv.data.stalker.StalkerClient
@@ -90,6 +93,8 @@ class DefaultSourceSyncManager @Inject constructor(
     private val stalkerClient: StalkerClient? = null,
     /** Null in tests that do not import media servers. */
     private val jellyfinClient: JellyfinClient? = null,
+    /** Null in tests that do not import shares. */
+    private val smbBrowser: SmbBrowser? = null,
 ) : SourceSyncManager {
 
     private val states = MutableStateFlow<Map<Long, ImportState>>(emptyMap())
@@ -141,6 +146,7 @@ class DefaultSourceSyncManager @Inject constructor(
                 SourceType.XTREAM -> importXtream(source, newGeneration)
                 SourceType.STALKER -> importStalker(source, newGeneration)
                 SourceType.JELLYFIN -> importJellyfin(source, newGeneration)
+                SourceType.SMB -> importShare(source, newGeneration)
                 null -> throw ImportFailure(ImportError.UNKNOWN)
             }
             setState(sourceId, ImportState.Running(ImportStage.SAVING, outcome.counters.processed, 0, null))
@@ -415,6 +421,74 @@ class DefaultSourceSyncManager @Inject constructor(
             if (counters.processed == 0) throw ImportFailure(ImportError.EMPTY_PLAYLIST)
             return Outcome(counters, epgUrl = null, accountExpiresAt = null)
         } catch (e: JellyfinException) {
+            throw ImportFailure(e.kind.toImportError(), e)
+        }
+    }
+
+    /**
+     * Video files of an SMB share: "Show S01E02" names become series episodes, the others movies (title and year read from
+     * the file name); each folder is a category.
+     */
+    private suspend fun importShare(source: SourceEntity, generation: Int): Outcome {
+        val browser = smbBrowser ?: throw ImportFailure(ImportError.UNKNOWN)
+        val secret = source.credentialRef?.let { credentialRepository.get(it) }
+        val credentials = SmbCredentials(source.location, secret?.username.orEmpty(), secret?.password.orEmpty())
+        val counters = Counters()
+        val writers = Writers(source.id, generation, counters, skippedKeys(source.id))
+        val now = clock.nowEpochMillis()
+        try {
+            setState(source.id, ImportState.Running(ImportStage.DOWNLOADING, 0, 0, null))
+            val files = browser.videos(credentials)
+            val seriesIds = HashMap<String, Long>()
+            val episodes = ArrayList<EpisodeEntity>(BATCH_SIZE)
+            for (file in files) {
+                val fileName = file.path.substringAfterLast('/')
+                val folder = file.folder
+                val parsed = EpisodeNames.parse(fileName.substringBeforeLast('.').replace('.', ' ').replace('_', ' '))
+                if (parsed != null) {
+                    val category = folder?.let { writers.categories("SERIES", listOf(it to it))[it] }
+                    val seriesKey = "smb-series:" + SearchText.normalize(parsed.seriesName)
+                    val seriesId = seriesIds[seriesKey] ?: run {
+                        val inserted = vodDao.insertSeries(
+                            SeriesEntity(
+                                sourceId = source.id, generation = generation, categoryId = category, stableKey = seriesKey,
+                                name = parsed.seriesName, normalizedName = SearchText.normalize(parsed.seriesName), posterUrl = null,
+                                plot = null, year = null, rating = null, xtreamSeriesId = null, episodesLoadedAt = now, position = counters.processed,
+                            ),
+                        )
+                        val id = if (inserted == -1L) vodDao.seriesId(source.id, generation, seriesKey) else inserted.also { counters.vod++ }
+                        id?.also { seriesIds[seriesKey] = it }
+                    } ?: continue
+                    episodes += EpisodeEntity(
+                        seriesId = seriesId, sourceId = source.id, stableKey = SMB_KEY + file.path, season = parsed.season,
+                        episode = parsed.episode, title = parsed.title ?: fileName.substringBeforeLast('.'), plot = null, durationSeconds = null,
+                        imageUrl = null, streamUrl = SMB_FILE_PREFIX + file.path, xtreamEpisodeId = null, containerExtension = null,
+                        userAgent = null, referrer = null,
+                    )
+                    counters.processed++
+                    if (episodes.size >= BATCH_SIZE) {
+                        vodDao.insertEpisodes(episodes).forEach { if (it == -1L) counters.duplicates++ else counters.vod++ }
+                        episodes.clear()
+                    }
+                } else {
+                    val category = folder?.let { writers.categories("MOVIE", listOf(it to it))[it] }
+                    val (title, year) = titleAndYear(fileName)
+                    writers.addMovie(
+                        MovieEntity(
+                            sourceId = source.id, generation = generation, categoryId = category, stableKey = SMB_KEY + file.path,
+                            name = title, normalizedName = SearchText.normalize(title), posterUrl = null, plot = null, year = year,
+                            rating = null, durationSeconds = null, streamUrl = SMB_FILE_PREFIX + file.path, xtreamStreamId = null,
+                            containerExtension = null, userAgent = null, referrer = null, detailsLoaded = true, position = counters.processed,
+                        ),
+                    )
+                }
+                progress(source.id, counters)
+            }
+            if (episodes.isNotEmpty()) vodDao.insertEpisodes(episodes).forEach { if (it == -1L) counters.duplicates++ else counters.vod++ }
+            writers.flush()
+            if (counters.processed == 0) throw ImportFailure(ImportError.EMPTY_PLAYLIST)
+            return Outcome(counters, epgUrl = null, accountExpiresAt = null)
+        } catch (e: SmbException) {
             throw ImportFailure(e.kind.toImportError(), e)
         }
     }

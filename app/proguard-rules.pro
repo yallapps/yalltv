@@ -7,5 +7,12 @@
     public static int i(...);
 }
 
+# jcifs-ng (SMB shares): loads parts of itself by name; optional logging and servlet classes are absent on Android.
+-keep class jcifs.** { *; }
+-dontwarn jcifs.**
+-dontwarn javax.servlet.**
+-dontwarn org.slf4j.**
+-dontwarn org.bouncycastle.**
+
 # Type-safe navigation routes are serialized by kotlinx.serialization.
 -keep @kotlinx.serialization.Serializable class com.yallapps.yalltv.** { *; }

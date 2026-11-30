@@ -142,13 +142,17 @@ internal fun AddSourceScreen(
                         color = if (pickerUnavailable || state.fileMissing) YallTheme.colors.error else YallTheme.colors.textSecondary,
                     )
                 }
-                SourceKind.XTREAM, SourceKind.JELLYFIN -> {
+                SourceKind.XTREAM, SourceKind.JELLYFIN, SourceKind.SMB -> {
                     YallTextField(
                         value = form.serverUrl,
                         onValueChange = { v -> onFormChange { it.copy(serverUrl = v.trim()) } },
-                        label = stringResource(R.string.sources_field_server),
+                        label = stringResource(if (form.kind == SourceKind.SMB) R.string.sources_field_share else R.string.sources_field_server),
                         supportingText = stringResource(
-                            if (form.kind == SourceKind.JELLYFIN) R.string.sources_field_media_server_help else R.string.sources_field_server_help,
+                            when (form.kind) {
+                                SourceKind.JELLYFIN -> R.string.sources_field_media_server_help
+                                SourceKind.SMB -> R.string.sources_field_share_help
+                                else -> R.string.sources_field_server_help
+                            },
                         ),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                         modifier = Modifier.fillMaxWidth().testTag("field_server"),

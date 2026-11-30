@@ -140,4 +140,12 @@ object ApiModule {
         buildInfo: com.yallapps.yalltv.core.common.AppBuildInfo,
         @Dispatcher(YallDispatcher.IO) ioDispatcher: CoroutineDispatcher,
     ): com.yallapps.yalltv.data.jellyfin.JellyfinClient = com.yallapps.yalltv.data.jellyfin.JellyfinClient(httpClient, buildInfo.versionName, ioDispatcher)
+
+    @Provides
+    @Singleton
+    fun provideSmbBrowser(@Dispatcher(YallDispatcher.IO) ioDispatcher: CoroutineDispatcher): com.yallapps.yalltv.data.smb.SmbBrowser =
+        com.yallapps.yalltv.data.smb.SmbBrowser(ioDispatcher)
+
+    @Provides
+    fun provideSmbCredentialStore(store: com.yallapps.yalltv.core.data.sync.DataSmbCredentialStore): com.yallapps.yalltv.data.smb.SmbCredentialStore = store
 }

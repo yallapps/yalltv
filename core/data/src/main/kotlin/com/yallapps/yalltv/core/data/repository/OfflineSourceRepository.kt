@@ -1,5 +1,8 @@
 package com.yallapps.yalltv.core.data.repository
 
+import com.yallapps.yalltv.data.smb.SmbException
+import com.yallapps.yalltv.data.smb.SmbCredentials
+import com.yallapps.yalltv.data.smb.SmbBrowser
 import com.yallapps.yalltv.core.data.sync.toAddSourceError
 import com.yallapps.yalltv.data.jellyfin.JellyfinException
 import com.yallapps.yalltv.data.jellyfin.JellyfinClient
@@ -46,6 +49,8 @@ class OfflineSourceRepository @Inject constructor(
     private val stalkerClient: StalkerClient? = null,
     /** Null in tests that do not add media servers. */
     private val jellyfinClient: JellyfinClient? = null,
+    /** Null in tests that do not add shares. */
+    private val smbBrowser: SmbBrowser? = null,
 ) : SourceRepository {
 
     override fun observeSources(): Flow<List<Source>> =
@@ -114,6 +119,23 @@ class OfflineSourceRepository @Inject constructor(
                 val ref = UUID.randomUUID().toString()
                 credentialRepository.store(ref, SourceCredentials(session.userId, session.token))
                 newEntity(name, SourceType.JELLYFIN, session.serverUrl, credentialRef = ref)
+            }
+
+            is AddSourceRequest.Share -> {
+                val browser = smbBrowser ?: return AddSourceResult.Invalid(AddSourceError.SERVER_UNREACHABLE)
+                val share = SmbBrowser.normalizeShareUrl(request.shareUrl) ?: return AddSourceResult.Invalid(AddSourceError.INVALID_SERVER)
+                val username = request.username.trim()
+                try {
+                    browser.check(SmbCredentials(share, username, request.password))
+                } catch (e: SmbException) {
+                    return AddSourceResult.Invalid(e.kind.toAddSourceError())
+                }
+                val ref = if (username.isEmpty()) {
+                    null
+                } else {
+                    UUID.randomUUID().toString().also { credentialRepository.store(it, SourceCredentials(username, request.password)) }
+                }
+                newEntity(name, SourceType.SMB, share, credentialRef = ref)
             }
         }
         val id = sourceDao.insert(entity)

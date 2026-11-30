@@ -14,6 +14,7 @@ dependencies {
     implementation(projects.data.xtream)
     implementation(projects.data.stalker)
     implementation(projects.data.jellyfin)
+    implementation(projects.data.smb)
     implementation(projects.data.epg)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.paging.runtime)

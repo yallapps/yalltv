@@ -191,4 +191,7 @@
     <string name="sources_error_invalid_mac">This is not a valid MAC address (six pairs of 0-9 and A-F).</string>
     <string name="sources_type_jellyfin">Jellyfin / Emby</string>
     <string name="sources_field_media_server_help">Your own server, e.g. http://192.168.1.20:8096. The password is used once to sign in and is not stored.</string>
+    <string name="sources_type_smb">Network share (SMB)</string>
+    <string name="sources_field_share">Shared folder</string>
+    <string name="sources_field_share_help">For example \\\\NAS\\Videos or smb://192.168.1.20/videos. Leave the username empty for guest access.</string>
 </resources>

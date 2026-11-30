@@ -43,6 +43,8 @@ versioning: [SemVer](https://semver.org/).
   shows the profile in use.
 - **Jellyfin / Emby**: add your own server with its address, username and password; its movies and series appear
   in YallTV, play directly from the server, and resume points go both ways (what you watch here shows up on the server).
+- **Network shares (SMB)**: add a shared folder of a NAS or computer (SMB 2/3, user or guest); its video files appear
+  as movies, and "Show S01E02" files as series, each folder as a category, and play straight from the share.
 
 ## [0.6.0] — First public release
 

@@ -319,3 +319,10 @@ the stream placeholder; the resolver builds the direct-play URL with the token a
 database. The server's watch state becomes the active profile's resume points at each import, and local progress is
 reported back (every 30 s per item at most, and when finished), best effort when offline. LAN discovery and server-side
 transcoding are left for later.
+
+### ADR-040 — SMB shares with jcifs-ng and a player data source
+**Decision.** `data:smb` wraps jcifs-ng (LGPL-2.1, SMB 2.0.2 to 3.1.1; R8 keeps its classes). An import walks the
+share breadth-first (6 levels, 20,000 files at most) and stores video files as movies, or as episodes when the name
+reads "Show S01E02", one category per folder. Playback URLs look like `smb://src<id>@host/share/path`: the source id
+replaces the credentials, which `SmbDataSource` (a Media3 `BaseDataSource` with seeking) reads from the encrypted store
+when the file opens, so no password travels in a URL or reaches logs. Downloads and live pause do not apply to shares.

@@ -219,4 +219,7 @@
     <string name="sources_error_invalid_mac">هذا ليس عنوان MAC صالحًا (ستة أزواج من 0-9 وA-F).</string>
     <string name="sources_type_jellyfin">Jellyfin / Emby</string>
     <string name="sources_field_media_server_help">خادمك الخاص، مثل http://192.168.1.20:8096. تُستخدم كلمة المرور مرة واحدة لتسجيل الدخول ولا تُحفظ.</string>
+    <string name="sources_type_smb">مشاركة شبكة (SMB)</string>
+    <string name="sources_field_share">المجلد المشترك</string>
+    <string name="sources_field_share_help">مثلًا \\\\NAS\\Videos أو smb://192.168.1.20/videos. اترك اسم المستخدم فارغًا للدخول كضيف.</string>
 </resources>

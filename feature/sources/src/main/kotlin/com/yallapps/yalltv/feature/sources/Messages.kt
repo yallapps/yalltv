@@ -62,6 +62,7 @@ internal fun SourceType.label(): String = stringResource(
         SourceType.XTREAM -> R.string.sources_type_xtream
         SourceType.STALKER -> R.string.sources_type_stalker
         SourceType.JELLYFIN -> R.string.sources_type_jellyfin
+        SourceType.SMB -> R.string.sources_type_smb
     },
 )
 
@@ -73,6 +74,7 @@ internal fun SourceKind.label(): String = stringResource(
         SourceKind.XTREAM -> R.string.sources_type_xtream
         SourceKind.STALKER -> R.string.sources_type_stalker
         SourceKind.JELLYFIN -> R.string.sources_type_jellyfin
+        SourceKind.SMB -> R.string.sources_type_smb
     },
 )
 

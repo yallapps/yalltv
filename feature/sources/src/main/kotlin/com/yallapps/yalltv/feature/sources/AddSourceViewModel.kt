@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class SourceKind { M3U_URL, M3U_FILE, XTREAM, STALKER, JELLYFIN }
+enum class SourceKind { M3U_URL, M3U_FILE, XTREAM, STALKER, JELLYFIN, SMB }
 
 /** Form content. The password lives only in memory (never in SavedStateHandle or logs). */
 data class AddSourceForm(
@@ -72,6 +72,7 @@ class AddSourceViewModel @Inject constructor(
             SourceKind.XTREAM -> AddSourceRequest.Xtream(form.name, form.serverUrl, form.username, form.password)
             SourceKind.STALKER -> AddSourceRequest.Stalker(form.name, form.portalUrl, form.mac)
             SourceKind.JELLYFIN -> AddSourceRequest.MediaServer(form.name, form.serverUrl, form.username, form.password)
+            SourceKind.SMB -> AddSourceRequest.Share(form.name, form.serverUrl, form.username, form.password)
         }
         state.update { it.copy(submitting = true, error = null) }
         viewModelScope.launch {

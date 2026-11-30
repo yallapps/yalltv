@@ -46,6 +46,7 @@ include(":data:playlist")
 include(":data:xtream")
 include(":data:stalker")
 include(":data:jellyfin")
+include(":data:smb")
 include(":data:epg")
 
 

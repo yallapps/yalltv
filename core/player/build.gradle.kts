@@ -7,6 +7,7 @@ plugins {
 dependencies {
     implementation(projects.core.common)
     implementation(projects.domain)
+    implementation(projects.data.smb) // SMB shares (NAS) as a playback data source
     api(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.datasource.okhttp)
