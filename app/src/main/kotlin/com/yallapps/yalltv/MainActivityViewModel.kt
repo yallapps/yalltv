@@ -16,10 +16,12 @@ import com.yallapps.yalltv.core.designsystem.theme.YallThemeMode
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
     userPreferencesRepository: UserPreferencesRepository,
+    device: com.yallapps.yalltv.domain.repository.DeviceCapabilities,
 ) : ViewModel() {
 
+    /** Lighter animations on request, in memory-saving mode and on modest devices. */
     val reduceMotion: StateFlow<Boolean> = userPreferencesRepository.preferences
-        .map { it.reduceMotion }
+        .map { it.reduceMotion || it.memorySaver || device.tier == com.yallapps.yalltv.domain.repository.DeviceTier.MODEST }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Theme, accent colour and text size from Settings › Display. */

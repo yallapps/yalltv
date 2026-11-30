@@ -52,19 +52,27 @@ import javax.inject.Inject
 @Serializable
 data object StorageRoute
 
-data class StorageUiState(val usage: StorageUsage? = null, val memorySaver: Boolean = false, val busy: Boolean = false)
+data class StorageUiState(
+    val usage: StorageUsage? = null,
+    val memorySaver: Boolean = false,
+    val busy: Boolean = false,
+    val tier: com.yallapps.yalltv.domain.repository.DeviceTier = com.yallapps.yalltv.domain.repository.DeviceTier.STANDARD,
+)
 
 @HiltViewModel
 class StorageViewModel @Inject constructor(
     private val storage: StorageRepository,
     private val preferences: UserPreferencesRepository,
+    device: com.yallapps.yalltv.domain.repository.DeviceCapabilities? = null,
 ) : ViewModel() {
+
+    private val tier = device?.tier ?: com.yallapps.yalltv.domain.repository.DeviceTier.STANDARD
 
     private val usage = MutableStateFlow<StorageUsage?>(null)
     private val busy = MutableStateFlow(false)
 
     val uiState: StateFlow<StorageUiState> = combine(usage, preferences.preferences, busy) { usage, prefs, busy ->
-        StorageUiState(usage, prefs.memorySaver, busy)
+        StorageUiState(usage, prefs.memorySaver, busy, tier)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StorageUiState())
 
     init {
@@ -150,6 +158,20 @@ internal fun StorageScreen(state: StorageUiState, isTv: Boolean, viewModel: Stor
             item { Text(stringResource(R.string.storage_downloads_hint), style = YallTheme.typography.caption, color = YallTheme.colors.textTertiary) }
         }
         item { SectionLabel(stringResource(R.string.storage_section_memory)) }
+        item {
+            Text(
+                stringResource(
+                    when (state.tier) {
+                        com.yallapps.yalltv.domain.repository.DeviceTier.MODEST -> R.string.storage_device_modest
+                        com.yallapps.yalltv.domain.repository.DeviceTier.STANDARD -> R.string.storage_device_standard
+                        com.yallapps.yalltv.domain.repository.DeviceTier.POWERFUL -> R.string.storage_device_powerful
+                    },
+                ),
+                style = YallTheme.typography.body,
+                color = YallTheme.colors.textSecondary,
+                modifier = Modifier.widthIn(max = 720.dp).testTag("storage_device_tier"),
+            )
+        }
         item {
             AdaptiveToggleRow(
                 title = stringResource(R.string.storage_memory_saver),

@@ -125,4 +125,7 @@
     <string name="remote_qr_description">رمز QR لصفحة جهاز التحكم</string>
     <string name="remote_renew">رمز جديد (يفصل الهواتف)</string>
     <string name="remote_privacy">الصفحة محمية بمفتاح سري موجود في الرمز. لا يمر شيء عبر الإنترنت؛ الاتصال غير مشفّر، لذا استخدم شبكة Wi-Fi موثوقة.</string>
+    <string name="storage_device_modest">هذا الجهاز متواضع: يستخدم YallTV مخازن أقصر وصورة حتى Full HD ورسومًا متحركة أخف ولا معاينة للقنوات.</string>
+    <string name="storage_device_standard">هذا الجهاز عادي: يستخدم YallTV إعداداته المعتادة.</string>
+    <string name="storage_device_powerful">هذا الجهاز قوي: يستخدم YallTV كل إعداداته.</string>
 </resources>

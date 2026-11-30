@@ -303,3 +303,10 @@ the user renews it; 20 wrong keys stop it until the next start. It runs only whi
 setting (off by default) is on. Buttons arrive as `RemoteKey` values that `MainActivity` replays as key presses in its
 own window, so focus, back and player shortcuts behave exactly as with the TV remote and nothing reaches other apps;
 search text waits in the service until the Search screen takes it. Plain HTTP on the LAN, stated on the setting.
+
+### ADR-038 — Adaptive profile from device tier and network
+**Decision.** `DeviceProfile` (core:player, exposed as the domain `DeviceCapabilities`) classifies the device once:
+modest (low-RAM flag, under 1.5 GB or two cores), powerful (3 GB and six cores or more), standard otherwise. Modest devices
+get the memory-saving buffers, a 1080p cap, reduced motion and no previews. On phones every new player is capped to the
+app's display size (not the panel's native resolution) and to 720p on a metered network, through the track selector's
+maximum video size, so adaptive streams pick a smaller variant instead of decoding pixels nobody sees.

@@ -125,4 +125,7 @@
     <string name="remote_qr_description">QR code of the phone remote page</string>
     <string name="remote_renew">New code (unlinks phones)</string>
     <string name="remote_privacy">The page is protected by a secret key in the code. Nothing goes through the internet; the connection is not encrypted, so use a trusted Wi-Fi.</string>
+    <string name="storage_device_modest">This device is modest: YallTV uses shorter buffers, pictures up to Full HD, lighter animations and no channel previews.</string>
+    <string name="storage_device_standard">This device is standard: YallTV uses its usual settings.</string>
+    <string name="storage_device_powerful">This device is powerful: YallTV uses its full settings.</string>
 </resources>

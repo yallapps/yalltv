@@ -38,9 +38,13 @@ class PlayerHandoff @Inject constructor() {
 }
 
 /** Whether the device can afford a second decoder and stream for list previews. */
-class PreviewSupport @Inject constructor(@ApplicationContext context: Context, private val runtime: RuntimeSettings) {
-    /** Off in memory-saving mode too. */
-    val enabled: Boolean get() = capable && !runtime.memorySaver
+class PreviewSupport @Inject constructor(
+    @ApplicationContext context: Context,
+    private val runtime: RuntimeSettings,
+    private val profile: com.yallapps.yalltv.core.player.DeviceProfile,
+) {
+    /** Off in memory-saving mode and on modest devices too. */
+    val enabled: Boolean get() = capable && !runtime.memorySaver && profile.tier != com.yallapps.yalltv.domain.repository.DeviceTier.MODEST
 
     private val capable: Boolean = run {
         val manager = context.getSystemService(ActivityManager::class.java) ?: return@run false

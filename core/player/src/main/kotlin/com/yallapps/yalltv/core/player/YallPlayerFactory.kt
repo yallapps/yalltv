@@ -31,6 +31,7 @@ class YallPlayerFactory @Inject constructor(
     private val httpClient: OkHttpClient,
     private val buildInfo: AppBuildInfo,
     private val runtime: RuntimeSettings,
+    private val profile: DeviceProfile,
 ) {
     fun create(): ExoPlayer {
         val renderers = DefaultRenderersFactory(context)
@@ -44,8 +45,8 @@ class YallPlayerFactory @Inject constructor(
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .apply {
-                // Memory-saving mode: a shorter buffer (default holds up to 50 s of media in memory).
-                if (runtime.memorySaver) {
+                // Memory-saving mode or a modest device: a shorter buffer (default holds up to 50 s of media in memory).
+                if (runtime.memorySaver || profile.tier == com.yallapps.yalltv.domain.repository.DeviceTier.MODEST) {
                     setLoadControl(
                         androidx.media3.exoplayer.DefaultLoadControl.Builder()
                             .setBufferDurationsMs(SAVER_MIN_BUFFER_MS, SAVER_MAX_BUFFER_MS, SAVER_PLAYBACK_MS, SAVER_REBUFFER_MS)
@@ -54,6 +55,11 @@ class YallPlayerFactory @Inject constructor(
                 }
             }
             .build()
+            .also { player ->
+                profile.maxVideoSize()?.let { (width, height) ->
+                    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setMaxVideoSize(width, height).build()
+                }
+            }
     }
 
     fun mediaSource(source: PlaybackSource): MediaSource {

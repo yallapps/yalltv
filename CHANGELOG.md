@@ -38,6 +38,9 @@ versioning: [SemVer](https://semver.org/).
   stored encrypted like a password.
 - **Phone remote** (Settings, off by default): scan a code to use a phone on the same Wi-Fi as a remote (arrows, OK,
   back, play / pause, channels) and as a keyboard for Search, while YallTV is open.
+- **Adaptive profile**: modest devices get shorter buffers, pictures up to Full HD, lighter animations and no channel
+  previews; on phones the picture is capped to the screen size, and to 720p on mobile data. Settings › Memory & storage
+  shows the profile in use.
 
 ## [0.6.0] — First public release
 
