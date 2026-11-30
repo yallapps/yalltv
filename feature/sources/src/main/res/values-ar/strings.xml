@@ -217,4 +217,6 @@
     <string name="sources_field_mac">عنوان MAC</string>
     <string name="sources_field_mac_help">عنوان MAC المسجّل لدى مزوّدك، مثل 00:1A:79:12:34:56. يُحفظ مشفّرًا على هذا الجهاز.</string>
     <string name="sources_error_invalid_mac">هذا ليس عنوان MAC صالحًا (ستة أزواج من 0-9 وA-F).</string>
+    <string name="sources_type_jellyfin">Jellyfin / Emby</string>
+    <string name="sources_field_media_server_help">خادمك الخاص، مثل http://192.168.1.20:8096. تُستخدم كلمة المرور مرة واحدة لتسجيل الدخول ولا تُحفظ.</string>
 </resources>

@@ -61,6 +61,7 @@ internal fun SourceType.label(): String = stringResource(
         SourceType.M3U_FILE -> R.string.sources_type_m3u_file
         SourceType.XTREAM -> R.string.sources_type_xtream
         SourceType.STALKER -> R.string.sources_type_stalker
+        SourceType.JELLYFIN -> R.string.sources_type_jellyfin
     },
 )
 
@@ -71,6 +72,7 @@ internal fun SourceKind.label(): String = stringResource(
         SourceKind.M3U_FILE -> R.string.sources_type_m3u_file
         SourceKind.XTREAM -> R.string.sources_type_xtream
         SourceKind.STALKER -> R.string.sources_type_stalker
+        SourceKind.JELLYFIN -> R.string.sources_type_jellyfin
     },
 )
 

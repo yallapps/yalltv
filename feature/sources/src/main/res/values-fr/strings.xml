@@ -196,4 +196,6 @@
     <string name="sources_field_mac">Adresse MAC</string>
     <string name="sources_field_mac_help">L’adresse MAC enregistrée chez votre fournisseur, par ex. 00:1A:79:12:34:56. Conservée chiffrée sur cet appareil.</string>
     <string name="sources_error_invalid_mac">Ce n’est pas une adresse MAC valide (six paires de 0-9 et A-F).</string>
+    <string name="sources_type_jellyfin">Jellyfin / Emby</string>
+    <string name="sources_field_media_server_help">Votre propre serveur, par ex. http://192.168.1.20:8096. Le mot de passe sert une fois à se connecter et n’est pas conservé.</string>
 </resources>

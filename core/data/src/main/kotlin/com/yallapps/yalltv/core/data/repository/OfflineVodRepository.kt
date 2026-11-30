@@ -1,5 +1,10 @@
 package com.yallapps.yalltv.core.data.repository
 
+import com.yallapps.yalltv.core.data.sync.toJellyfinSession
+import com.yallapps.yalltv.core.data.sync.JELLYFIN_EPISODE_KEY
+import com.yallapps.yalltv.core.data.sync.JELLYFIN_MOVIE_KEY
+import com.yallapps.yalltv.data.jellyfin.JellyfinException
+import com.yallapps.yalltv.data.jellyfin.JellyfinClient
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -47,6 +52,8 @@ class OfflineVodRepository @Inject constructor(
     private val xtreamClient: XtreamClient,
     private val transaction: TransactionRunner,
     private val clock: Clock,
+    /** Null in tests that do not use media servers. */
+    private val jellyfinClient: JellyfinClient? = null,
 ) : VodRepository {
 
     override fun observeMovieCategories(): Flow<List<VodCategory>> = vodDao.observeMovieCategories().map { it.map(CategoryRow::toVodCategory) }
@@ -180,6 +187,26 @@ class OfflineVodRepository @Inject constructor(
             completed = progress.completed,
             updatedAt = clock.nowEpochMillis(),
         )
+        if (stableKey.startsWith(JELLYFIN_MOVIE_KEY) || stableKey.startsWith(JELLYFIN_EPISODE_KEY)) reportToServer(sourceId, stableKey, progress)
+    }
+
+    private val lastReports = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** Resume points of Jellyfin items go back to the server (at most every 30 s per item, always when finished). */
+    private suspend fun reportToServer(sourceId: Long, stableKey: String, progress: WatchProgress) {
+        val client = jellyfinClient ?: return
+        val now = clock.nowEpochMillis()
+        val last = lastReports[stableKey]
+        if (!progress.completed && last != null && now - last < REPORT_EVERY_MILLIS) return
+        lastReports[stableKey] = now
+        val source = sourceDao.get(sourceId) ?: return
+        val session = source.credentialRef?.let { credentialRepository.get(it) }?.toJellyfinSession(source.location) ?: return
+        val itemId = stableKey.removePrefix(JELLYFIN_EPISODE_KEY).removePrefix(JELLYFIN_MOVIE_KEY)
+        try {
+            client.reportProgress(session, itemId, progress.positionMillis * JellyfinClient.TICKS_PER_MILLI, progress.completed)
+        } catch (_: JellyfinException) {
+            // Offline or server down: the local resume point is kept and the next report catches up.
+        }
     }
 
     override suspend fun progress(type: ContentType, contentId: Long): WatchProgress? {
@@ -214,6 +241,7 @@ class OfflineVodRepository @Inject constructor(
     private companion object {
         const val PAGE_SIZE = 60
         const val EPISODES_TTL_MILLIS = 24L * 60 * 60 * 1000
+        const val REPORT_EVERY_MILLIS = 30_000L
     }
 }
 

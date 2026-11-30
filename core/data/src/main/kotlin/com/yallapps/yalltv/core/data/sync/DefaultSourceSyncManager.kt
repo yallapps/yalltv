@@ -21,6 +21,9 @@ import com.yallapps.yalltv.data.playlist.EpisodeNames
 import com.yallapps.yalltv.data.playlist.M3uContentKind
 import com.yallapps.yalltv.data.playlist.M3uEntry
 import com.yallapps.yalltv.data.playlist.M3uParser
+import com.yallapps.yalltv.data.jellyfin.JellyfinClient
+import com.yallapps.yalltv.data.jellyfin.JellyfinException
+import com.yallapps.yalltv.data.jellyfin.JellyfinItem
 import com.yallapps.yalltv.data.stalker.StalkerClient
 import com.yallapps.yalltv.data.stalker.StalkerCredentials
 import com.yallapps.yalltv.data.stalker.StalkerErrorKind
@@ -85,6 +88,8 @@ class DefaultSourceSyncManager @Inject constructor(
     private val personalizationDao: PersonalizationDao? = null,
     /** Null in tests that do not import Stalker portals. */
     private val stalkerClient: StalkerClient? = null,
+    /** Null in tests that do not import media servers. */
+    private val jellyfinClient: JellyfinClient? = null,
 ) : SourceSyncManager {
 
     private val states = MutableStateFlow<Map<Long, ImportState>>(emptyMap())
@@ -135,6 +140,7 @@ class DefaultSourceSyncManager @Inject constructor(
                 SourceType.M3U_FILE -> importM3u(source, newGeneration) { playlistFetcher.openFile(source.location) }
                 SourceType.XTREAM -> importXtream(source, newGeneration)
                 SourceType.STALKER -> importStalker(source, newGeneration)
+                SourceType.JELLYFIN -> importJellyfin(source, newGeneration)
                 null -> throw ImportFailure(ImportError.UNKNOWN)
             }
             setState(sourceId, ImportState.Running(ImportStage.SAVING, outcome.counters.processed, 0, null))
@@ -327,6 +333,107 @@ class DefaultSourceSyncManager @Inject constructor(
         } catch (e: StalkerException) {
             throw ImportFailure(e.kind.toImportError(), e)
         }
+    }
+
+    /**
+     * Movies, series and episodes of a Jellyfin / Emby server, one category per library. The server's watch state becomes
+     * the active profile's resume points, so "Continue watching" matches the server.
+     */
+    private suspend fun importJellyfin(source: SourceEntity, generation: Int): Outcome {
+        val client = jellyfinClient ?: throw ImportFailure(ImportError.UNKNOWN)
+        val ref = source.credentialRef ?: throw ImportFailure(ImportError.MISSING_CREDENTIALS)
+        val session = credentialRepository.get(ref)?.toJellyfinSession(source.location) ?: throw ImportFailure(ImportError.MISSING_CREDENTIALS)
+        val counters = Counters()
+        val writers = Writers(source.id, generation, counters, skippedKeys(source.id))
+        val now = clock.nowEpochMillis()
+        try {
+            setState(source.id, ImportState.Running(ImportStage.DOWNLOADING, 0, 0, null))
+            val libraries = client.libraries(session).filter { it.collectionType in setOf(null, "movies", "tvshows", "mixed", "homevideos") }
+            for (library in libraries) {
+                val hasMovies = library.collectionType != "tvshows"
+                val hasSeries = library.collectionType == null || library.collectionType == "tvshows" || library.collectionType == "mixed"
+                if (hasMovies) {
+                    val category = writers.categories("MOVIE", listOf(library.id to library.name))[library.id]
+                    client.forEachItem(session, library.id, "Movie") { item ->
+                        val key = JELLYFIN_MOVIE_KEY + item.id
+                        writers.addMovie(
+                            MovieEntity(
+                                sourceId = source.id, generation = generation, categoryId = category, stableKey = key,
+                                name = item.name, normalizedName = SearchText.normalize(item.name), posterUrl = item.imageUrl,
+                                plot = item.overview, year = item.year, rating = item.rating,
+                                durationSeconds = item.runTimeTicks?.let { it / JellyfinClient.TICKS_PER_MILLI / 1000 },
+                                streamUrl = JELLYFIN_ITEM_PREFIX + item.id, xtreamStreamId = null, containerExtension = null,
+                                userAgent = null, referrer = null, detailsLoaded = true, position = counters.processed,
+                            ),
+                        )
+                        syncServerProgress(source.id, "MOVIE", key, item, now)
+                        progress(source.id, counters)
+                    }
+                }
+                if (hasSeries) {
+                    val category = writers.categories("SERIES", listOf(library.id to library.name))[library.id]
+                    val seriesIds = HashMap<String, Long>()
+                    client.forEachItem(session, library.id, "Series") { item ->
+                        val key = JELLYFIN_SERIES_KEY + item.id
+                        val inserted = vodDao.insertSeries(
+                            SeriesEntity(
+                                sourceId = source.id, generation = generation, categoryId = category, stableKey = key,
+                                name = item.name, normalizedName = SearchText.normalize(item.name), posterUrl = item.imageUrl,
+                                plot = item.overview, year = item.year, rating = item.rating, xtreamSeriesId = null,
+                                episodesLoadedAt = now, position = counters.processed,
+                            ),
+                        )
+                        counters.processed++
+                        if (inserted == -1L) counters.duplicates++ else {
+                            counters.vod++
+                            seriesIds[item.id] = inserted
+                        }
+                        progress(source.id, counters)
+                    }
+                    val episodes = ArrayList<EpisodeEntity>(BATCH_SIZE)
+                    client.forEachItem(session, library.id, "Episode") { item ->
+                        val seriesId = item.seriesId?.let(seriesIds::get) ?: return@forEachItem
+                        val key = JELLYFIN_EPISODE_KEY + item.id
+                        episodes += EpisodeEntity(
+                            seriesId = seriesId, sourceId = source.id, stableKey = key, season = item.season ?: 0, episode = item.episode ?: 0,
+                            title = item.name, plot = item.overview, durationSeconds = item.runTimeTicks?.let { it / JellyfinClient.TICKS_PER_MILLI / 1000 },
+                            imageUrl = item.imageUrl, streamUrl = JELLYFIN_ITEM_PREFIX + item.id, xtreamEpisodeId = null,
+                            containerExtension = null, userAgent = null, referrer = null,
+                        )
+                        counters.processed++
+                        syncServerProgress(source.id, "EPISODE", key, item, now)
+                        if (episodes.size >= BATCH_SIZE) {
+                            vodDao.insertEpisodes(episodes).forEach { if (it == -1L) counters.duplicates++ else counters.vod++ }
+                            episodes.clear()
+                        }
+                        progress(source.id, counters)
+                    }
+                    if (episodes.isNotEmpty()) vodDao.insertEpisodes(episodes).forEach { if (it == -1L) counters.duplicates++ else counters.vod++ }
+                }
+            }
+            writers.flush()
+            if (counters.processed == 0) throw ImportFailure(ImportError.EMPTY_PLAYLIST)
+            return Outcome(counters, epgUrl = null, accountExpiresAt = null)
+        } catch (e: JellyfinException) {
+            throw ImportFailure(e.kind.toImportError(), e)
+        }
+    }
+
+    /** Writes the server's resume point (or "watched") for the active profile. */
+    private suspend fun syncServerProgress(sourceId: Long, type: String, key: String, item: JellyfinItem, now: Long) {
+        val data = item.userData ?: return
+        val durationMillis = (item.runTimeTicks ?: 0) / JellyfinClient.TICKS_PER_MILLI
+        val positionMillis = data.positionTicks / JellyfinClient.TICKS_PER_MILLI
+        if (!data.played && positionMillis <= 0) return
+        vodDao.upsertProgress(
+            sourceId = sourceId,
+            contentType = type,
+            stableKey = key,
+            positionMillis = if (data.played) durationMillis else positionMillis,
+            durationMillis = durationMillis,
+            completed = data.played,
+            updatedAt = data.lastPlayedMillis ?: now,
+        )
     }
 
     private suspend fun optionalPart(counters: Counters, block: suspend () -> Unit) {

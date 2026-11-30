@@ -50,7 +50,7 @@ Legend: 🟢 local only · 🟡 optional online service (opt-in) · 🔴 needs a
 | Lot | Feature | Type | Notes |
 |---|---|---|---|
 | 8.1 | ✅ **Downloads**: movies, episodes, whole seasons; queue, pause / resume / retry, Wi-Fi only; offline screen | 🟢 | Media3 DownloadManager |
-| 8.2 | **Jellyfin / Emby** libraries, LAN discovery, resume synced with the server | 🟢 | User's own server |
+| 8.2 | ✅ **Jellyfin / Emby** libraries, resume synced with the server · ⏳ LAN discovery, transcoding | 🟢 | User's own server |
 | 8.3 | **Plex** (link by code at plex.tv/link) | 🟡 | Talks to plex.tv |
 | 8.4 | **NAS (SMB)** share browsing | 🟢 | |
 

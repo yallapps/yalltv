@@ -132,4 +132,12 @@ object ApiModule {
         httpClient: OkHttpClient,
         @Dispatcher(YallDispatcher.IO) ioDispatcher: CoroutineDispatcher,
     ): StalkerClient = StalkerClient(httpClient, ioDispatcher)
+
+    @Provides
+    @Singleton
+    fun provideJellyfinClient(
+        httpClient: OkHttpClient,
+        buildInfo: com.yallapps.yalltv.core.common.AppBuildInfo,
+        @Dispatcher(YallDispatcher.IO) ioDispatcher: CoroutineDispatcher,
+    ): com.yallapps.yalltv.data.jellyfin.JellyfinClient = com.yallapps.yalltv.data.jellyfin.JellyfinClient(httpClient, buildInfo.versionName, ioDispatcher)
 }

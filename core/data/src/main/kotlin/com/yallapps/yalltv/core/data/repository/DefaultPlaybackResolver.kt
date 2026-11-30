@@ -1,5 +1,7 @@
 package com.yallapps.yalltv.core.data.repository
 
+import com.yallapps.yalltv.core.data.sync.toJellyfinSession
+import com.yallapps.yalltv.core.data.sync.JELLYFIN_ITEM_PREFIX
 import com.yallapps.yalltv.core.data.sync.STALKER_CMD_PREFIX
 import com.yallapps.yalltv.data.stalker.StalkerClient
 import com.yallapps.yalltv.data.stalker.StalkerCredentials
@@ -29,6 +31,8 @@ class DefaultPlaybackResolver @Inject constructor(
     private val parental: ParentalRepository,
     /** Null in tests that do not play Stalker channels. */
     private val stalkerClient: StalkerClient? = null,
+    /** Null in tests that do not play media server items. */
+    private val jellyfinClient: com.yallapps.yalltv.data.jellyfin.JellyfinClient? = null,
 ) : PlaybackResolver {
 
     override suspend fun resolve(channelId: Long): PlaybackSource {
@@ -142,6 +146,13 @@ class DefaultPlaybackResolver @Inject constructor(
             return PlaybackSource(url = url, format = formatOf(url), userAgent = null, referrer = null)
         }
         val url = streamUrl ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)
+        if (url.startsWith(JELLYFIN_ITEM_PREFIX)) {
+            val client = jellyfinClient ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)
+            val source = sourceDao.get(sourceId) ?: throw PlaybackResolutionException(PlaybackResolutionError.CONTENT_NOT_FOUND)
+            val session = source.credentialRef?.let { credentialRepository.get(it) }?.toJellyfinSession(source.location)
+                ?: throw PlaybackResolutionException(PlaybackResolutionError.MISSING_CREDENTIALS)
+            return PlaybackSource(url = client.streamUrl(session, url.removePrefix(JELLYFIN_ITEM_PREFIX)), format = StreamFormat.OTHER, userAgent = null, referrer = null)
+        }
         return PlaybackSource(url = url, format = formatOf(url), userAgent = userAgent, referrer = referrer)
     }
 

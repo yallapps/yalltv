@@ -1,5 +1,8 @@
 package com.yallapps.yalltv.core.data.repository
 
+import com.yallapps.yalltv.core.data.sync.toAddSourceError
+import com.yallapps.yalltv.data.jellyfin.JellyfinException
+import com.yallapps.yalltv.data.jellyfin.JellyfinClient
 import com.yallapps.yalltv.core.common.Clock
 import com.yallapps.yalltv.core.data.sync.DefaultEpgSyncManager
 import com.yallapps.yalltv.core.data.sync.DefaultSourceSyncManager
@@ -41,6 +44,8 @@ class OfflineSourceRepository @Inject constructor(
     private val epgSync: DefaultEpgSyncManager? = null,
     /** Null in tests that do not add Stalker portals. */
     private val stalkerClient: StalkerClient? = null,
+    /** Null in tests that do not add media servers. */
+    private val jellyfinClient: JellyfinClient? = null,
 ) : SourceRepository {
 
     override fun observeSources(): Flow<List<Source>> =
@@ -94,6 +99,21 @@ class OfflineSourceRepository @Inject constructor(
                 val ref = UUID.randomUUID().toString()
                 credentialRepository.store(ref, SourceCredentials(mac, ""))
                 newEntity(name, SourceType.STALKER, portal, credentialRef = ref)
+            }
+
+            is AddSourceRequest.MediaServer -> {
+                val client = jellyfinClient ?: return AddSourceResult.Invalid(AddSourceError.SERVER_UNREACHABLE)
+                if (JellyfinClient.normalizeServerUrl(request.serverUrl) == null) return AddSourceResult.Invalid(AddSourceError.INVALID_SERVER)
+                val username = request.username.trim()
+                if (username.isEmpty()) return AddSourceResult.Invalid(AddSourceError.CREDENTIALS_REQUIRED)
+                val session = try {
+                    client.authenticate(request.serverUrl, username, request.password)
+                } catch (e: JellyfinException) {
+                    return AddSourceResult.Invalid(e.kind.toAddSourceError())
+                }
+                val ref = UUID.randomUUID().toString()
+                credentialRepository.store(ref, SourceCredentials(session.userId, session.token))
+                newEntity(name, SourceType.JELLYFIN, session.serverUrl, credentialRef = ref)
             }
         }
         val id = sourceDao.insert(entity)

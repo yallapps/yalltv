@@ -41,6 +41,8 @@ versioning: [SemVer](https://semver.org/).
 - **Adaptive profile**: modest devices get shorter buffers, pictures up to Full HD, lighter animations and no channel
   previews; on phones the picture is capped to the screen size, and to 720p on mobile data. Settings › Memory & storage
   shows the profile in use.
+- **Jellyfin / Emby**: add your own server with its address, username and password; its movies and series appear
+  in YallTV, play directly from the server, and resume points go both ways (what you watch here shows up on the server).
 
 ## [0.6.0] — First public release
 

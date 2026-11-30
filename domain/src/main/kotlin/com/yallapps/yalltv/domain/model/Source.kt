@@ -13,6 +13,9 @@ enum class SourceType {
 
     /** Stalker / Ministra portal identified by a MAC address (live TV). */
     STALKER,
+
+    /** The user's own Jellyfin or Emby server (movies and series, resume points synced). */
+    JELLYFIN,
 }
 
 /**
@@ -65,6 +68,11 @@ sealed interface AddSourceRequest {
     /** The MAC address is the subscriber's secret: never logged. */
     class Stalker(override val name: String, val portalUrl: String, val mac: String) : AddSourceRequest {
         override fun toString() = "Stalker(name=$name, portalUrl=$portalUrl, mac=***)"
+    }
+
+    /** Jellyfin or Emby: the password is used once to get a token and is not stored. */
+    class MediaServer(override val name: String, val serverUrl: String, val username: String, val password: String) : AddSourceRequest {
+        override fun toString() = "MediaServer(name=$name, serverUrl=$serverUrl, username=***, password=***)"
     }
 }
 

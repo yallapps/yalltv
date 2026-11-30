@@ -310,3 +310,12 @@ modest (low-RAM flag, under 1.5 GB or two cores), powerful (3 GB and six cores o
 get the memory-saving buffers, a 1080p cap, reduced motion and no previews. On phones every new player is capped to the
 app's display size (not the panel's native resolution) and to 720p on a metered network, through the track selector's
 maximum video size, so adaptive streams pick a smaller variant instead of decoding pixels nobody sees.
+
+### ADR-039 — Jellyfin / Emby as a source
+**Decision.** `data:jellyfin` speaks the REST API both servers share. Adding a server signs in once with the password,
+which is then forgotten: only the user id and access token are stored, encrypted. An import maps each library to a
+category and stores movies, series and all episodes (so series need no lazy loading), with `jellyfin-item:<id>` as
+the stream placeholder; the resolver builds the direct-play URL with the token at play time, keeping it out of the
+database. The server's watch state becomes the active profile's resume points at each import, and local progress is
+reported back (every 30 s per item at most, and when finished), best effort when offline. LAN discovery and server-side
+transcoding are left for later.
